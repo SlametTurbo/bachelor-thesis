@@ -1,0 +1,42 @@
+read_verilog rtl/basys3_top.v
+read_verilog rtl/SP32B1024.v
+read_verilog rtl/mriscv/mriscv_axi/impl_axi/impl_axi.v
+read_verilog rtl/mriscv/mriscv_axi/axi4_interconnect/axi4_interconnect.v
+read_verilog rtl/mriscv/mriscv_axi/AXI_SP32B1024/AXI_SP32B1024.v
+read_verilog rtl/mriscv/mriscv_axi/spi_axi_master/spi_axi_master.v
+read_verilog rtl/mriscv/mriscv_axi/spi_axi_slave/spi_axi_slave.v
+read_verilog rtl/mriscv/mriscv_axi/DAC_interface_AXI/DAC_interface_AXI.v
+read_verilog rtl/mriscv/mriscv_axi/ADC_interface_AXI/ADC_interface_AXI.v
+read_verilog rtl/mriscv/mriscv_axi/GPIO/completogpio.v
+read_verilog rtl/mriscv/mriscv_axi/GPIO/decodificador.v
+read_verilog rtl/mriscv/mriscv_axi/GPIO/flipflopRS.v
+read_verilog rtl/mriscv/mriscv_axi/GPIO/flipsdataw.v
+read_verilog rtl/mriscv/mriscv_axi/GPIO/latchW.v
+read_verilog rtl/mriscv/mriscv_axi/GPIO/macstate2.v
+read_verilog rtl/mriscv/mriscv_axi/UART/uart.v
+read_verilog rtl/mriscv/mriscv_axi/I2C/i2c_master.v
+read_verilog rtl/mriscv/mriscv_axi/util/bus_sync_sf.v
+read_verilog rtl/mriscv/mriscv_axi/util/priencr.v
+read_verilog rtl/mriscv/mriscvcore/mriscvcore.v
+read_verilog rtl/mriscv/mriscvcore/ALU/ALU.v
+read_verilog rtl/mriscv/mriscvcore/DECO_INSTR/DECO_INSTR.v
+read_verilog rtl/mriscv/mriscvcore/FSM/FSM.v
+read_verilog rtl/mriscv/mriscvcore/IRQ/IRQ.v
+read_verilog rtl/mriscv/mriscvcore/MEMORY_INTERFACE/MEMORY_INTERFACE.v
+read_verilog rtl/mriscv/mriscvcore/MULT/MULT.v
+read_verilog rtl/mriscv/mriscvcore/REG_FILE/REG_FILE.v
+read_verilog rtl/mriscv/mriscvcore/UTILITIES/UTILITY.v
+hierarchy -check -top basys3_top
+setattr -mod -set keep_hierarchy 1 mriscvcore $paramod*\\mriscvcore
+setattr -mod -set keep_hierarchy 1 axi4_interconnect $paramod*\\axi4_interconnect
+setattr -mod -set keep_hierarchy 1 AXI_SP32B1024 $paramod*\\AXI_SP32B1024
+setattr -mod -set keep_hierarchy 1 SP32B1024 $paramod*\\SP32B1024
+setattr -mod -set keep_hierarchy 1 spi_axi_master $paramod*\\spi_axi_master
+setattr -mod -set keep_hierarchy 1 spi_axi_slave $paramod*\\spi_axi_slave
+setattr -mod -set keep_hierarchy 1 DAC_interface_AXI $paramod*\\DAC_interface_AXI
+setattr -mod -set keep_hierarchy 1 ADC_interface_AXI $paramod*\\ADC_interface_AXI
+setattr -mod -set keep_hierarchy 1 completogpio $paramod*\\completogpio
+setattr -mod -set keep_hierarchy 1 uart $paramod*\\uart
+setattr -mod -set keep_hierarchy 1 i2c_master $paramod*\\i2c_master
+synth_xilinx -flatten -abc9  -arch xc7 -top basys3_top
+tee -o /home/adhitiya/template_thesis_latex_dteti/synth_resource_20261110_234717/blok_stat.txt stat

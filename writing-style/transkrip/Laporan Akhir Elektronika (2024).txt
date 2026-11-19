@@ -1,0 +1,154 @@
+=== halaman 3 ===
+# LAPORAN AKHIR PRAKTIKUM
+# UNIT 1 : DIODA
+# A. Analisis hasil Praktikum
+# 1. Dioda Penyearah
+# 1.1. Penyearah setengah gelombang (Half wave rectifier)
+
+Pada percobaan ini, telah diamati karakteristik dari penyearah setengah gelombang dimana rangkaian ini hanya akan melewatkan arus ketika dalam siklus positif. Dari hasil pengukuran, didapatkan Isyarat output dengan nilai Vmin : -200mV, Vmax : 9.2V, dan Vrms : 4.47V dari Isyarat input dengan nilai Vmax : 10 V, Vmin: -10V, dan Vrms: 7.12V. Dalam keadaan backward bias, bentuk gelombang akan menjadi terbalik, dengan nilai Vmin : -9.2V dan Vmax : -200 mV. Diketahui juga nilai Vth dioda : 0.7V
+
+# 1.2. Penyearah dengan tapis kapasitor
+
+Pada rangkaian ini, kapasitor diimplementasikan agar dapat menyerap/ menyimpan muatan pada saat siklus positif dan men-discharge muatan pada siklus negatif. Dari hasil pengukuran dengan sinyal sinyal sinus dengan Amplitude : 20 Vpp dan frekuensi 60Hz, pada osiloskop didapatkan nilai Vmin: -10V , Vmax: 10V, Vrms : 6,64V. Dihasilkan Isyarat output yang tampak memiliki y-offset dengan nilai Vmin: 4.6V, Vmax: 8.2V, dan Vrms: 6,28V. Didapatkan juga nilai time constant τ = 0.425 s.
+
+# 1.3. Penyearah Ter-regulasi (Regulator dengan dioda Zener)
+
+Pada rangkaian ini (4.c), digunakan dioda Zener yang berfungsi sebagai regulator tegangan output ketika tegangan Input melebihi tegangan Zener. Dengan sinyal Input yang sama dengan sebelumnya, Didapatkan keluaran tegangan konstan dengan nilai efektif Vrms: 5,12V.
+
+# 1.4. Penyearah Ter-regulasi (Regulator dengan dioda)
+
+Pada rangkaian ini, digunakan tiga buah dioda yang dirangkai seri sebagai regulator seperti dioda zener yang diimplementasikan sebelumnya. Dengan sinyal Input yang sama, Didapatkan keluaran dengan bentuk gelombang seperti yang terlampir pada Laporan sementara,
+
+=== halaman 4 ===
+# 2. Rangkaian Pembatas (limiting) dan Clamping (Penjepit)
+# 2.1. Rangkaian Pembatas Dioda
+
+Pada rangkaian ini, digunakan 2 dioda yang disusun bolak-balik paralel seperti pada gambar 10.A. Fungsi kedua dioda pada rangkaian ini yaitu sebagai pembatas / pemotong. Gelombang sinyal yang melebihi tegangan threshold. Dengan sinyal Input sinusoidal dengan Vpp: 5V, f= 100Hz, Vmax: 2.4V Vmin: - 2.56V, Vrms: 1.75V, sinyal keluaran memiliki waveform yang terpotong dengan nilai Vmax: 568mV, Vmin: - 728 mV, dan Vrms: 534 mV.
+
+# 2.2. Rangkaian Pembatas Zener
+
+Pada rangkaian ini, digunakan dioda zener sebagai pembatas. Dengan sinyal Input 10Vpp, 100Hz, didapatkan bentuk gelombang sinusoidal, namun bagian puncak dan bawah memiliki slope yang lebih "landai" dibanding sinyal input, dengan nilai Vmax: 3.68V , Vmin: 3.76V, Vrms : 2.88.
+
+# 2.3. Rangkaian penjepit / clamping
+
+Pada rangkaian ini, digunakan sebuah dioda yang berfungsi untuk meng-offset tegangan tanpa meng-ubah karakteristik gelombang. Dengan sinyal sinus 2Vpp, 100Hz, dihasilkan keluaran dengan gelombang yang ter y-offset dengan Vmin : -600mV, Vmax: 1.44V dan Vrms: 818V. nilai Rms sinyal input dan output memiliki perbedaan yang tidak signifikan.
+
+# 2.4. Rangkaian Pengganda tegangan
+
+Rangkaian ini berfungsi untuk mengalikan / menggandakan tegangan menggunakan kapasitor dan dioda. Dengan sinyal Input 5Vpp, f: 1kHz [?], didapatkan keluaran yang nilai RMS nya hampir 2 kali nilai RMS Input.
+
+=== halaman 5 ===
+# B. Kesimpulan
+
+Pada sesi praktikum ini, telah diamati berbagai macam Implementasi dioda dalam berbagai rangkaian. Terdapat beberapa hasil yang memiliki error yang lumayan signifikan relatif terhadap teoritik dan pada simulasi SPICE.
+
+=== halaman 6 ===
+[CETAKAN MODUL: Unit I Dioda (1B. Dioda Penyearah), Tujuan/Bahan/Teori; bukan tulisan penulis, hanya nama ditulis tangan]
+[GAMBAR] Gambar 2. Gelombang masukan Sinus. / Gambar 3. Gelombang keluaran. (cetakan)
+
+=== halaman 7 ===
+[TABEL] lembar isian Rangkaian 4.a dan 4.b (angka dan sketsa gelombang tulisan tangan)
+
+=== halaman 8 ===
+[TABEL] lembar isian Rangkaian 4.c dan 4.d (angka dan sketsa gelombang tulisan tangan)
+
+=== halaman 9 ===
+[TABEL] lembar isian Rangkaian 10.a dan 10.b (angka dan sketsa gelombang tulisan tangan)
+
+=== halaman 10 ===
+[TABEL] lembar isian Rangkaian 10.c dan 10.d (angka dan sketsa gelombang tulisan tangan)
+
+=== halaman 11 ===
+# LAPORAN AKHIR PRAKTIKUM
+# UNIT 2 : MOSFET
+# A. Analisis Hasil Praktikum
+# PERCOBAAN 1: Dc Signal Analysis
+
+Pada percobaan ini, akan dilakukan Dc Analisys dengan catu daya dc untuk mencari arus maksimum dan titik biasing serta operating region dari MOSFET. Diberikan Vdd : 18V pada RD dan RG1, terjadi pembagi tegangan diantara RG1 dan RG2. Diukur tegangan pada gate mosfet sebesar VG: 9,98V tegangan pada source Vs: 6.8V, tegangan pada drain Vd : 11.09V. Lalu, untuk menentukan daerah operasi /operating region pada mosfet, didapatkan informasi mengenai VTH dari mosfet yaitu 2.4V. karena nilai VGS : 1.7 , maka MOSFET beroperasi pada daerah cut-off.
+
+# PERCOBAAN 2 : Small Signal Analysis
+
+Pada percobaan ini, dilakukan small signal analysis dengan sinyal masukan dari AFG, Dengan frekuensi 1 Hz dan off set 0V, Amplitudo bervariasi, dengan input sinyal 2mVpp, didapatkan Vrms input: 1,9 mV dan Vrms output 4.42 mV. Dengan sinyal input 10mVpp, didapatkan Vrms input : 19.4mV, dan Vrms output 24.4 mV, penguatan yang tidak terlalu signifikan. Dengan amplitude input 100mVpp didapatkan Vrms input : 38.8 mV, dan Vrms output: 226 mV. amplitude input maksimal sampai sinyal output terpotong : 300 mVpp. Lalu, diminta untuk menghitung penguatan saat frekuensi dinaikkan, Dapat diamati bahwa pengaruh frekuensi tidak signifikan terhadap penguatan.
+
+# B. KESIMPULAN
+
+Pada percobaan ini, telah diamati Implementasi MOSFET sebagai rangkaian penguat. Pada Dc analisys telah dilakukan Eksperimen untuk mencari titik biasing, operating region, dan Parameter Dc lainnya. Pada AC analisys , telah diamati time domain response dari mosfet, penguatan sinyal mosfet,
+
+=== halaman 12 ===
+[CETAKAN MODUL: Unit II MOSFET, Lembar Kerja; hanya angka ukur ditulis tangan]
+[GAMBAR] rangkaian penguat NMOS (cetakan)
+
+=== halaman 13 ===
+[TABEL] isian sinyal input/output dan penguatan per frekuensi (angka tulisan tangan)
+
+=== halaman 14 ===
+# LAPORAN AKHIR PRAKTIKUM
+# UNIT 3 : Active Filter
+# A. Analisis Hasil Praktikum
+# Percobaan 1A
+
+Pada percobaan ini, dilakukan pengukuran terhadap setiap komponen yang akan digunakan dalam rangkaian, terlihat bahwa semua komponen memiliki nilai terukur yang mendekati nilai Asli kecuali pada kapasitor 330 nF.
+
+# Percobaan 1B.
+
+Pada percobaan ini, akan dilihat efek filter dari opamp U2. dengan sinyal input 3Vpp, frekuensi bervariasi, terlihat bahwa rangkaian melewatkan sinyal dengan frekuensi 1.5 kHz sampai dengan frekuensi 15kHz. Sinyal dengan frekuensi 60 Hz atau lebih akan mengalami atenuasi. frekuensi cut-off secara teori dapat dihitung menggunakan formula fc = 1/2πRC , didapatkan nilai fc teori : 159kHz, namun pada percobaan, terlihat bahwa frekuensi cut-off berada sekitar 60-70 kHz. Dari Hasil pengamatan, Dapat disimpulkan bahwa filter berjenis lowpass.
+
+# PERCOBAAN 2A
+
+Pada percobaan ini, akan diamati efek filter dari opamp U3. Dengan sinyal input 3Vpp dan frekuensi dari rentang 8.6 Hz sampai 3440 Hz. Terlihat bahwa rangkaian akan melewatkan sinyal dengan frekuensi 860Hz atau lebih. Dari informasi tersebut, dapat disimpulkan bahwa jenis filter rangkaian adalah high pass, dengan f cutoff teori 0.086 kHz, dan fcutoff eksperimen : 0.078kHz.
+
+# PERCOBAAN 3A
+
+Pada percobaan ini, rangkaian dari percobaan 1 dan 2 akan dihubungkan sehingga membentuk filter Band Pass yang merupakan gabungan filter high pass dan lowpass. Filter ini akan melewatkan sinyal dengan Rentang frekuensi 86Hz sampai dengan 159kHz secara teori, yang merupakan frekuensi cut-off dari kedua filter sebelumnya.
+
+=== halaman 15 ===
+# B. KESIMPULAN
+
+Pada percobaan ini, telah dilakukan pengamatan terhadap beberapa jenis rangkaian filter aktif, yaitu filter Low-Pass, High-Pass, dan band-Pass. Pada percobaan ini juga, telah diamati bagaimana sinyal input dengan frekuensi yang berbeda ketika melewati sebuah filter. Pada filter Low-Pass, sinyal dengan frekuensi tinggi akan mengalami atenuasi sedangkan pada filter high-Pass, sinyal dengan frekuensi rendah akan mengalami atenuasi. Saat kedua rangkaian ini diimplementasikan secara serial pada satu rangkaian, maka akan menjadi bandPass filter yang hanya akan melewatkan frekuensi pada band tertentu.
+
+=== halaman 16 ===
+[CETAKAN MODUL: Lembar Kerja Active Filter, Bagian 0 dan Percobaan 1A/1B]
+[GAMBAR] Gambar .1: Rangkaian Filter Aktif Tipe Band-Pass Filter (cetakan)
+[TABEL] nilai aktual komponen (angka tulisan tangan)
+
+=== halaman 17 ===
+[TABEL] data Percobaan 1B (angka tulisan tangan)
+[soal cetak 1B no. 2: cara menghitung beda fasa dari Δτ dan f]
+
+ΔØ = f.Δτ.360° <=> Δτ/(1/f) x 360°
+
+[soal cetak 1B no. 3: jenis filter]
+
+Low pass filter, pada frekuensi tinggi sinyal ter atenuasi
+
+[TABEL] frekuensi cut-off teori vs eksperimen
+[TABEL] data Percobaan 2A (angka tulisan tangan)
+
+=== halaman 18 ===
+[soal cetak 2A no. 2: cara menghitung beda fasa dari Δτ dan f]
+
+Dari selisih gelombang n= Δτ.f , lalu dapat di substitusi menjadi: ΔØ = Δτ.f.360°
+
+[soal cetak 2A no. 3: jenis filter]
+
+High pass filter, pada frekuensi rendah sinyal ter-atenuasi
+
+[TABEL] frekuensi cut-off teori vs eksperimen
+[TABEL] data Percobaan 3A (angka tulisan tangan)
+
+=== halaman 19 ===
+[soal cetak 3A no. 2: cara menghitung beda fasa dari Δτ dan f, lanjutan]
+
+kita dapat terlebih dahulu mengetahui selisih gelombang input dan output dengan Δ gelombang = Δτ [?], lalu didapat f.Δτ.360° karena dalam 1 gelombang = 360°
+
+[soal cetak 3A no. 3: jenis filter]
+
+BandPass filter, merupakan gabungan antara Lowpass dan highpass
+
+[TABEL] frekuensi cut-off teori vs eksperimen (fH, fL)
+[soal cetak 3A no. 5: nilai VoU4/VoU3 teori dan eksperimen, persen error]
+
+Teori : VoU4/VoU3 = R3/R1 + 1 = 20k/10k + 1 = 3 V/V
+f: 1,5 kHz -> 5,52/1,86 = 2,96 V/V error = 1,07%
+f: 15kHz -> [coret: 16] 5,4/1,86 = 2,92 V/V , error : 2,51%
+f: 75kHz => 3,04/1,86 = 1,92 V/V , error: 35,86%

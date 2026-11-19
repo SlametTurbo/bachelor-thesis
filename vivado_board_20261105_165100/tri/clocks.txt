@@ -1,0 +1,52 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.1 (lin64) Build 6140274 Wed May 21 22:58:25 MDT 2025
+| Date         : Thu Nov  5 16:53:33 2026
+| Host         : adhitiya-Legion-5-15IRX10 running 64-bit Ubuntu 26.04.1 LTS
+| Command      : report_clocks -file /home/adhitiya/template_thesis_latex_dteti/vivado_board_20261105_165100/tri/clocks.txt
+| Design       : basys3_top
+| Device       : 7a35t-cpg236
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Clock Report
+
+
+Attributes
+  P: Propagated
+  G: Generated
+  A: Auto-derived
+  R: Renamed
+  V: Virtual
+  I: Inverted
+  S: Pin phase-shifted with Latency mode
+
+Clock     Period(ns)  Waveform(ns)    Attributes  Sources
+sys_clk   10.000      {0.000 5.000}   P           {clk100}
+clk_core  20.000      {0.000 10.000}  P,G         {divcnt_reg/Q}
+
+
+====================================================
+Generated Clocks
+====================================================
+
+Generated Clock     : clk_core
+Master Source       : clk100
+Master Clock        : sys_clk
+Divide By           : 2
+Generated Sources   : {divcnt_reg/Q}
+
+
+
+====================================================
+User Uncertainty
+====================================================
+
+
+
+====================================================
+User Jitter
+====================================================
+
+

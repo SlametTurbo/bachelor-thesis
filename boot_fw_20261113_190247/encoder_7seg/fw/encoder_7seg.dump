@@ -1,0 +1,61 @@
+
+/home/adhitiya/template_thesis_latex_dteti/boot_fw_20261113_190247/encoder_7seg/fw/encoder_7seg.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00010117          	auipc	sp,0x10
+   4:	00010113          	mv	sp,sp
+   8:	0c800513          	li	a0,200
+   c:	0c800593          	li	a1,200
+  10:	00b55863          	bge	a0,a1,20 <_start+0x20>
+  14:	00052023          	sw	zero,0(a0)
+  18:	00450513          	addi	a0,a0,4
+  1c:	ff5ff06f          	j	10 <_start+0x10>
+  20:	0c800413          	li	s0,200
+  24:	0c800493          	li	s1,200
+  28:	00940a63          	beq	s0,s1,3c <_start+0x3c>
+  2c:	00042283          	lw	t0,0(s0)
+  30:	000280e7          	jalr	t0
+  34:	00440413          	addi	s0,s0,4
+  38:	ff1ff06f          	j	28 <_start+0x28>
+  3c:	008000ef          	jal	44 <main>
+
+00000040 <hang>:
+  40:	0000006f          	j	40 <hang>
+
+00000044 <main>:
+  44:	00060837          	lui	a6,0x60
+  48:	00082703          	lw	a4,0(a6) # 60000 <_stack_top+0x50000>
+  4c:	fff00693          	li	a3,-1
+  50:	00000793          	li	a5,0
+  54:	00177713          	andi	a4,a4,1
+  58:	00100893          	li	a7,1
+  5c:	00480593          	addi	a1,a6,4
+  60:	00030337          	lui	t1,0x30
+  64:	00800e13          	li	t3,8
+  68:	00082603          	lw	a2,0(a6)
+  6c:	00167613          	andi	a2,a2,1
+  70:	01171c63          	bne	a4,a7,88 <main+0x44>
+  74:	00061a63          	bnez	a2,88 <main+0x44>
+  78:	0005a703          	lw	a4,0(a1)
+  7c:	00177713          	andi	a4,a4,1
+  80:	04070063          	beqz	a4,c0 <main+0x7c>
+  84:	00178793          	addi	a5,a5,1
+  88:	02d78663          	beq	a5,a3,b4 <main+0x70>
+  8c:	0ff7fe93          	zext.b	t4,a5
+  90:	00000713          	li	a4,0
+  94:	00eed6b3          	srl	a3,t4,a4
+  98:	00271513          	slli	a0,a4,0x2
+  9c:	0016f693          	andi	a3,a3,1
+  a0:	00650533          	add	a0,a0,t1
+  a4:	0026e693          	ori	a3,a3,2
+  a8:	00d52023          	sw	a3,0(a0)
+  ac:	00170713          	addi	a4,a4,1
+  b0:	ffc712e3          	bne	a4,t3,94 <main+0x50>
+  b4:	00060713          	mv	a4,a2
+  b8:	00078693          	mv	a3,a5
+  bc:	fadff06f          	j	68 <main+0x24>
+  c0:	fff78793          	addi	a5,a5,-1
+  c4:	fc5ff06f          	j	88 <main+0x44>

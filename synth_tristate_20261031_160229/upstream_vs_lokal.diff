@@ -1,0 +1,137 @@
+diff -ru /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/upstream/ALU/ALU.v /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/lokal/ALU/ALU.v
+--- /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/upstream/ALU/ALU.v	2026-10-31 16:02:30.389905743 +0700
++++ /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/lokal/ALU/ALU.v	2026-10-31 16:02:29.442165841 +0700
+@@ -379,7 +379,7 @@
+         end
+     endgenerate
+     
+-    assign rd = is_rd_nr?OUT_Alu_rd:32'bz;
++    assign rd = is_rd_nr?OUT_Alu_rd:32'b0;
+     
+ 
+ endmodule
+diff -ru /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/upstream/IRQ/IRQ.v /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/lokal/IRQ/IRQ.v
+--- /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/upstream/IRQ/IRQ.v	2026-10-31 16:02:31.523923720 +0700
++++ /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/lokal/IRQ/IRQ.v	2026-10-31 16:02:29.465691642 +0700
+@@ -225,7 +225,7 @@
+             13'b0011000110001: begin instr_sel = 9'b001000000;     rd1=0;          end      //CLRIRQ 6
+             13'b0011100110001: begin instr_sel = 9'b010000000;     rd1=0;          end      //RETIRQ 7
+             13'b0000000110001: begin instr_sel = 9'b100000000;     rd1=0;          end      //ADDPCIRQ 8
+-            default          : begin instr_sel = 9'b000000000;     rd1={32{1'bz}};    end
++            default          : begin instr_sel = 9'b000000000;     rd1={32{1'b0}};    end
+         endcase
+     assign is_ebreak   = instr_sel[0];
+     assign is_addrms   = instr_sel[1];
+diff -ru /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/upstream/MEMORY_INTERFACE/MEMORY_INTERFACE.v /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/lokal/MEMORY_INTERFACE/MEMORY_INTERFACE.v
+--- /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/upstream/MEMORY_INTERFACE/MEMORY_INTERFACE.v	2026-10-31 16:02:31.889929523 +0700
++++ /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/lokal/MEMORY_INTERFACE/MEMORY_INTERFACE.v	2026-10-31 16:02:29.473724365 +0700
+@@ -333,7 +333,7 @@
+         end
+     end
+     
+-    assign rd= rd_en?Rdataq:32'bz;
++    assign rd= rd_en?Rdataq:32'b0;
+          
+ 
+ endmodule
+diff -ru /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/upstream/mriscvcore.v /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/lokal/mriscvcore.v
+--- /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/upstream/mriscvcore.v	2026-10-31 16:02:29.982785014 +0700
++++ /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/lokal/mriscvcore.v	2026-10-31 16:02:29.435789852 +0700
+@@ -41,6 +41,8 @@
+ 
+ // Data Buses
+ wire [31:0] rd, rs1, rs2, imm, pc, inst;
++wire [31:0] rd_alu, rd_mult, rd_util, rd_mem, rd_irq;
++assign rd = rd_alu | rd_mult | rd_util | rd_mem | rd_irq;
+ wire [11:0] code;
+ wire [11:0] codif;
+ 
+@@ -74,7 +76,7 @@
+     // Data buses
+     .rs1(rs1),
+     .rs2(rs2),
+-    .rd(rd),
++    .rd(rd_mem),
+     .imm(imm), 
+     .pc(pc),
+     .rd_en(is_rd_mem),
+@@ -141,7 +143,7 @@
+     // Data Buses
+     .rs1(rs1),
+     .rs2(rs2),
+-    .rd(rd),
++    .rd(rd_alu),
+     .decinst(code),
+     .imm(imm),
+     // To UTILITY
+@@ -165,7 +167,7 @@
+     .inirr(inirr),
+     .pc(pc),
+     .imm(imm),
+-    .rd(rd),
++    .rd(rd_irq),
+     .addrm(addrm),
+     .outirr(outirr),
+     .pc_irq(pc_irq),
+@@ -178,7 +180,7 @@
+     .reset(rstn),
+     .rs1(rs1),
+     .rs2(rs2),
+-    .rd(rd),
++    .rd(rd_mult),
+     .Enable(enable_mul),
+     .is_oper(is_inst_mul),
+     .Done(done_mul),
+@@ -190,7 +192,7 @@
+     .rst(rstn),
+     // FROM DATA BUS
+     .rs1(rs1),
+-    .rd(rd),
++    .rd(rd_util),
+     .opcode(code),
+     .imm(imm),
+     .pc(pc),
+diff -ru /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/upstream/MULT/MULT.v /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/lokal/MULT/MULT.v
+--- /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/upstream/MULT/MULT.v	2026-10-31 16:02:32.396516419 +0700
++++ /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/lokal/MULT/MULT.v	2026-10-31 16:02:29.481511348 +0700
+@@ -194,7 +194,7 @@
+ 		ss2_ss2 = ss2[31:16] + ss2[15:0];
+ 		M2 = {1'b0, ss2_ss2}; // (Y1+Y0)	
+ 	end
+-	assign rd = is_oper?srd:32'hzzzzzzzz;
++	assign rd = is_oper?srd:32'h0;
+ 	
+ 	assign EnableMul = /*X1==0&&X0==0&&Y1==0&&Y0==0 ? 1'b0 :*/ (Enable & is_oper);
+ 	//Salida Algoritmo KARATSUBA 
+diff -ru /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/upstream/UTILITIES/UTILITY.v /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/lokal/UTILITIES/UTILITY.v
+--- /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/upstream/UTILITIES/UTILITY.v	2026-10-31 16:02:34.286607535 +0700
++++ /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_160229/src/lokal/UTILITIES/UTILITY.v	2026-10-31 16:02:29.497623084 +0700
+@@ -66,7 +66,18 @@
+         is_inst = 1;
+         rd_n = 0; 
+         case (opcode)
+-            12'b000001110011 : rd_n = RD_DATA;        // CSRR*
++            // DECO_INSTR: codif = {2'b00, funct3, opcode}. Dulu cuma funct3=000
++            // (= ECALL) yang dicocokkan, jadi rdcycle/rdtime/rdinstret (CSRRS,
++            // funct3=010) tidak diklaim unit manapun -> done_exec tidak pernah
++            // naik -> FSM macet di S2_exec. Semua CSR di sini read-only, jadi
++            // bagian tulis CSRRS/C/xI diabaikan. CSRRW (001) tidak bisa
++            // didukung: kodenya sama dengan EBREAK dan di-trap oleh FSM.
++            12'b000001110011 : rd_n = RD_DATA;        // ECALL (rd=x0, efektif NOP)
++            12'b000101110011 : rd_n = RD_DATA;        // CSRRS  (rdcycle, rdtime, rdinstret, ...H)
++            12'b000111110011 : rd_n = RD_DATA;        // CSRRC
++            12'b001011110011 : rd_n = RD_DATA;        // CSRRWI
++            12'b001101110011 : rd_n = RD_DATA;        // CSRRSI
++            12'b001111110011 : rd_n = RD_DATA;        // CSRRCI
+             12'b000001101111 : rd_n = PC_ORIG;        // JAL
+             12'b000001100111 : rd_n = PC_ORIG;        // JALR
+             12'b000000010111 : rd_n = PC_N2+imm;    // AUIPC
+@@ -75,7 +86,7 @@
+         endcase
+     end
+     
+-    assign rd = is_rd?rd_n:32'hzzzzzzzz;
++    assign rd = is_rd?rd_n:32'h0;
+ 
+     // Next PC Determination
+     assign PC_SALTOS = PC_N2 + imm;

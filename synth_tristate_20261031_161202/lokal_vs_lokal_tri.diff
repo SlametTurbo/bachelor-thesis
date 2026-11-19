@@ -1,0 +1,117 @@
+diff -ru /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal/ALU/ALU.v /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal_tri/ALU/ALU.v
+--- /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal/ALU/ALU.v	2026-10-31 16:12:03.012189482 +0700
++++ /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal_tri/ALU/ALU.v	2026-10-31 16:12:03.086924486 +0700
+@@ -379,7 +379,7 @@
+         end
+     endgenerate
+     
+-    assign rd = is_rd_nr?OUT_Alu_rd:32'b0;
++    assign rd = is_rd_nr?OUT_Alu_rd:32'bz;
+     
+ 
+ endmodule
+diff -ru /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal/IRQ/IRQ.v /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal_tri/IRQ/IRQ.v
+--- /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal/IRQ/IRQ.v	2026-10-31 16:12:03.034826515 +0700
++++ /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal_tri/IRQ/IRQ.v	2026-10-31 16:12:03.087055199 +0700
+@@ -225,7 +225,7 @@
+             13'b0011000110001: begin instr_sel = 9'b001000000;     rd1=0;          end      //CLRIRQ 6
+             13'b0011100110001: begin instr_sel = 9'b010000000;     rd1=0;          end      //RETIRQ 7
+             13'b0000000110001: begin instr_sel = 9'b100000000;     rd1=0;          end      //ADDPCIRQ 8
+-            default          : begin instr_sel = 9'b000000000;     rd1={32{1'b0}};    end
++            default          : begin instr_sel = 9'b000000000;     rd1={32{1'bz}};    end
+         endcase
+     assign is_ebreak   = instr_sel[0];
+     assign is_addrms   = instr_sel[1];
+diff -ru /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal/MEMORY_INTERFACE/MEMORY_INTERFACE.v /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal_tri/MEMORY_INTERFACE/MEMORY_INTERFACE.v
+--- /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal/MEMORY_INTERFACE/MEMORY_INTERFACE.v	2026-10-31 16:12:03.041834289 +0700
++++ /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal_tri/MEMORY_INTERFACE/MEMORY_INTERFACE.v	2026-10-31 16:12:03.086996047 +0700
+@@ -333,7 +333,7 @@
+         end
+     end
+     
+-    assign rd= rd_en?Rdataq:32'b0;
++    assign rd= rd_en?Rdataq:32'bz;
+          
+ 
+ endmodule
+diff -ru /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal/mriscvcore.v /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal_tri/mriscvcore.v
+--- /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal/mriscvcore.v	2026-10-31 16:12:03.004236382 +0700
++++ /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal_tri/mriscvcore.v	2026-10-31 16:12:03.086812510 +0700
+@@ -41,8 +41,6 @@
+ 
+ // Data Buses
+ wire [31:0] rd, rs1, rs2, imm, pc, inst;
+-wire [31:0] rd_alu, rd_mult, rd_util, rd_mem, rd_irq;
+-assign rd = rd_alu | rd_mult | rd_util | rd_mem | rd_irq;
+ wire [11:0] code;
+ wire [11:0] codif;
+ 
+@@ -76,7 +74,7 @@
+     // Data buses
+     .rs1(rs1),
+     .rs2(rs2),
+-    .rd(rd_mem),
++    .rd(rd),
+     .imm(imm), 
+     .pc(pc),
+     .rd_en(is_rd_mem),
+@@ -143,7 +141,7 @@
+     // Data Buses
+     .rs1(rs1),
+     .rs2(rs2),
+-    .rd(rd_alu),
++    .rd(rd),
+     .decinst(code),
+     .imm(imm),
+     // To UTILITY
+@@ -167,7 +165,7 @@
+     .inirr(inirr),
+     .pc(pc),
+     .imm(imm),
+-    .rd(rd_irq),
++    .rd(rd),
+     .addrm(addrm),
+     .outirr(outirr),
+     .pc_irq(pc_irq),
+@@ -180,7 +178,7 @@
+     .reset(rstn),
+     .rs1(rs1),
+     .rs2(rs2),
+-    .rd(rd_mult),
++    .rd(rd),
+     .Enable(enable_mul),
+     .is_oper(is_inst_mul),
+     .Done(done_mul),
+@@ -192,7 +190,7 @@
+     .rst(rstn),
+     // FROM DATA BUS
+     .rs1(rs1),
+-    .rd(rd_util),
++    .rd(rd),
+     .opcode(code),
+     .imm(imm),
+     .pc(pc),
+diff -ru /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal/MULT/MULT.v /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal_tri/MULT/MULT.v
+--- /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal/MULT/MULT.v	2026-10-31 16:12:03.049251930 +0700
++++ /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal_tri/MULT/MULT.v	2026-10-31 16:12:03.087109008 +0700
+@@ -194,7 +194,7 @@
+ 		ss2_ss2 = ss2[31:16] + ss2[15:0];
+ 		M2 = {1'b0, ss2_ss2}; // (Y1+Y0)	
+ 	end
+-	assign rd = is_oper?srd:32'h0;
++	assign rd = is_oper?srd:32'hzzzzzzzz;
+ 	
+ 	assign EnableMul = /*X1==0&&X0==0&&Y1==0&&Y0==0 ? 1'b0 :*/ (Enable & is_oper);
+ 	//Salida Algoritmo KARATSUBA 
+diff -ru /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal/UTILITIES/UTILITY.v /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal_tri/UTILITIES/UTILITY.v
+--- /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal/UTILITIES/UTILITY.v	2026-10-31 16:12:03.064232627 +0700
++++ /home/adhitiya/template_thesis_latex_dteti/synth_tristate_20261031_161202/src/lokal_tri/UTILITIES/UTILITY.v	2026-10-31 16:12:03.087157949 +0700
+@@ -86,7 +86,7 @@
+         endcase
+     end
+     
+-    assign rd = is_rd?rd_n:32'h0;
++    assign rd = is_rd?rd_n:32'hzzzzzzzz;
+ 
+     // Next PC Determination
+     assign PC_SALTOS = PC_N2 + imm;

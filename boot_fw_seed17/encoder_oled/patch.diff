@@ -1,0 +1,19 @@
+2c2
+< module SP32B1024 #(parameter INIT_FILE = "")(
+---
+> module SP32B1024 #(parameter INIT_FILE = "/home/adhitiya/template_thesis_latex_dteti/boot_fw_seed17/encoder_oled/fw/encoder_oled.hex")(
+46a47
+>     reg [3:0]             boot_cnt = 0;      // boot_fw: autostart core
+59c60
+<             sft<=0; bitcnt<=0; picorv_rst_r<=0; do_write<=0;
+---
+>             sft<=0; bitcnt<=0; picorv_rst_r<=0; do_write<=0; boot_cnt<=0;
+61a63,66
+>             if (boot_cnt != 4'hF) begin           // boot_fw: lepas core sekali
+>                 boot_cnt <= boot_cnt + 1'b1;
+>                 if (boot_cnt == 4'hE) picorv_rst_r <= 1'b1;
+>             end
+16c16
+< set_property -dict { PACKAGE_PIN J2 IOSTANDARD LVCMOS33 } [get_ports spi_ceb]
+---
+> set_property -dict { PACKAGE_PIN J2 IOSTANDARD LVCMOS33 PULLUP true } [get_ports spi_ceb]

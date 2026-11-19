@@ -1,0 +1,34 @@
+[size] 1000 600
+[sst_expanded] 0
+[signals_width] 130
+@28
+mriscvcore_tb.clk
+@2024
+^1 /home/adhitiya/template_thesis_latex_dteti/sim_upstream_20261105_140859/views/fsm_core.txt
+mriscvcore_tb.mriscvcore_inst.FSM_inst.state[3:0]
+@2022
+^2 /home/adhitiya/template_thesis_latex_dteti/sim_upstream_20261105_140859/views/inst.txt
+mriscvcore_tb.mriscvcore_inst.inst[31:0]
+@28
+mriscvcore_tb.mriscvcore_inst.ARvalid
+mriscvcore_tb.mriscvcore_inst.ARready
+@22
+mriscvcore_tb.mriscvcore_inst.ARdata[31:0]
+@28
+mriscvcore_tb.mriscvcore_inst.Rvalid
+mriscvcore_tb.mriscvcore_inst.RReady
+@22
+mriscvcore_tb.mriscvcore_inst.Rdata[31:0]
+@28
+mriscvcore_tb.mriscvcore_inst.AWvalid
+mriscvcore_tb.mriscvcore_inst.AWready
+@22
+mriscvcore_tb.mriscvcore_inst.AWdata[31:0]
+@28
+mriscvcore_tb.mriscvcore_inst.Wvalid
+mriscvcore_tb.mriscvcore_inst.Wready
+@22
+mriscvcore_tb.mriscvcore_inst.Wdata[31:0]
+@28
+mriscvcore_tb.mriscvcore_inst.Bvalid
+mriscvcore_tb.mriscvcore_inst.Bready

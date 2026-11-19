@@ -1,0 +1,675 @@
+
+/home/adhitiya/template_thesis_latex_dteti/fw_bawaan_oled_i2c_stress/fw/oled_i2c_stress.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00010117          	auipc	sp,0x10
+   4:	00010113          	mv	sp,sp
+   8:	00001517          	auipc	a0,0x1
+   c:	c3450513          	addi	a0,a0,-972 # c3c <cur_div>
+  10:	00001597          	auipc	a1,0x1
+  14:	05458593          	addi	a1,a1,84 # 1064 <__bss_end>
+  18:	00b55863          	bge	a0,a1,28 <_start+0x28>
+  1c:	00052023          	sw	zero,0(a0)
+  20:	00450513          	addi	a0,a0,4
+  24:	ff5ff06f          	j	18 <_start+0x18>
+  28:	00001417          	auipc	s0,0x1
+  2c:	c1440413          	addi	s0,s0,-1004 # c3c <cur_div>
+  30:	00001497          	auipc	s1,0x1
+  34:	c0c48493          	addi	s1,s1,-1012 # c3c <cur_div>
+  38:	00940a63          	beq	s0,s1,4c <_start+0x4c>
+  3c:	00042283          	lw	t0,0(s0)
+  40:	000280e7          	jalr	t0
+  44:	00440413          	addi	s0,s0,4
+  48:	ff1ff06f          	j	38 <_start+0x38>
+  4c:	564000ef          	jal	5b0 <main>
+
+00000050 <hang>:
+  50:	0000006f          	j	50 <hang>
+
+00000054 <uart_puts>:
+  54:	000506b7          	lui	a3,0x50
+  58:	00054703          	lbu	a4,0(a0)
+  5c:	00071463          	bnez	a4,64 <uart_puts+0x10>
+  60:	00008067          	ret
+  64:	00150513          	addi	a0,a0,1
+  68:	0006a783          	lw	a5,0(a3) # 50000 <_stack_top+0x40000>
+  6c:	0017f793          	andi	a5,a5,1
+  70:	fe079ce3          	bnez	a5,68 <uart_puts+0x14>
+  74:	00e6a023          	sw	a4,0(a3)
+  78:	fe1ff06f          	j	58 <uart_puts+0x4>
+
+0000007c <i2c__wait>:
+  7c:	000707b7          	lui	a5,0x70
+  80:	00878793          	addi	a5,a5,8 # 70008 <_stack_top+0x60008>
+  84:	0007a503          	lw	a0,0(a5)
+  88:	00157713          	andi	a4,a0,1
+  8c:	fe071ce3          	bnez	a4,84 <i2c__wait+0x8>
+  90:	00008067          	ret
+
+00000094 <ssd1306__tx>:
+  94:	ff010113          	addi	sp,sp,-16 # fff0 <__bss_end+0xef8c>
+  98:	00812423          	sw	s0,8(sp)
+  9c:	00001437          	lui	s0,0x1
+  a0:	c6042783          	lw	a5,-928(s0) # c60 <ssd1306__pend>
+  a4:	00112623          	sw	ra,12(sp)
+  a8:	00070737          	lui	a4,0x70
+  ac:	00a72023          	sw	a0,0(a4) # 70000 <_stack_top+0x60000>
+  b0:	0047e793          	ori	a5,a5,4
+  b4:	00f72223          	sw	a5,4(a4)
+  b8:	fc5ff0ef          	jal	7c <i2c__wait>
+  bc:	00657513          	andi	a0,a0,6
+  c0:	02050a63          	beqz	a0,f4 <ssd1306__tx+0x60>
+  c4:	00001737          	lui	a4,0x1
+  c8:	c5c72783          	lw	a5,-932(a4) # c5c <ssd1306__nacks>
+  cc:	00178793          	addi	a5,a5,1
+  d0:	c4f72e23          	sw	a5,-932(a4)
+  d4:	000707b7          	lui	a5,0x70
+  d8:	0087a783          	lw	a5,8(a5) # 70008 <_stack_top+0x60008>
+  dc:	0047f793          	andi	a5,a5,4
+  e0:	00078a63          	beqz	a5,f4 <ssd1306__tx+0x60>
+  e4:	00001737          	lui	a4,0x1
+  e8:	c5872783          	lw	a5,-936(a4) # c58 <ssd1306__arbs>
+  ec:	00178793          	addi	a5,a5,1
+  f0:	c4f72c23          	sw	a5,-936(a4)
+  f4:	00c12083          	lw	ra,12(sp)
+  f8:	c6042023          	sw	zero,-928(s0)
+  fc:	00812403          	lw	s0,8(sp)
+ 100:	01010113          	addi	sp,sp,16
+ 104:	00008067          	ret
+
+00000108 <ssd1306_clearDisplay>:
+ 108:	00000793          	li	a5,0
+ 10c:	00001637          	lui	a2,0x1
+ 110:	40000693          	li	a3,1024
+ 114:	c6460713          	addi	a4,a2,-924 # c64 <ssd1306_buf>
+ 118:	00f70733          	add	a4,a4,a5
+ 11c:	00070023          	sb	zero,0(a4)
+ 120:	00178793          	addi	a5,a5,1
+ 124:	fed798e3          	bne	a5,a3,114 <ssd1306_clearDisplay+0xc>
+ 128:	00008067          	ret
+
+0000012c <hex>:
+ 12c:	00c50633          	add	a2,a0,a2
+ 130:	00060713          	mv	a4,a2
+ 134:	00001837          	lui	a6,0x1
+ 138:	00f5f693          	andi	a3,a1,15
+ 13c:	a0080793          	addi	a5,a6,-1536 # a00 <main+0x450>
+ 140:	00d787b3          	add	a5,a5,a3
+ 144:	0007c783          	lbu	a5,0(a5)
+ 148:	fff60613          	addi	a2,a2,-1
+ 14c:	0045d593          	srli	a1,a1,0x4
+ 150:	00f60023          	sb	a5,0(a2)
+ 154:	fec512e3          	bne	a0,a2,138 <hex+0xc>
+ 158:	00070023          	sb	zero,0(a4)
+ 15c:	00008067          	ret
+
+00000160 <ssd1306_drawPixel>:
+ 160:	07f00793          	li	a5,127
+ 164:	04a7e263          	bltu	a5,a0,1a8 <ssd1306_drawPixel+0x48>
+ 168:	03f00793          	li	a5,63
+ 16c:	02b7ee63          	bltu	a5,a1,1a8 <ssd1306_drawPixel+0x48>
+ 170:	4035d713          	srai	a4,a1,0x3
+ 174:	00771713          	slli	a4,a4,0x7
+ 178:	00a70733          	add	a4,a4,a0
+ 17c:	00001537          	lui	a0,0x1
+ 180:	0075f593          	andi	a1,a1,7
+ 184:	00100793          	li	a5,1
+ 188:	c6450513          	addi	a0,a0,-924 # c64 <ssd1306_buf>
+ 18c:	00b797b3          	sll	a5,a5,a1
+ 190:	00e50533          	add	a0,a0,a4
+ 194:	00054703          	lbu	a4,0(a0)
+ 198:	0ff7f793          	zext.b	a5,a5
+ 19c:	00060863          	beqz	a2,1ac <ssd1306_drawPixel+0x4c>
+ 1a0:	00f76733          	or	a4,a4,a5
+ 1a4:	00e50023          	sb	a4,0(a0)
+ 1a8:	00008067          	ret
+ 1ac:	fff7c793          	not	a5,a5
+ 1b0:	00f77733          	and	a4,a4,a5
+ 1b4:	ff1ff06f          	j	1a4 <ssd1306_drawPixel+0x44>
+
+000001b8 <ssd1306_print>:
+ 1b8:	fb010113          	addi	sp,sp,-80
+ 1bc:	03512a23          	sw	s5,52(sp)
+ 1c0:	000017b7          	lui	a5,0x1
+ 1c4:	00001ab7          	lui	s5,0x1
+ 1c8:	03312e23          	sw	s3,60(sp)
+ 1cc:	03612823          	sw	s6,48(sp)
+ 1d0:	c54aa983          	lw	s3,-940(s5) # c54 <ssd1306__cx>
+ 1d4:	c507ab03          	lw	s6,-944(a5) # c50 <ssd1306__cy>
+ 1d8:	04812423          	sw	s0,72(sp)
+ 1dc:	03712623          	sw	s7,44(sp)
+ 1e0:	03812423          	sw	s8,40(sp)
+ 1e4:	03912223          	sw	s9,36(sp)
+ 1e8:	03a12023          	sw	s10,32(sp)
+ 1ec:	04112623          	sw	ra,76(sp)
+ 1f0:	04912223          	sw	s1,68(sp)
+ 1f4:	05212023          	sw	s2,64(sp)
+ 1f8:	03412c23          	sw	s4,56(sp)
+ 1fc:	01b12e23          	sw	s11,28(sp)
+ 200:	00050413          	mv	s0,a0
+ 204:	05a00b93          	li	s7,90
+ 208:	00001c37          	lui	s8,0x1
+ 20c:	00700c93          	li	s9,7
+ 210:	00500d13          	li	s10,5
+ 214:	00044783          	lbu	a5,0(s0)
+ 218:	04079263          	bnez	a5,25c <ssd1306_print+0xa4>
+ 21c:	04c12083          	lw	ra,76(sp)
+ 220:	04812403          	lw	s0,72(sp)
+ 224:	c53aaa23          	sw	s3,-940(s5)
+ 228:	04412483          	lw	s1,68(sp)
+ 22c:	04012903          	lw	s2,64(sp)
+ 230:	03c12983          	lw	s3,60(sp)
+ 234:	03812a03          	lw	s4,56(sp)
+ 238:	03412a83          	lw	s5,52(sp)
+ 23c:	03012b03          	lw	s6,48(sp)
+ 240:	02c12b83          	lw	s7,44(sp)
+ 244:	02812c03          	lw	s8,40(sp)
+ 248:	02412c83          	lw	s9,36(sp)
+ 24c:	02012d03          	lw	s10,32(sp)
+ 250:	01c12d83          	lw	s11,28(sp)
+ 254:	05010113          	addi	sp,sp,80
+ 258:	00008067          	ret
+ 25c:	fe078713          	addi	a4,a5,-32
+ 260:	0ff77713          	zext.b	a4,a4
+ 264:	00ebf463          	bgeu	s7,a4,26c <ssd1306_print+0xb4>
+ 268:	02000793          	li	a5,32
+ 26c:	fe078793          	addi	a5,a5,-32
+ 270:	00279a13          	slli	s4,a5,0x2
+ 274:	00fa0a33          	add	s4,s4,a5
+ 278:	00000493          	li	s1,0
+ 27c:	a64c0793          	addi	a5,s8,-1436 # a64 <font5x7>
+ 280:	01448733          	add	a4,s1,s4
+ 284:	00e787b3          	add	a5,a5,a4
+ 288:	0007cd83          	lbu	s11,0(a5)
+ 28c:	00000913          	li	s2,0
+ 290:	00998533          	add	a0,s3,s1
+ 294:	412dd633          	sra	a2,s11,s2
+ 298:	016905b3          	add	a1,s2,s6
+ 29c:	00167613          	andi	a2,a2,1
+ 2a0:	00a12623          	sw	a0,12(sp)
+ 2a4:	00190913          	addi	s2,s2,1
+ 2a8:	eb9ff0ef          	jal	160 <ssd1306_drawPixel>
+ 2ac:	00c12503          	lw	a0,12(sp)
+ 2b0:	ff9912e3          	bne	s2,s9,294 <ssd1306_print+0xdc>
+ 2b4:	00148493          	addi	s1,s1,1
+ 2b8:	fda492e3          	bne	s1,s10,27c <ssd1306_print+0xc4>
+ 2bc:	00698993          	addi	s3,s3,6
+ 2c0:	00140413          	addi	s0,s0,1
+ 2c4:	f51ff06f          	j	214 <ssd1306_print+0x5c>
+
+000002c8 <put_line>:
+ 2c8:	fe010113          	addi	sp,sp,-32
+ 2cc:	00812c23          	sw	s0,24(sp)
+ 2d0:	00912a23          	sw	s1,20(sp)
+ 2d4:	00050413          	mv	s0,a0
+ 2d8:	00060493          	mv	s1,a2
+ 2dc:	00810513          	addi	a0,sp,8
+ 2e0:	00400613          	li	a2,4
+ 2e4:	00112e23          	sw	ra,28(sp)
+ 2e8:	e45ff0ef          	jal	12c <hex>
+ 2ec:	00800713          	li	a4,8
+ 2f0:	000017b7          	lui	a5,0x1
+ 2f4:	c4e7aa23          	sw	a4,-940(a5) # c54 <ssd1306__cx>
+ 2f8:	00040513          	mv	a0,s0
+ 2fc:	000017b7          	lui	a5,0x1
+ 300:	c497a823          	sw	s1,-944(a5) # c50 <ssd1306__cy>
+ 304:	eb5ff0ef          	jal	1b8 <ssd1306_print>
+ 308:	00810513          	addi	a0,sp,8
+ 30c:	eadff0ef          	jal	1b8 <ssd1306_print>
+ 310:	01c12083          	lw	ra,28(sp)
+ 314:	01812403          	lw	s0,24(sp)
+ 318:	01412483          	lw	s1,20(sp)
+ 31c:	02010113          	addi	sp,sp,32
+ 320:	00008067          	ret
+
+00000324 <ssd1306_fillRect.constprop.0>:
+ 324:	fe010113          	addi	sp,sp,-32
+ 328:	00812c23          	sw	s0,24(sp)
+ 32c:	01212823          	sw	s2,16(sp)
+ 330:	01312623          	sw	s3,12(sp)
+ 334:	01412423          	sw	s4,8(sp)
+ 338:	00112e23          	sw	ra,28(sp)
+ 33c:	00912a23          	sw	s1,20(sp)
+ 340:	00050913          	mv	s2,a0
+ 344:	00058413          	mv	s0,a1
+ 348:	00b68a33          	add	s4,a3,a1
+ 34c:	00a609b3          	add	s3,a2,a0
+ 350:	00090493          	mv	s1,s2
+ 354:	00048513          	mv	a0,s1
+ 358:	00100613          	li	a2,1
+ 35c:	00040593          	mv	a1,s0
+ 360:	00148493          	addi	s1,s1,1
+ 364:	dfdff0ef          	jal	160 <ssd1306_drawPixel>
+ 368:	ff3496e3          	bne	s1,s3,354 <ssd1306_fillRect.constprop.0+0x30>
+ 36c:	00140413          	addi	s0,s0,1
+ 370:	ff4410e3          	bne	s0,s4,350 <ssd1306_fillRect.constprop.0+0x2c>
+ 374:	01c12083          	lw	ra,28(sp)
+ 378:	01812403          	lw	s0,24(sp)
+ 37c:	01412483          	lw	s1,20(sp)
+ 380:	01012903          	lw	s2,16(sp)
+ 384:	00c12983          	lw	s3,12(sp)
+ 388:	00812a03          	lw	s4,8(sp)
+ 38c:	02010113          	addi	sp,sp,32
+ 390:	00008067          	ret
+
+00000394 <border>:
+ 394:	ff010113          	addi	sp,sp,-16
+ 398:	00100693          	li	a3,1
+ 39c:	08000613          	li	a2,128
+ 3a0:	00000593          	li	a1,0
+ 3a4:	00000513          	li	a0,0
+ 3a8:	00112623          	sw	ra,12(sp)
+ 3ac:	f79ff0ef          	jal	324 <ssd1306_fillRect.constprop.0>
+ 3b0:	00100693          	li	a3,1
+ 3b4:	08000613          	li	a2,128
+ 3b8:	03f00593          	li	a1,63
+ 3bc:	00000513          	li	a0,0
+ 3c0:	f65ff0ef          	jal	324 <ssd1306_fillRect.constprop.0>
+ 3c4:	04000693          	li	a3,64
+ 3c8:	00100613          	li	a2,1
+ 3cc:	00000593          	li	a1,0
+ 3d0:	00000513          	li	a0,0
+ 3d4:	f51ff0ef          	jal	324 <ssd1306_fillRect.constprop.0>
+ 3d8:	00c12083          	lw	ra,12(sp)
+ 3dc:	04000693          	li	a3,64
+ 3e0:	00100613          	li	a2,1
+ 3e4:	00000593          	li	a1,0
+ 3e8:	07f00513          	li	a0,127
+ 3ec:	01010113          	addi	sp,sp,16
+ 3f0:	f35ff06f          	j	324 <ssd1306_fillRect.constprop.0>
+
+000003f4 <ssd1306__cmd>:
+ 3f4:	ff010113          	addi	sp,sp,-16
+ 3f8:	00812423          	sw	s0,8(sp)
+ 3fc:	000017b7          	lui	a5,0x1
+ 400:	00100713          	li	a4,1
+ 404:	00050413          	mv	s0,a0
+ 408:	07800513          	li	a0,120
+ 40c:	00112623          	sw	ra,12(sp)
+ 410:	c6e7a023          	sw	a4,-928(a5) # c60 <ssd1306__pend>
+ 414:	c81ff0ef          	jal	94 <ssd1306__tx>
+ 418:	00000513          	li	a0,0
+ 41c:	c79ff0ef          	jal	94 <ssd1306__tx>
+ 420:	00040513          	mv	a0,s0
+ 424:	c71ff0ef          	jal	94 <ssd1306__tx>
+ 428:	00812403          	lw	s0,8(sp)
+ 42c:	00c12083          	lw	ra,12(sp)
+ 430:	000707b7          	lui	a5,0x70
+ 434:	00200713          	li	a4,2
+ 438:	00e7a223          	sw	a4,4(a5) # 70004 <_stack_top+0x60004>
+ 43c:	01010113          	addi	sp,sp,16
+ 440:	c3dff06f          	j	7c <i2c__wait>
+
+00000444 <show>:
+ 444:	fe010113          	addi	sp,sp,-32
+ 448:	00112e23          	sw	ra,28(sp)
+ 44c:	00812c23          	sw	s0,24(sp)
+ 450:	00912a23          	sw	s1,20(sp)
+ 454:	01212823          	sw	s2,16(sp)
+ 458:	01312623          	sw	s3,12(sp)
+ 45c:	00000713          	li	a4,0
+ 460:	00000793          	li	a5,0
+ 464:	00001637          	lui	a2,0x1
+ 468:	40000593          	li	a1,1024
+ 46c:	c6460693          	addi	a3,a2,-924 # c64 <ssd1306_buf>
+ 470:	00f686b3          	add	a3,a3,a5
+ 474:	0006c683          	lbu	a3,0(a3)
+ 478:	00178793          	addi	a5,a5,1
+ 47c:	c6460993          	addi	s3,a2,-924
+ 480:	00d70733          	add	a4,a4,a3
+ 484:	feb794e3          	bne	a5,a1,46c <show+0x28>
+ 488:	fff00793          	li	a5,-1
+ 48c:	00f50c63          	beq	a0,a5,4a4 <show+0x60>
+ 490:	00e50a63          	beq	a0,a4,4a4 <show+0x60>
+ 494:	00001737          	lui	a4,0x1
+ 498:	c4872783          	lw	a5,-952(a4) # c48 <sum_err>
+ 49c:	00178793          	addi	a5,a5,1
+ 4a0:	c4f72423          	sw	a5,-952(a4)
+ 4a4:	c00024f3          	rdcycle	s1
+ 4a8:	02100513          	li	a0,33
+ 4ac:	f49ff0ef          	jal	3f4 <ssd1306__cmd>
+ 4b0:	00000513          	li	a0,0
+ 4b4:	f41ff0ef          	jal	3f4 <ssd1306__cmd>
+ 4b8:	07f00513          	li	a0,127
+ 4bc:	f39ff0ef          	jal	3f4 <ssd1306__cmd>
+ 4c0:	02200513          	li	a0,34
+ 4c4:	f31ff0ef          	jal	3f4 <ssd1306__cmd>
+ 4c8:	00000513          	li	a0,0
+ 4cc:	f29ff0ef          	jal	3f4 <ssd1306__cmd>
+ 4d0:	00700513          	li	a0,7
+ 4d4:	f21ff0ef          	jal	3f4 <ssd1306__cmd>
+ 4d8:	000017b7          	lui	a5,0x1
+ 4dc:	00100713          	li	a4,1
+ 4e0:	07800513          	li	a0,120
+ 4e4:	c6e7a023          	sw	a4,-928(a5) # c60 <ssd1306__pend>
+ 4e8:	badff0ef          	jal	94 <ssd1306__tx>
+ 4ec:	04000513          	li	a0,64
+ 4f0:	ba5ff0ef          	jal	94 <ssd1306__tx>
+ 4f4:	00000413          	li	s0,0
+ 4f8:	40000913          	li	s2,1024
+ 4fc:	008987b3          	add	a5,s3,s0
+ 500:	0007c503          	lbu	a0,0(a5)
+ 504:	00140413          	addi	s0,s0,1
+ 508:	b8dff0ef          	jal	94 <ssd1306__tx>
+ 50c:	ff2418e3          	bne	s0,s2,4fc <show+0xb8>
+ 510:	000707b7          	lui	a5,0x70
+ 514:	00200713          	li	a4,2
+ 518:	00e7a223          	sw	a4,4(a5) # 70004 <_stack_top+0x60004>
+ 51c:	b61ff0ef          	jal	7c <i2c__wait>
+ 520:	c0002773          	rdcycle	a4
+ 524:	000017b7          	lui	a5,0x1
+ 528:	40970733          	sub	a4,a4,s1
+ 52c:	c4e7a023          	sw	a4,-960(a5) # c40 <last_cyc>
+ 530:	00009637          	lui	a2,0x9
+ 534:	000017b7          	lui	a5,0x1
+ 538:	c3c7a583          	lw	a1,-964(a5) # c3c <cur_div>
+ 53c:	00000693          	li	a3,0
+ 540:	00000793          	li	a5,0
+ 544:	2f460613          	addi	a2,a2,756 # 92f4 <__bss_end+0x8290>
+ 548:	04b69e63          	bne	a3,a1,5a4 <show+0x160>
+ 54c:	0047d693          	srli	a3,a5,0x4
+ 550:	40d786b3          	sub	a3,a5,a3
+ 554:	00d76a63          	bltu	a4,a3,568 <show+0x124>
+ 558:	000836b7          	lui	a3,0x83
+ 55c:	a0068693          	addi	a3,a3,-1536 # 82a00 <_stack_top+0x72a00>
+ 560:	00d787b3          	add	a5,a5,a3
+ 564:	00e7fa63          	bgeu	a5,a4,578 <show+0x134>
+ 568:	00001737          	lui	a4,0x1
+ 56c:	c4472783          	lw	a5,-956(a4) # c44 <time_err>
+ 570:	00178793          	addi	a5,a5,1
+ 574:	c4f72223          	sw	a5,-956(a4)
+ 578:	00001737          	lui	a4,0x1
+ 57c:	c4c72783          	lw	a5,-948(a4) # c4c <frames>
+ 580:	01c12083          	lw	ra,28(sp)
+ 584:	01812403          	lw	s0,24(sp)
+ 588:	00178793          	addi	a5,a5,1
+ 58c:	c4f72623          	sw	a5,-948(a4)
+ 590:	01412483          	lw	s1,20(sp)
+ 594:	01012903          	lw	s2,16(sp)
+ 598:	00c12983          	lw	s3,12(sp)
+ 59c:	02010113          	addi	sp,sp,32
+ 5a0:	00008067          	ret
+ 5a4:	00c787b3          	add	a5,a5,a2
+ 5a8:	00168693          	addi	a3,a3,1
+ 5ac:	f9dff06f          	j	548 <show+0x104>
+
+000005b0 <main>:
+ 5b0:	fb010113          	addi	sp,sp,-80
+ 5b4:	00300793          	li	a5,3
+ 5b8:	04112623          	sw	ra,76(sp)
+ 5bc:	00060737          	lui	a4,0x60
+ 5c0:	04812423          	sw	s0,72(sp)
+ 5c4:	04912223          	sw	s1,68(sp)
+ 5c8:	05212023          	sw	s2,64(sp)
+ 5cc:	03312e23          	sw	s3,60(sp)
+ 5d0:	03412c23          	sw	s4,56(sp)
+ 5d4:	03512a23          	sw	s5,52(sp)
+ 5d8:	03612823          	sw	s6,48(sp)
+ 5dc:	03712623          	sw	s7,44(sp)
+ 5e0:	03812423          	sw	s8,40(sp)
+ 5e4:	03912223          	sw	s9,36(sp)
+ 5e8:	03a12023          	sw	s10,32(sp)
+ 5ec:	01b12e23          	sw	s11,28(sp)
+ 5f0:	00f72023          	sw	a5,0(a4) # 60000 <_stack_top+0x50000>
+ 5f4:	00f72223          	sw	a5,4(a4)
+ 5f8:	0ae00513          	li	a0,174
+ 5fc:	df9ff0ef          	jal	3f4 <ssd1306__cmd>
+ 600:	0d500513          	li	a0,213
+ 604:	df1ff0ef          	jal	3f4 <ssd1306__cmd>
+ 608:	08000513          	li	a0,128
+ 60c:	de9ff0ef          	jal	3f4 <ssd1306__cmd>
+ 610:	0a800513          	li	a0,168
+ 614:	de1ff0ef          	jal	3f4 <ssd1306__cmd>
+ 618:	03f00513          	li	a0,63
+ 61c:	dd9ff0ef          	jal	3f4 <ssd1306__cmd>
+ 620:	0d300513          	li	a0,211
+ 624:	dd1ff0ef          	jal	3f4 <ssd1306__cmd>
+ 628:	00000513          	li	a0,0
+ 62c:	dc9ff0ef          	jal	3f4 <ssd1306__cmd>
+ 630:	04000513          	li	a0,64
+ 634:	dc1ff0ef          	jal	3f4 <ssd1306__cmd>
+ 638:	08d00513          	li	a0,141
+ 63c:	db9ff0ef          	jal	3f4 <ssd1306__cmd>
+ 640:	01400513          	li	a0,20
+ 644:	db1ff0ef          	jal	3f4 <ssd1306__cmd>
+ 648:	02000513          	li	a0,32
+ 64c:	da9ff0ef          	jal	3f4 <ssd1306__cmd>
+ 650:	00000513          	li	a0,0
+ 654:	da1ff0ef          	jal	3f4 <ssd1306__cmd>
+ 658:	0a100513          	li	a0,161
+ 65c:	d99ff0ef          	jal	3f4 <ssd1306__cmd>
+ 660:	0c800513          	li	a0,200
+ 664:	d91ff0ef          	jal	3f4 <ssd1306__cmd>
+ 668:	0da00513          	li	a0,218
+ 66c:	d89ff0ef          	jal	3f4 <ssd1306__cmd>
+ 670:	01200513          	li	a0,18
+ 674:	d81ff0ef          	jal	3f4 <ssd1306__cmd>
+ 678:	08100513          	li	a0,129
+ 67c:	d79ff0ef          	jal	3f4 <ssd1306__cmd>
+ 680:	0cf00513          	li	a0,207
+ 684:	d71ff0ef          	jal	3f4 <ssd1306__cmd>
+ 688:	0d900513          	li	a0,217
+ 68c:	d69ff0ef          	jal	3f4 <ssd1306__cmd>
+ 690:	0f100513          	li	a0,241
+ 694:	d61ff0ef          	jal	3f4 <ssd1306__cmd>
+ 698:	0db00513          	li	a0,219
+ 69c:	d59ff0ef          	jal	3f4 <ssd1306__cmd>
+ 6a0:	04000513          	li	a0,64
+ 6a4:	d51ff0ef          	jal	3f4 <ssd1306__cmd>
+ 6a8:	0a400513          	li	a0,164
+ 6ac:	d49ff0ef          	jal	3f4 <ssd1306__cmd>
+ 6b0:	0a600513          	li	a0,166
+ 6b4:	d41ff0ef          	jal	3f4 <ssd1306__cmd>
+ 6b8:	0af00513          	li	a0,175
+ 6bc:	d39ff0ef          	jal	3f4 <ssd1306__cmd>
+ 6c0:	00000793          	li	a5,0
+ 6c4:	000016b7          	lui	a3,0x1
+ 6c8:	40000613          	li	a2,1024
+ 6cc:	c6468713          	addi	a4,a3,-924 # c64 <ssd1306_buf>
+ 6d0:	00f70733          	add	a4,a4,a5
+ 6d4:	00070023          	sb	zero,0(a4)
+ 6d8:	00178793          	addi	a5,a5,1
+ 6dc:	c6468c13          	addi	s8,a3,-924
+ 6e0:	fec796e3          	bne	a5,a2,6cc <main+0x11c>
+ 6e4:	00000413          	li	s0,0
+ 6e8:	fff00d13          	li	s10,-1
+ 6ec:	40000b93          	li	s7,1024
+ 6f0:	00001db7          	lui	s11,0x1
+ 6f4:	00800493          	li	s1,8
+ 6f8:	000017b7          	lui	a5,0x1
+ 6fc:	00347713          	andi	a4,s0,3
+ 700:	a6478793          	addi	a5,a5,-1436 # a64 <font5x7>
+ 704:	00271713          	slli	a4,a4,0x2
+ 708:	00e787b3          	add	a5,a5,a4
+ 70c:	1c87a903          	lw	s2,456(a5)
+ 710:	000017b7          	lui	a5,0x1
+ 714:	c327ae23          	sw	s2,-964(a5) # c3c <cur_div>
+ 718:	000707b7          	lui	a5,0x70
+ 71c:	0127a623          	sw	s2,12(a5) # 7000c <_stack_top+0x6000c>
+ 720:	00000793          	li	a5,0
+ 724:	00fc0733          	add	a4,s8,a5
+ 728:	01a70023          	sb	s10,0(a4)
+ 72c:	00178793          	addi	a5,a5,1
+ 730:	ff779ae3          	bne	a5,s7,724 <main+0x174>
+ 734:	00040537          	lui	a0,0x40
+ 738:	c0050513          	addi	a0,a0,-1024 # 3fc00 <_stack_top+0x2fc00>
+ 73c:	d09ff0ef          	jal	444 <show>
+ 740:	00000793          	li	a5,0
+ 744:	00fc0733          	add	a4,s8,a5
+ 748:	00070023          	sb	zero,0(a4)
+ 74c:	00178793          	addi	a5,a5,1
+ 750:	ff779ae3          	bne	a5,s7,744 <main+0x194>
+ 754:	00000513          	li	a0,0
+ 758:	cedff0ef          	jal	444 <show>
+ 75c:	00400993          	li	s3,4
+ 760:	07400a13          	li	s4,116
+ 764:	9a5ff0ef          	jal	108 <ssd1306_clearDisplay>
+ 768:	c2dff0ef          	jal	394 <border>
+ 76c:	00098513          	mv	a0,s3
+ 770:	03c00693          	li	a3,60
+ 774:	00400613          	li	a2,4
+ 778:	00200593          	li	a1,2
+ 77c:	ba9ff0ef          	jal	324 <ssd1306_fillRect.constprop.0>
+ 780:	fff00513          	li	a0,-1
+ 784:	00798993          	addi	s3,s3,7
+ 788:	cbdff0ef          	jal	444 <show>
+ 78c:	fd499ce3          	bne	s3,s4,764 <main+0x1b4>
+ 790:	979ff0ef          	jal	108 <ssd1306_clearDisplay>
+ 794:	00147a93          	andi	s5,s0,1
+ 798:	00000a13          	li	s4,0
+ 79c:	08000b13          	li	s6,128
+ 7a0:	04000c93          	li	s9,64
+ 7a4:	00000993          	li	s3,0
+ 7a8:	013a4633          	xor	a2,s4,s3
+ 7ac:	40265613          	srai	a2,a2,0x2
+ 7b0:	00167613          	andi	a2,a2,1
+ 7b4:	00098513          	mv	a0,s3
+ 7b8:	01564633          	xor	a2,a2,s5
+ 7bc:	000a0593          	mv	a1,s4
+ 7c0:	00198993          	addi	s3,s3,1
+ 7c4:	99dff0ef          	jal	160 <ssd1306_drawPixel>
+ 7c8:	ff6990e3          	bne	s3,s6,7a8 <main+0x1f8>
+ 7cc:	001a0a13          	addi	s4,s4,1
+ 7d0:	fd9a1ae3          	bne	s4,s9,7a4 <main+0x1f4>
+ 7d4:	fff00513          	li	a0,-1
+ 7d8:	c6dff0ef          	jal	444 <show>
+ 7dc:	92dff0ef          	jal	108 <ssd1306_clearDisplay>
+ 7e0:	bb5ff0ef          	jal	394 <border>
+ 7e4:	00001537          	lui	a0,0x1
+ 7e8:	000017b7          	lui	a5,0x1
+ 7ec:	a1450513          	addi	a0,a0,-1516 # a14 <main+0x464>
+ 7f0:	c497a823          	sw	s1,-944(a5) # c50 <ssd1306__cy>
+ 7f4:	c49daa23          	sw	s1,-940(s11) # c54 <ssd1306__cx>
+ 7f8:	9c1ff0ef          	jal	1b8 <ssd1306_print>
+ 7fc:	00001537          	lui	a0,0x1
+ 800:	01800613          	li	a2,24
+ 804:	00040593          	mv	a1,s0
+ 808:	a2450513          	addi	a0,a0,-1500 # a24 <main+0x474>
+ 80c:	abdff0ef          	jal	2c8 <put_line>
+ 810:	00001b37          	lui	s6,0x1
+ 814:	c5cb2583          	lw	a1,-932(s6) # c5c <ssd1306__nacks>
+ 818:	00001537          	lui	a0,0x1
+ 81c:	02400613          	li	a2,36
+ 820:	a2c50513          	addi	a0,a0,-1492 # a2c <main+0x47c>
+ 824:	aa5ff0ef          	jal	2c8 <put_line>
+ 828:	00001a37          	lui	s4,0x1
+ 82c:	000019b7          	lui	s3,0x1
+ 830:	c449a703          	lw	a4,-956(s3) # c44 <time_err>
+ 834:	c48a2783          	lw	a5,-952(s4) # c48 <sum_err>
+ 838:	00001ab7          	lui	s5,0x1
+ 83c:	c58aa583          	lw	a1,-936(s5) # c58 <ssd1306__arbs>
+ 840:	00e787b3          	add	a5,a5,a4
+ 844:	00001537          	lui	a0,0x1
+ 848:	03000613          	li	a2,48
+ 84c:	00b785b3          	add	a1,a5,a1
+ 850:	a3450513          	addi	a0,a0,-1484 # a34 <main+0x484>
+ 854:	a75ff0ef          	jal	2c8 <put_line>
+ 858:	fff00513          	li	a0,-1
+ 85c:	be9ff0ef          	jal	444 <show>
+ 860:	00000c93          	li	s9,0
+ 864:	08100513          	li	a0,129
+ 868:	b8dff0ef          	jal	3f4 <ssd1306__cmd>
+ 86c:	001cf513          	andi	a0,s9,1
+ 870:	fff50513          	addi	a0,a0,-1
+ 874:	0fe57513          	andi	a0,a0,254
+ 878:	00150513          	addi	a0,a0,1
+ 87c:	b79ff0ef          	jal	3f4 <ssd1306__cmd>
+ 880:	001c8c93          	addi	s9,s9,1
+ 884:	20000713          	li	a4,512
+ 888:	fcec9ee3          	bne	s9,a4,864 <main+0x2b4>
+ 88c:	08100513          	li	a0,129
+ 890:	b65ff0ef          	jal	3f4 <ssd1306__cmd>
+ 894:	0cf00513          	li	a0,207
+ 898:	b5dff0ef          	jal	3f4 <ssd1306__cmd>
+ 89c:	00140413          	addi	s0,s0,1
+ 8a0:	00000793          	li	a5,0
+ 8a4:	00030637          	lui	a2,0x30
+ 8a8:	00f45733          	srl	a4,s0,a5
+ 8ac:	00279693          	slli	a3,a5,0x2
+ 8b0:	00177713          	andi	a4,a4,1
+ 8b4:	00c686b3          	add	a3,a3,a2
+ 8b8:	00276713          	ori	a4,a4,2
+ 8bc:	00e6a023          	sw	a4,0(a3)
+ 8c0:	00178793          	addi	a5,a5,1
+ 8c4:	fe9792e3          	bne	a5,s1,8a8 <main+0x2f8>
+ 8c8:	00001537          	lui	a0,0x1
+ 8cc:	a3c50513          	addi	a0,a0,-1476 # a3c <main+0x48c>
+ 8d0:	f84ff0ef          	jal	54 <uart_puts>
+ 8d4:	00400613          	li	a2,4
+ 8d8:	00c10533          	add	a0,sp,a2
+ 8dc:	00040593          	mv	a1,s0
+ 8e0:	84dff0ef          	jal	12c <hex>
+ 8e4:	00410513          	addi	a0,sp,4
+ 8e8:	f6cff0ef          	jal	54 <uart_puts>
+ 8ec:	00001537          	lui	a0,0x1
+ 8f0:	a4050513          	addi	a0,a0,-1472 # a40 <main+0x490>
+ 8f4:	f60ff0ef          	jal	54 <uart_puts>
+ 8f8:	00400613          	li	a2,4
+ 8fc:	00c10533          	add	a0,sp,a2
+ 900:	00090593          	mv	a1,s2
+ 904:	829ff0ef          	jal	12c <hex>
+ 908:	00410513          	addi	a0,sp,4
+ 90c:	f48ff0ef          	jal	54 <uart_puts>
+ 910:	00001537          	lui	a0,0x1
+ 914:	a4850513          	addi	a0,a0,-1464 # a48 <main+0x498>
+ 918:	f3cff0ef          	jal	54 <uart_puts>
+ 91c:	000017b7          	lui	a5,0x1
+ 920:	c4c7a583          	lw	a1,-948(a5) # c4c <frames>
+ 924:	00400613          	li	a2,4
+ 928:	00c10533          	add	a0,sp,a2
+ 92c:	801ff0ef          	jal	12c <hex>
+ 930:	00410513          	addi	a0,sp,4
+ 934:	f20ff0ef          	jal	54 <uart_puts>
+ 938:	00001537          	lui	a0,0x1
+ 93c:	a4c50513          	addi	a0,a0,-1460 # a4c <main+0x49c>
+ 940:	f14ff0ef          	jal	54 <uart_puts>
+ 944:	c5cb2583          	lw	a1,-932(s6)
+ 948:	00400613          	li	a2,4
+ 94c:	00c10533          	add	a0,sp,a2
+ 950:	fdcff0ef          	jal	12c <hex>
+ 954:	00410513          	addi	a0,sp,4
+ 958:	efcff0ef          	jal	54 <uart_puts>
+ 95c:	00001537          	lui	a0,0x1
+ 960:	a5050513          	addi	a0,a0,-1456 # a50 <main+0x4a0>
+ 964:	ef0ff0ef          	jal	54 <uart_puts>
+ 968:	c58aa583          	lw	a1,-936(s5)
+ 96c:	00400613          	li	a2,4
+ 970:	00c10533          	add	a0,sp,a2
+ 974:	fb8ff0ef          	jal	12c <hex>
+ 978:	00410513          	addi	a0,sp,4
+ 97c:	ed8ff0ef          	jal	54 <uart_puts>
+ 980:	00001537          	lui	a0,0x1
+ 984:	a5450513          	addi	a0,a0,-1452 # a54 <main+0x4a4>
+ 988:	eccff0ef          	jal	54 <uart_puts>
+ 98c:	c48a2583          	lw	a1,-952(s4)
+ 990:	00400613          	li	a2,4
+ 994:	00c10533          	add	a0,sp,a2
+ 998:	f94ff0ef          	jal	12c <hex>
+ 99c:	00410513          	addi	a0,sp,4
+ 9a0:	eb4ff0ef          	jal	54 <uart_puts>
+ 9a4:	00001537          	lui	a0,0x1
+ 9a8:	a5850513          	addi	a0,a0,-1448 # a58 <main+0x4a8>
+ 9ac:	ea8ff0ef          	jal	54 <uart_puts>
+ 9b0:	c449a583          	lw	a1,-956(s3)
+ 9b4:	00400613          	li	a2,4
+ 9b8:	00c10533          	add	a0,sp,a2
+ 9bc:	f70ff0ef          	jal	12c <hex>
+ 9c0:	00410513          	addi	a0,sp,4
+ 9c4:	e90ff0ef          	jal	54 <uart_puts>
+ 9c8:	00001537          	lui	a0,0x1
+ 9cc:	a5c50513          	addi	a0,a0,-1444 # a5c <main+0x4ac>
+ 9d0:	e84ff0ef          	jal	54 <uart_puts>
+ 9d4:	000017b7          	lui	a5,0x1
+ 9d8:	c407a583          	lw	a1,-960(a5) # c40 <last_cyc>
+ 9dc:	00048613          	mv	a2,s1
+ 9e0:	00410513          	addi	a0,sp,4
+ 9e4:	f48ff0ef          	jal	12c <hex>
+ 9e8:	00410513          	addi	a0,sp,4
+ 9ec:	e68ff0ef          	jal	54 <uart_puts>
+ 9f0:	00001537          	lui	a0,0x1
+ 9f4:	a6050513          	addi	a0,a0,-1440 # a60 <main+0x4b0>
+ 9f8:	e5cff0ef          	jal	54 <uart_puts>
+ 9fc:	cfdff06f          	j	6f8 <main+0x148>

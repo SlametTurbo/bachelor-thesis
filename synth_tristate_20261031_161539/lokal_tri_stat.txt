@@ -1,0 +1,27 @@
+
+11. Printing statistics.
+
+=== mriscvcore ===
+
+   Number of wires:                815
+   Number of wire bits:           4731
+   Number of public wires:         273
+   Number of public wire bits:    3431
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               1078
+     BUFG                            1
+     CARRY4                         38
+     FDRE                          268
+     IBUF                           71
+     INV                            10
+     LUT2                          142
+     LUT3                          102
+     LUT4                           75
+     LUT5                           93
+     LUT6                          124
+     MUXF7                           2
+     OBUF                          144
+     RAM32M                          8
+

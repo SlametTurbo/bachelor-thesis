@@ -1,0 +1,463 @@
+\chapter{Hasil dan Pembahasan}
+
+Bab ini menguraikan hasil implementasi \textit{soft-core} RISC-V mriscv pada \textit{board} FPGA Digilent Basys3 yang seluruh alur implementasinya memakai \textit{open-source toolchain} (Yosys, nextpnr-xilinx, openXC7). Rancangan yang diterapkan telah diuraikan pada Bab III, sehingga bab ini hanya membahas hasil dan temuannya. Urutan pembahasan mengikuti tujuan penelitian pada Subbab \ref{sec:tujuan-penelitian}. Subbab \ref{sec:verifikasi-rtl} menjawab tujuan pertama dengan menyajikan hasil sintesis RTL yang telah dimodifikasi beserta temuan yang menunjukkan perlunya modifikasi tersebut. Tujuan kedua dijawab pada Subbab \ref{sec:firmware-spi}, yang membahas hasil \textit{program loading} melalui SPI \textit{runtime loader} dan pengujian \textit{firmware}. Subbab \ref{sec:uart-i2c} membahas hasil verifikasi periferal UART dan I2C \textit{controller} untuk tujuan ketiga. Tujuan keempat, yaitu evaluasi hasil implementasi, dibahas pada Subbab \ref{sec:hasil-fungsional} untuk kebenaran fungsional pada \textit{hardware} dan pada Subbab \ref{sec:fmax} untuk \textit{Fmax} serta \textit{resource utilization}. Subbab \ref{sec:perbandingan} membandingkan hasil penelitian ini dengan penelitian terdahulu.
+
+\section{Hasil Modifikasi RTL}
+\label{sec:verifikasi-rtl}
+% KERANGKA (2026-11-02): menjawab Tujuan 1. Lihat action-items-bab4.md.
+% STRUKTUR (2026-11-02): rancangan modifikasi dipindah ke Bab III (sec:rancangan-modifikasi-rtl). Di sini hanya hasil dan temuan.
+
+Subbab ini menyajikan hasil penerapan modifikasi RTL yang dirancang pada Subbab \ref{sec:rancangan-modifikasi-rtl} Bab III. Pembahasan diawali dengan hasil sintesis dan implementasi RTL final pada \textit{board}, lalu dua temuan yang menunjukkan perlunya modifikasi tersebut, yaitu dampak bus \textit{tri-state} yang tidak dimodifikasi dan parameter \textit{child module} yang diam-diam memakai nilai \textit{default}.
+
+\subsection{Hasil Sintesis dan Implementasi pada \textit{Board}}
+\label{sec:sintesis-berhasil}
+
+Yosys menyintesis RTL hasil modifikasi menjadi \textit{gate-level netlist} Xilinx Artix-7 (\texttt{synth\_xilinx}). nextpnr-xilinx kemudian melakukan \textit{place-and-route} untuk XC7A35T-1CPG236C dengan \textit{physical constraint} \texttt{basys3\_spi.xdc}, yang diturunkan dari \texttt{basys3\_master.xdc} dan berisi penetapan pin serta \textit{I/O standard}. Target frekuensi diberikan melalui opsi \texttt{-{}-freq} karena nextpnr-xilinx mengabaikan \texttt{create\_clock} pada XDC. Hasil \textit{place-and-route} dikonversi oleh \texttt{fasm2frames} dan \texttt{xc7frames2bit} menjadi \textit{bitstream file} \texttt{spi.bit}, lalu diprogramkan ke FPGA dengan openFPGALoader melalui \textit{JTAG interface}.
+
+% TODO E21: ganti output di bawah dengan output upload pada bitstream final (ledshow sekarang 51 word, bukan 42).
+Pada konfigurasi akhir (RAM 64 KB, \textit{clock core} 50 MHz), RTL final menghasilkan \textit{bitstream} tanpa \textit{error} dan berhasil diprogramkan ke \textit{board} Digilent Basys3. \textit{Firmware} kemudian diunggah dengan \texttt{cheetah\_mriscv.py}, yang menampilkan \textit{output} berikut:
+
+\begin{verbatim}
+Cheetah terbuka, SCLK = 100 kHz, mode 0, MSB-first.
+Upload 42 kata dari ledshow.hex ...
+Selesai. Core dilepas; program berjalan.
+\end{verbatim}
+
+\subsection{Dampak \textit{Write-back Bus Tri-state} tanpa Modifikasi}
+\label{subsec:tristate-core}
+
+Untuk menguji perlunya penggantian \textit{tri-state} pada Subbab \ref{subsec:rancangan-tristate} Bab III, \texttt{mriscvcore.v} dan \texttt{ALU.v} dikembalikan ke versi \textit{upstream}, sedangkan modul lain tetap dalam kondisi terpatch. Ketika desain ini disintesis penuh, Yosys mencatat 128 \textit{warning} ``\textit{Driver-driver conflict}'', yaitu 32 \textit{bit} untuk masing-masing dari empat modul (\texttt{ALU}, \texttt{MEMORY\_INTERFACE}, \texttt{MULT}, dan \texttt{UTILITY}). Salah satu \textit{warning} tersebut adalah sebagai berikut:
+
+\begin{verbatim}
+Warning: Driver-driver conflict for
+\u_impl.mriscvcore_inst.ALU_inst.OUT_Alu_rd[31]
+between ALU_inst.$procdff$6064.Q
+and constant 1'0 in basys3_top:
+Resolved using constant.
+\end{verbatim}
+
+Seluruh konflik diselesaikan dengan konstanta \texttt{1'0}, sehingga \texttt{rd} pada \textit{netlist} selalu bernilai nol. Sintesis tetap selesai tanpa \textit{error}, dan \texttt{CHECK pass} pada akhir sintesis melaporkan \texttt{"0 problems"} karena \textit{pass} tersebut tidak memeriksa \textit{driver-driver conflict}. Kesalahan ini hanya tampak sebagai \textit{warning} pada log sintesis.
+
+Karena \texttt{rd} selalu nol, logika yang hasilnya hanya menuju \texttt{rd} atau hanya mengolah \texttt{rs1} dan \texttt{rs2} kemudian dihapus oleh optimasi Yosys, antara lain \textit{datapath} \texttt{MULT}, logika \texttt{ALU}, \textit{counter} CSR, dan register data \textit{load}. Sintesis \textit{standalone} \texttt{mriscvcore} dengan opsi yang sama seperti alur utama (\texttt{synth\_xilinx -flatten -abc9 -arch xc7}) menunjukkan penurunan dari 1983 LUT dan 1002 FF pada versi yang dipatch menjadi 546 LUT dan 268 FF pada versi \textit{tri-state}, atau sekitar 73\%.
+
+Dampak \texttt{rd} yang selalu bernilai nol juga diuji pada \textit{hardware} dengan dua \textit{firmware} uji yang dimuat langsung ke \textit{bitstream} melalui \texttt{INIT\_FILE}. \textit{Firmware} pertama menulis \texttt{0xAA} ke RAM, membacanya kembali, lalu menampilkannya ke LED. \textit{Firmware} kedua (\texttt{test\_tristate.c}) hanya menulis konstanta \texttt{0xAA} ke LED:
+
+\begin{lstlisting}[language=C]
+#include "mriscv.h"
+int main(void) {
+    led_set(0xAA);   /* langsung tulis konstanta ke LED, TANPA sw+lw RAM */
+    for(;;){}
+}
+\end{lstlisting}
+
+Kedua \textit{firmware} menghasilkan LED yang seluruhnya mati, padahal pola yang diharapkan adalah \texttt{10101010}. Hasil ini sesuai dengan analisis dampak pada Subbab \ref{subsec:rancangan-tristate} Bab III, walaupun analisis tersebut diturunkan dari RTL dan belum diverifikasi dengan simulasi \textit{netlist} versi \textit{tri-state}. Fungsi \texttt{led\_set()} membentuk \textit{base address} GPIO dengan \texttt{lui} dan nilai LED dengan \texttt{li}/\texttt{addi}, dan hasil kedua instruksi tersebut hilang karena melewati \texttt{rd}. Penulisan ke GPIO akhirnya jatuh ke RAM, sehingga LED tidak pernah berubah. Untuk memastikan \textit{firmware} uji benar-benar termuat, parameter \texttt{INIT\_FILE} pada \textit{netlist} hasil sintesis didekode kembali dan menghasilkan nama \textit{file} \texttt{test\_tristate.hex}.
+
+% TODO D15: angka standalone 1983/1002 vs 546/268 sudah masuk paragraf dampak (2026-11-02).
+%   Jumlah warning: 64 = 32 bit x 2 jenis pesan ("multiple conflicting drivers" + "Driver-driver conflict"),
+%   jadi audit (32) dan summary (64) sama-sama benar. Frasa "silent failure" sudah dihapus (humanizer 2026-11-02).
+%   Penyederhanaan 2026-11-02: Langkah 1 (32 warning, 1689-1691 cell) dan dekode biner INIT_FILE dihapus dari naskah.
+% D16 (2026-11-05): sumber sim_onehot_20261102_144718/summary.md (sim_onehot_rd.sh).
+Penggantian \textit{tri-state} dengan gerbang OR pada Subbab \ref{subsec:rancangan-tristate} Bab III hanya menghasilkan nilai yang benar apabila pada setiap \textit{write-back} paling banyak satu unit meloloskan datanya ke \texttt{rd}. Asumsi \textit{one-hot} ini diuji dengan simulasi SoC lengkap pada \texttt{iverilog}. Lima \textit{firmware} uji dimuat melalui SPI \textit{runtime loader}, lalu masing-masing dijalankan selama 20 ms waktu simulasi pada \textit{clock core} 50 MHz. Setiap kali \texttt{rdw\_rsrn} bernilai 1, pemeriksa pada \textit{testbench} mencatat sinyal \textit{gate} unit yang aktif (misalnya \texttt{is\_rd\_nr} pada \texttt{ALU}) dan jumlah \textit{output} \texttt{rd\_*} yang bukan nol. Hasilnya ditunjukkan pada Tabel \ref{Tab: Uji One-hot}.
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabular}{|l|r|r|r|r|r|c|}
+		\hline
+		\textbf{\textit{Firmware}} & \textbf{\textit{Write-back}} & \textbf{ALU} & \textbf{MULT} & \textbf{UTIL} & \textbf{MEM} & \textbf{Pelanggaran} \\
+		\hline
+		\texttt{mul\_test} & 74.832 & 47.825 & 200 & 21.163 & 5.644 & 0 \\ \hline
+		\texttt{gpio\_bank\_test} & 69.183 & 62.504 & 0 & 609 & 6.070 & 0 \\ \hline
+		\texttt{i2c\_test} & 64.842 & 63.159 & 0 & 1.315 & 368 & 0 \\ \hline
+		\texttt{uart\_stress} & 59.139 & 29.292 & 0 & 883 & 28.964 & 0 \\ \hline
+		\texttt{ledshow} & 78.941 & 52.647 & 0 & 26.293 & 1 & 0 \\ \hline
+		\textbf{Total} & \textbf{346.937} & \textbf{255.427} & \textbf{200} & \textbf{50.263} & \textbf{41.047} & \textbf{0} \\ \hline
+	\end{tabular}
+	\vspace{0.5em}
+	\caption{Hasil Uji \textit{One-hot} Jalur \textit{Write-back} pada Simulasi SoC}
+	\label{Tab: Uji One-hot}
+\end{table}
+
+Dari 346.937 \textit{write-back}, tidak ada satu pun yang mengaktifkan lebih dari satu \textit{gate}, tidak ada yang memiliki lebih dari satu \texttt{rd\_*} bukan nol, dan tidak ada \textit{write-back} tanpa \textit{gate} aktif. Setiap \textit{write-back} dilayani tepat oleh satu unit, sehingga jumlah kolom ALU, MULT, UTIL, dan MEM sama dengan jumlah \textit{write-back}. Unit IRQ tidak pernah menulis karena tidak tersambung. Kelima \textit{firmware} juga berjalan normal, misalnya \texttt{mul\_test} melaporkan 200 dari 200 operasi lulus melalui UART. Hasil ini bersifat empiris karena hanya mencakup instruksi yang benar-benar dieksekusi oleh kelima \textit{firmware} tersebut.
+
+% D16b (2026-11-05): sumber sim_upstream_tb.sh, run sim_upstream_20261105_140859/summary.md.
+%   Trace 27.152 baris = 13.576 transaksi x 2 (model memori testbench mencatat tiap transaksi dua kali, sama pada upstream).
+Pengujian kedua memakai \textit{testbench} bawaan \textit{repository upstream} mriscvcore, yaitu \texttt{mriscvcore\_tb.v}, beserta program uji \textit{riscv-tests} yang menyertainya. \textit{Testbench} ini memodelkan memori AXI4-Lite 64 KB dan menjalankan 41 program uji, yaitu 36 program untuk instruksi RV32I, empat program untuk instruksi perkalian (\texttt{mul}, \texttt{mulh}, \texttt{mulhsu}, dan \texttt{mulhu}), dan satu program sederhana. Hasil setiap program dilaporkan sebagai teks yang ditulis \textit{core} ke alamat \texttt{0x10000000}. \textit{Testbench} yang sama dijalankan pada \textit{core} hasil modifikasi dan pada \textit{core upstream} yang masih memakai \textit{tri-state} (\textit{commit} \texttt{1e94fa9}).
+
+Kedua \textit{core} lulus pada seluruh 41 program uji. Seluruh transaksi bus selama simulasi juga dicatat, yaitu 13.576 transaksi yang terdiri atas 13.126 transaksi baca dan 450 transaksi tulis. Urutan alamat dan data pada kedua \textit{core} identik, dan simulasi pada keduanya berakhir pada waktu yang sama, yaitu 1.832,82 \textmu s. Dengan demikian, penggantian \textit{tri-state} tidak mengubah perilaku \textit{core} yang teramati pada bus. Hasil ini juga menunjukkan bahwa \textit{core upstream} berfungsi benar pada simulasi RTL karena \texttt{iverilog} memodelkan nilai \textit{high impedance} dengan benar. Kesalahan \textit{tri-state} baru muncul setelah sintesis, sehingga tidak terdeteksi oleh \textit{testbench} bawaan \textit{upstream}.
+
+\begin{figure}[H]
+	\centering
+	\begin{subfigure}{\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{contents/chapter-4/img/wave_core_writeback.pdf}
+		\caption{\textit{Core} hasil modifikasi (OR)}
+		\label{fig:waveform-writeback-lokal}
+	\end{subfigure}
+
+	\vspace{1em}
+	\begin{subfigure}{\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{contents/chapter-4/img/wave_core_writeback_upstream.pdf}
+		\caption{\textit{Core upstream} (\textit{tri-state})}
+		\label{fig:waveform-writeback-upstream}
+	\end{subfigure}
+	\caption{\textit{Waveform} Jalur \textit{Write-back} pada Simulasi \textit{riscv-tests}. \textit{State} S0 = \textit{fetch}, SW0 = menunggu \textit{fetch}, S1 = \textit{decode}, S2 = \textit{execute}}
+	\label{fig:waveform-writeback}
+\end{figure}
+
+Gambar \ref{fig:waveform-writeback} memperlihatkan dua \textit{write-back} berurutan dari simulasi tersebut. Pada instruksi \texttt{addi x1,x1,-512}, \texttt{rd\_alu} bernilai tidak terdefinisi (\texttt{x}) selama dua \textit{clock cycle} pertama pada \textit{state} S2 karena \textit{gate} \texttt{is\_rd\_nr} sudah aktif sebelum hasil ALU siap. Pada saat itu \texttt{rdw\_rsrn} masih bernilai 0, sehingga register tidak ditulis. Pada \textit{clock cycle} berikutnya \texttt{rdw\_rsrn} bernilai 1 dan \texttt{rd} = \texttt{0x00007E00} ditulis ke register \texttt{x1} (\texttt{rdi} = 1). Hasil instruksi berikutnya, \texttt{lui x2,0xb6db7}, ditulis ke \texttt{x2} melalui \texttt{rd\_util}. Pada kedua \textit{write-back} hanya satu \texttt{rd\_*} yang bukan nol, sehingga \texttt{rd} sama dengan \textit{output} unit tersebut. Pada \textit{core upstream} (Gambar \ref{fig:waveform-writeback-upstream}), nilai dan \textit{clock cycle} kedua \textit{write-back} sama persis. Perbedaannya hanya terdapat di luar \textit{write-back}. Pada \textit{core upstream}, \texttt{rd} bernilai \textit{high impedance} (\texttt{z}, digambarkan sebagai garis tengah) karena tidak ada unit yang mengendalikan bus, sedangkan pada \textit{core} hasil modifikasi \texttt{rd} bernilai nol.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{contents/chapter-4/img/wave_core_axi.pdf}
+	\caption{\textit{Waveform} Transaksi AXI4-Lite \textit{Core} saat Instruksi \texttt{sw} Menulis Hasil Uji ke Alamat \texttt{0x10000000}. \textit{State} S3 = \textit{memory access}, SW3 = menunggu \textit{memory access}}
+	\label{fig:waveform-axi-core}
+\end{figure}
+
+Gambar \ref{fig:waveform-axi-core} memperlihatkan cara hasil uji dilaporkan melalui bus. Instruksi \texttt{sw x11,0(x12)} (\texttt{0x00B62023}) diambil melalui \textit{read address channel} dan \textit{read data channel}. Pada \textit{state} S3, \textit{core} menulis karakter \texttt{0x6D} (huruf ``m'') ke alamat \texttt{0x10000000} dengan mengaktifkan \texttt{AWvalid} dan \texttt{Wvalid} secara bersamaan. Setelah \textit{handshake} pada \textit{write address channel}, \textit{write data channel}, dan \textit{write response channel} selesai, FSM kembali ke S0 untuk mengambil instruksi berikutnya. \texttt{ARdata} dan \texttt{AWdata} dihitung secara kombinasional dari \texttt{pc} atau \texttt{rs1 + imm}, sehingga nilainya hanya bermakna saat sinyal \textit{valid} yang bersangkutan aktif.
+
+\subsection{Parameter yang Memakai Nilai \textit{Default}}
+\label{subsec:addr-mask}
+
+Ketika kapasitas RAM diperbesar dari 4 KB ke 32 KB pada tahap pengembangan, \textit{address map} yang baru ternyata tidak pernah dipakai. \texttt{impl\_axi.v} mendefinisikan \texttt{localparam} \texttt{addr\_mask} dan \texttt{addr\_use} untuk \textit{address map} baru, sedangkan \texttt{axi4\_interconnect.v} memiliki parameter bernama sama dengan nilai \textit{default} untuk RAM 4 KB. Karena \texttt{axi4\_interconnect.v} diinstansiasi tanpa \textit{override} parameter, \textit{decoder} AXI tetap memakai nilai \textit{default} tersebut.
+
+Akibatnya, ekspansi RAM dan relokasi periferal DAC/ADC/GPIO ke \textit{address} \texttt{0x4000+} tidak berpengaruh, tanpa \textit{error} maupun \textit{hang} yang jelas. Sintesis tetap berhasil tanpa \textit{warning} tambahan, sehingga masalah ini baru terdeteksi melalui simulasi fungsional \texttt{iverilog}. Masalah ini diperbaiki dengan menuliskan \textit{override} parameter secara eksplisit pada instansiasi.
+
+Kasus serupa muncul saat \texttt{slaves} dinaikkan untuk menambahkan UART. \texttt{iverilog} menampilkan \textit{warning port width mismatch} pada instansiasi \texttt{axi4\_interconnect.v}, karena instansiasi tersebut hanya meng-\textit{override} \texttt{addr\_mask} dan \texttt{addr\_use}. \texttt{masters} dan \texttt{slaves} tetap memakai nilai \textit{default} (\texttt{masters = 2}, \texttt{slaves = 5}) yang kebetulan sesuai dengan desain sebelumnya. Kedua kasus diperbaiki dengan meng-\textit{override} keempat parameter secara eksplisit (Subbab \ref{subsec:rancangan-param} Bab III). Seperti kasus \textit{tri-state} pada Subbab \ref{subsec:tristate-core}, keberhasilan sintesis belum menjamin bahwa modifikasi RTL benar-benar diterapkan, sehingga simulasi fungsional tetap diperlukan.
+
+% TODO B4: paragraf penutup Tujuan 1 (RTL termodifikasi tersintesis, bitstream berjalan di Basys3).
+
+\section{Hasil \textit{Program Loading} dan Pengembangan \textit{Firmware}}
+\label{sec:firmware-spi}
+
+Seluruh pengujian fungsional pada penelitian ini memuat program melalui SPI \textit{runtime loader} dengan format \textit{frame} dan mekanisme \textit{reset} yang diuraikan pada Subbab \ref{sec:rancangan-firmware} Bab III. \textit{Upload} dilakukan pada SCLK 100 kHz, jauh di bawah batas ¼ \textit{clock core}. Program dapat diganti tanpa sintesis maupun pemrograman ulang FPGA. Contoh \textit{output} proses \textit{upload} ditunjukkan pada Subbab \ref{sec:sintesis-berhasil}.
+
+% F23 (2026-11-05): sumber sim_upstream_tb.sh, run sim_upstream_20261105_140859 (spi_axi_master_tb).
+% CATATAN: testbench upstream memakai CLK 8 ns dan SCLK 20 ns (rasio 2,5), lebih cepat dari batas 1/4 clock core
+%   pada Bab III. Frame tulis tetap diterima benar pada simulasi ini. Kalau penguji bertanya, rasio di board 500:1.
+Penerimaan \textit{frame} oleh \texttt{spi\_axi\_master.v} juga diverifikasi dengan \textit{testbench} bawaan \textit{upstream}, \texttt{spi\_axi\_master\_tb.v}. \textit{Testbench} ini mengirim \textit{frame} SPI berisi alamat dan data acak, lalu membandingkan transaksi AXI4-Lite yang dihasilkan dengan nilai harapan. Gambar \ref{fig:waveform-spi-frame} memperlihatkan awal satu \textit{frame} tulis. Setelah CEB turun, data dikirim dengan urutan MSB-\textit{first} dan dicuplik pada tepi naik SCLK. Dua \textit{bit} pertama adalah \texttt{instr} = \texttt{10} (\textit{write}), diikuti \textit{bit} alamat. Selama \textit{frame} diterima, FSM \texttt{spi\_axi\_master.v} tetap berada pada \textit{state} \texttt{S\_IDLE} dan belum ada transaksi AXI.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{contents/chapter-4/img/wave_spi_master_write.pdf}
+	\caption{\textit{Waveform} Awal \textit{Frame} SPI Tulis pada \texttt{spi\_axi\_master\_tb.v}}
+	\label{fig:waveform-spi-frame}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{contents/chapter-4/img/wave_spi_master_axi.pdf}
+	\caption{\textit{Waveform} Akhir \textit{Frame} SPI Tulis dan Transaksi AXI4-Lite yang Dihasilkan}
+	\label{fig:waveform-spi-axi}
+\end{figure}
+
+Akhir \textit{frame} yang sama ditunjukkan pada Gambar \ref{fig:waveform-spi-axi}. Setelah \textit{bit} terakhir diterima dan CEB naik, alamat \texttt{0x0139408D} dan data \texttt{0xCBBF7A44} dari \textit{frame} muncul pada \texttt{axi\_awaddr} dan \texttt{axi\_wdata}. Satu \textit{clock cycle} kemudian, FSM berpindah ke \texttt{S\_AW} dan mengaktifkan \texttt{axi\_awvalid} dan \texttt{axi\_wvalid}, lalu berpindah ke \texttt{S\_B} untuk menunggu \textit{write response}. Pemeriksaan alamat dan data pada \textit{frame} tulis ini lulus (\texttt{MATCH}). \textit{Testbench} yang sama juga mengirim sepuluh \textit{frame} baca (\texttt{instr} = \texttt{01}), dan seluruhnya gagal karena \texttt{spi\_axi\_master.v} hasil penulisan ulang hanya mengenali \textit{frame} tulis dan NOP. Fungsi baca tidak diperlukan untuk \textit{program loading}, sehingga kegagalan ini tidak memengaruhi mekanisme \textit{upload}.
+
+Pola HAL \textit{header-only} pada \texttt{mriscv.h} menghasilkan program uji berukuran 2135 \textit{byte}, atau 169 \textit{byte} lebih kecil daripada pola \textit{header}/\textit{source} terpisah (2304 \textit{byte}) pada program yang sama. Dengan opsi \texttt{-nostdlib -lgcc}, operator pembagian (\texttt{/}, \texttt{\%}) dapat dikompilasi dan dijalankan pada \textit{firmware}. Kegagalan pembagian dan perkalian pada \textit{firmware} sebelumnya disebabkan oleh konfigurasi \textit{linker} yang belum menyertakan \texttt{-lgcc}, dan tidak berkaitan dengan \textit{hardware}.
+
+Fungsi \texttt{MULT.v} diverifikasi dengan \texttt{mul\_test.c}, yang menjalankan instruksi \texttt{mul}, \texttt{mulh}, \texttt{mulhsu}, dan \texttt{mulhu} melalui \textit{inline assembly} pada 50 pasang \textit{operand}, termasuk kasus tepi \texttt{0x80000000}, \texttt{0x7FFFFFFF}, dan \texttt{0xFFFFFFFF}. Nilai harapan dihitung di komputer \textit{host}, dan hasilnya dilaporkan melalui UART. Seluruh 200 operasi lulus, baik pada simulasi SoC lengkap maupun pada \textit{board} dengan \textit{clock core} 50 MHz.
+
+% TODO B4: paragraf penutup Tujuan 2 (program diganti lewat SPI tanpa sintesis ulang).
+% PERTIMBANGKAN: subbab Hang uart_puts() (linker script, sekarang di 4.3) dipindah ke sini.
+
+\section{Hasil Penambahan Periferal UART dan I2C \textit{Controller}}
+\label{sec:uart-i2c}
+
+Subbab ini menyajikan hasil integrasi dan verifikasi \texttt{uart.v}, \texttt{i2c\_master.v}, dan GPIO \textit{bank} 2 yang rancangannya diuraikan pada Subbab \ref{subsec:rancangan-uart-i2c} Bab III. Peta alamat delapan \textit{slave} (Tabel \ref{Tab: Peta Alamat AXI} Bab III) diverifikasi dengan \textit{testbench} \texttt{impl\_axi\_addrmap\_tb.v}, yang mengakses alamat awal dan akhir setiap jendela serta enam alamat di luar peta, lalu memeriksa bahwa hanya \textit{slave} yang benar yang merespons. Seluruh 38 pemeriksaan lulus. Dampak penambahan periferal terhadap \textit{resource utilization} dan \textit{Fmax} dibahas pada Subbab \ref{subsec:resource-uart-i2c}.
+
+\subsection{Perbaikan \textit{Race Condition} pada UART}
+\label{subsec:impl-uart}
+
+\texttt{uart.v} merupakan gabungan dua \textit{slave} yang awalnya dikembangkan terpisah, yaitu \texttt{uart\_tx.v} dan \texttt{uart\_rx.v}, dengan tambahan register BAUDDIV. Logika \textit{transmitter} dan \textit{receiver} dipakai ulang tanpa perubahan, sehingga dua perbaikan \textit{race condition} yang ditemukan pada tahap modul terpisah tetap berlaku.
+
+Pada \textit{transmitter}, penulisan ke TXDATA saat \textit{busy} tetap diterima oleh \textit{write channel} AXI, tetapi \textit{byte}-nya di-\textit{drop} (Subbab \ref{subsec:rancangan-uart-i2c} Bab III). Pengujian dengan \textit{testbench} menemukan celah satu \textit{clock cycle} antara pulsa \texttt{start\_pulse} dan saat FSM \textit{transmitter} meninggalkan \textit{state} IDLE. Penulisan kedua pada celah tersebut masih melihat \textit{transmitter} tidak \textit{busy}, sehingga dapat menimpa \textit{byte} pertama sebelum dikirim. Perbaikannya adalah memasukkan \texttt{start\_pulse} ke dalam definisi \textit{busy}:
+
+\begin{lstlisting}[language=Verilog]
+wire tx_busy = (tstate != S_IDLE) || start_pulse;
+\end{lstlisting}
+
+Pada \textit{receiver}, \textit{race} serupa terjadi antara pembacaan register dan penerimaan \textit{byte}. Pada versi awal, \textit{flag valid} di-\textit{clear} satu \textit{clock cycle} setelah data dibaca, sehingga \textit{byte} yang selesai diterima tepat pada \textit{cycle} tersebut hilang tanpa menyalakan \textit{flag overrun}. Pada versi akhir, \textit{flag} di-\textit{clear} pada \textit{cycle} yang sama dengan pembacaan, dan \textit{byte} baru yang tiba pada \textit{cycle} itu didahulukan:
+
+\begin{lstlisting}[language=Verilog]
+assign rd_pop = RST && (ar_state == AR_IDLE) && ARVALID
+                && (ARADDR[1:0] == 2'd1);  // pop hanya saat RXDATA dibaca
+always @(posedge CLK) begin
+    ...
+    if (rd_pop) begin rx_valid <= 0; rx_ovr <= 0; rx_ferr <= 0; end
+    if (done) begin                    // byte baru menang atas pop
+        rx_data  <= done_d;
+        rx_valid <= 1'b1;
+        if (rx_valid && !rd_pop) rx_ovr <= 1'b1;
+        if (done_fe) rx_ferr <= 1'b1;
+    end
+end
+\end{lstlisting}
+
+Kasus ini diuji dengan \textit{testbench} \texttt{uart\_rx\_tb.v} yang terus membaca register sambil menerima 8 \textit{byte} berurutan. Pengujian diulang untuk 12 \textit{offset} awal agar waktu pembacaan mencakup seluruh \textit{phase} terhadap akhir penerimaan \textit{byte}. Pada \texttt{uart.v}, data hanya dihapus dari register ketika RXDATA dibaca, sehingga \textit{polling} STATUS tidak menghapus \textit{byte} yang belum diambil. Perilaku ini diperiksa ulang dengan \texttt{uart\_tb.v}.
+
+\subsection{Hasil Verifikasi Simulasi dan \textit{Hardware}}
+\label{subsec:uji-uart-i2c}
+
+Hasil verifikasi tiga \textit{level} yang dijelaskan pada Subbab \ref{subsec:rancangan-uart-i2c} Bab III dirangkum pada Tabel \ref{Tab: Verifikasi UART I2C}.
+
+\begin{table}[H]
+	\centering
+	\footnotesize
+	\begin{tabular}{|p{1.2cm}|p{4.0cm}|p{6.6cm}|c|}
+		\hline
+		\textbf{\textit{Level}} & \textbf{\textit{Testbench} / \textit{Firmware}} & \textbf{Skenario yang Diperiksa} & \textbf{Hasil} \\
+		\hline
+		Unit & \texttt{uart\_tb.v} & 24 pemeriksaan: \textit{reset}, \textit{flag} \texttt{tx\_busy}, \textit{write} saat \textit{busy} diabaikan, pembacaan STATUS tidak melakukan \textit{pop}, \textit{overrun} dan \textit{framing error}, BAUDDIV $<16$ ditolak, BAUDDIV ditolak saat TX atau RX \textit{busy}, TX dan RX pada DIV ganjil 37, \textit{byte} dengan \textit{baud} salah tidak lolos, \textit{full duplex} & PASS \\ \hline
+		Unit & \texttt{uart\_tx\_tb.v}, \texttt{uart\_rx\_tb.v} (modul sebelum digabung) & \textit{Race} \texttt{start\_pulse} pada \textit{transmitter}, \textit{read/receive race} pada \textit{receiver} (12 \textit{offset} $\times$ 8 \textit{byte}), \textit{glitch}, \textit{back-to-back byte} & PASS \\ \hline
+		Unit & \texttt{i2c\_master\_tb.v} & \textit{Write} 3 \textit{byte}, NACK pada \textit{address} salah, \textit{read} dengan ACK/NACK, \textit{repeated} START, \textit{clock stretching}, DIV $<4$ ditolak, \textit{arbitration lost} & PASS \\ \hline
+		SoC & \texttt{impl\_axi\_}\allowbreak\texttt{uartrx\_tb.v}\newline + \texttt{uart\_echo.c} & \textit{Banner} terkirim, karakter dari \textit{testbench} di-\textit{echo}, statistik \texttt{ovr=0 ferr=0}, tanpa \textit{trap} & PASS \\ \hline
+		SoC & \texttt{impl\_axi\_}\allowbreak\texttt{uartbaud\_tb.v}\newline + \texttt{uart\_baud\_test.c} & Perpindahan \textit{baud} 115200 ke 230400, \textit{echo} 4 \textit{byte} pada 230400, lalu kembali ke 115200 & PASS \\ \hline
+		SoC & \texttt{basys3\_top\_}\allowbreak\texttt{i2c\_tb.v}\newline + \texttt{i2c\_test.c} & Urutan \textit{write}, NACK, \textit{repeated} START, dan \textit{read} terhadap model \textit{slave} I2C. LED $=$ \texttt{0x5A}, tanpa \textit{trap} & PASS \\ \hline
+		\textit{Board} & \texttt{uart\_hello.c} & Teks berulang tampil benar pada \textit{serial terminal} 115200 8N1 & Berhasil \\ \hline
+		\textit{Board} & \texttt{uart\_stress.c} & 3202 baris dalam 20 detik tanpa baris \textit{corrupt} dan tanpa nilai \textit{counter} yang terlewat & Berhasil \\ \hline
+		\textit{Board} & \texttt{uart\_echo.c} & Karakter yang diketik pada terminal di-\textit{echo} & Berhasil \\ \hline
+		\textit{Board} & \texttt{uart\_baud.c} & \textit{Baud} 115200, 9600, 230400, dan 921600 dipilih melalui SW1:SW0. Teks dan \textit{echo} benar pada setiap \textit{baud} & Berhasil \\ \hline
+		\textit{Board} & \texttt{oled\_hw.c} & Teks ``Hello World'' tampil melalui \textit{hardware} I2C \textit{controller} & Berhasil \\ \hline
+		\textit{Board} & \texttt{oled\_i2c\_stress.c} & Ronde pola layar berulang pada DIV 31, 62, dan 125. \textit{Error counter} N, A, S, T tetap nol & Berhasil \\ \hline
+		\textit{Board} & \texttt{oled\_stress.c} & Regresi I2C \textit{bit-bang} setelah \textit{line} diubah menjadi \textit{wired-AND} & Berhasil \\ \hline
+	\end{tabular}
+	\normalsize
+	\vspace{0.5em}
+	\caption{Ringkasan Verifikasi Modul UART dan I2C}
+	\label{Tab: Verifikasi UART I2C}
+\end{table}
+% TODO E21: uji board di atas dijalankan pada bitstream sebelum RAM 64 KB (uart_hello/uart_stress masih era uart_tx.v).
+%   Ulangi pada bitstream final dan perbarui tabel.
+
+Uji \texttt{uart\_stress.c} mengirim baris sepanjang 66 \textit{byte}, berisi \textit{counter} heksadesimal 8 digit dan sebuah kalimat tetap, secara terus-menerus. \textit{String} tersebut dibaca dari RAM saat \textit{runtime}, sehingga uji ini juga melibatkan \textit{load/store path} pada \textit{core}. Dalam 20 detik diterima 3202 baris tanpa baris yang \textit{corrupt} maupun nilai \textit{counter} yang terlewat. Angka ini setara dengan $3202 \times 66 / 20 \approx 10.570$ \textit{byte}/s, atau sekitar 92\% dari \textit{throughput} maksimum teoretis 11.520 \textit{byte}/s pada 115200 \textit{baud} 8N1.
+
+Uji \texttt{oled\_i2c\_stress.c} memakai mode BUFFER dan menjalankan ronde berulang tanpa henti. Setiap ronde mengirim beberapa pola layar penuh (putih, hitam, batang vertikal yang bergeser, \textit{checkerboard}, dan teks status) serta 1.024 transaksi pendek untuk mengubah kontras layar. Nilai DIV diganti bergiliran setiap ronde, yaitu 31, 62, dan 125, atau sekitar 400, 200, dan 100 kHz. \textit{Firmware} menghitung empat jenis \textit{error} dan melaporkannya melalui UART, yaitu N (\textit{byte} yang dijawab NACK), A (\textit{arbitration lost}), S (\textit{checksum} isi \textit{buffer} yang tidak konsisten), dan T (waktu kirim \textit{frame} di luar \textit{window} teoretis, diukur dengan \texttt{rdcycle}). Keempat \textit{counter} tetap bernilai nol selama pengujian. Karena laporan dikirim melalui UART, uji ini juga menjalankan kedua periferal baru secara bersamaan.
+
+Pada nilai DIV \textit{default} 31, frekuensi SCL adalah 403,2 kHz (Subbab \ref{subsec:rancangan-uart-i2c} Bab III), dan layar SSD1306 bekerja normal pada frekuensi ini. Pengiriman satu \textit{byte} beserta \textit{bit} ACK membutuhkan 9 periode SCL, yaitu $9 \times 124 = 1.116$ \textit{clock cycle}. Pada simulasi, \textit{firmware} menambahkan sekitar 290 \textit{clock cycle} per \textit{byte} untuk menulis DATA dan CMD serta membaca STATUS, sehingga \textit{controller} berada dalam kondisi \textit{busy} sekitar 79\% dari waktu selama transfer \textit{back-to-back}.
+% CATATAN: lengkapi durasi pengujian atau jumlah ronde oled_i2c_stress yang diamati di board.
+
+Periferal yang ditambahkan memiliki beberapa keterbatasan. UART \textit{receiver} hanya memiliki \textit{holding register} satu \textit{byte} tanpa FIFO, sehingga \textit{firmware} yang terlambat membaca dapat kehilangan data. Kondisi ini ditandai oleh \textit{flag overrun}. \textit{Macro} \texttt{UART\_DIV()} pada HAL hanya dapat menghitung pembagi untuk nilai \textit{baud} konstan, karena pembagian dengan variabel saat \textit{runtime} memerlukan rutin \texttt{\_\_udivsi3} yang tidak disertakan pada konfigurasi \textit{default} (\texttt{-nostdlib}). Setiap \textit{upload firmware} juga mengembalikan BAUDDIV ke nilai awal 434 (115200 \textit{baud}) karena seluruh \textit{slave} di-\textit{reset} oleh \texttt{BUS\_RST}. Selain itu, \texttt{encoder\_oled.c}, yang memerlukan \textit{rotary encoder} fisik, belum diuji ulang di \textit{board} setelah \textit{line} I2C diubah menjadi \textit{wired-AND}.
+
+\subsection{\textit{Hang} pada \texttt{uart\_puts()} akibat \textit{Linker Script}}
+\label{subsec:bss-align}
+
+Pada tahap awal pengujian UART di \textit{board}, sebagian \textit{firmware} berhenti sebelum mengirim satu karakter pun. \texttt{uart\_puts()} dengan \textit{string} tiga karakter berjalan normal, tetapi \textit{string} empat karakter langsung berhenti, padahal hasil \textit{disassembly} kedua program identik kecuali isi \textit{string}-nya. Penyebab dari sisi \textit{hardware} sempat diduga, misalnya perilaku \textit{read-during-write} pada \textit{register file}, \textit{counter} di dalam \texttt{axi4\_interconnect.v}, dan margin \textit{timing}. Dugaan \textit{timing} gugur karena gejala yang sama tetap muncul pada \textit{clock core} 25 MHz.
+
+Penyebab sebenarnya ada pada \textit{linker script} \texttt{link\_c.ld}. \textit{Directive} \texttt{. = ALIGN(4)} yang ditulis di luar \textit{section} \texttt{.bss} tidak menjamin \texttt{.bss} dimulai pada \textit{address} kelipatan 4. Bila panjang \texttt{.rodata} bukan kelipatan 4, misalnya \textit{string} \texttt{"0123"} beserta \textit{null terminator} (5 \textit{byte}), \texttt{\_\_bss\_start} jatuh pada \textit{address} \texttt{0x105}. \textit{Startup code} \texttt{crt0.S} kemudian mengosongkan \texttt{.bss} dengan instruksi \texttt{sw} pada \textit{address} tersebut. Akses ini \textit{misaligned}, sehingga FSM \textit{core} masuk \textit{state} \textit{trap} sebelum \texttt{main()} dijalankan. \textit{String} tiga karakter aman karena panjangnya beserta \textit{null terminator} tepat 4 \textit{byte}. Perbaikannya adalah meletakkan \textit{alignment} di dalam definisi \textit{section}:
+
+\begin{lstlisting}
+/* sebelum */  .bss : {
+/* sesudah */  .bss : ALIGN(4) {
+\end{lstlisting}
+
+Hubungan sebab-akibat ini dikonfirmasi pada \textit{board}. \textit{Firmware} dengan kode instruksi identik berhenti bila di-\textit{link} dengan \textit{linker script} lama dan berjalan normal dengan \textit{linker script} yang diperbaiki. Daftar \textit{firmware} yang \texttt{.bss}-nya tidak \textit{aligned} pada \textit{linker script} lama juga sama persis dengan daftar \textit{firmware} yang sebelumnya berhenti. Kasus ini menunjukkan bahwa gejala yang tampak seperti kerusakan \textit{hardware} dapat berasal dari \textit{software} pendukung.
+
+Temuan ini mendorong dua perbaikan tambahan pada RTL. Pertama, sinyal \texttt{trap} dari \textit{core} disambungkan ke LED LD15, sehingga kondisi \textit{trap} dapat dibedakan dari bus yang macet (\textit{stuck}). Sebelumnya, keduanya hanya terlihat sebagai LED yang berhenti. Kedua, \texttt{impl\_axi.v} diberi sinyal \textit{bus reset} (\texttt{BUS\_RST}) yang me-\textit{reset} \texttt{axi4\_interconnect.v} dan seluruh \textit{slave} setiap kali \textit{core} masuk kondisi \textit{reset}. Tanpa sinyal ini, \textit{trap} di tengah transaksi \textit{write} dapat membuat \textit{interconnect} terus menunggu \textit{handshake} dari \textit{core} yang sudah berhenti, sehingga \textit{upload} SPI berikutnya gagal sampai FPGA di-\textit{reset} penuh. Perbaikan ini diverifikasi dengan simulasi (\texttt{impl\_axi\_busrst\_tb.v}) dan pada \textit{board}.
+
+% TODO B4: paragraf penutup Tujuan 3 (UART dan I2C terintegrasi sebagai slave AXI4-Lite, terverifikasi).
+
+\section{Hasil Pengujian Fungsional pada \textit{Hardware}}
+\label{sec:hasil-fungsional}
+
+Seluruh sasaran pengujian fungsional berhasil dijalankan pada \textit{hardware} dengan hasil berikut.
+
+\begin{itemize}
+	\item Pola nyala LED yang dihasilkan \texttt{ledshow.c} dan \texttt{switch\_led.c} sesuai dengan program yang diunggah.
+	\item \texttt{sevensegment.c} dan \texttt{encoder\_7seg.c} menampilkan digit heksadesimal pada \textit{seven-segment display}. Dua \textit{nibble} dari \textit{byte} \texttt{gpio\_datanw} ditampilkan bergantian (\textit{time-multiplex}) dengan periode sekitar 1,3 ms per digit. Tampilan masih terbatas pada 2 dari 4 digit karena \textit{multiplexing} 4 digit belum diimplementasikan pada \textit{top module}.
+	\item Arah putaran (CW/CCW) \textit{rotary encoder} KY-040 yang dibaca \texttt{encoder\_test.c} dan \texttt{encoder\_7seg.c} sesuai dengan arah putaran fisik pada \textit{encoder}.
+	\item Layar OLED SSD1306 berhasil diinisialisasi dan menampilkan data melalui I2C \textit{bit-bang}. Kalibrasi \texttt{ihold()} dinaikkan 4$\times$ mengikuti kenaikan \textit{clock} I2C \textit{bit-bang} dari 12,5 MHz ke 50 MHz.
+	\item Pada UART, \texttt{uart\_hello.c} dan \texttt{uart\_stress.c} menampilkan teks yang benar pada \textit{serial terminal} (115200 8N1), dan \texttt{uart\_echo.c} melakukan \textit{echo} terhadap karakter yang diketik pada terminal (rincian pada Subbab \ref{subsec:uji-uart-i2c}).
+	\item \texttt{oled\_hw.c} menampilkan teks pada OLED melalui \textit{hardware} I2C \textit{controller} \texttt{i2c\_master.v}, dan \texttt{oled\_i2c\_stress.c} berjalan tanpa NACK, \textit{arbitration lost}, maupun \textit{error} data (rincian pada Subbab \ref{subsec:uji-uart-i2c}).
+\end{itemize}
+
+Hasil tersebut memenuhi kriteria analisis fungsional pada Subbab \ref{subsec:analisis-fungsional} Bab III.
+
+\textit{Power-on reset} pada \textit{top module} (Subbab \ref{subsec:rancangan-top} Bab III) membuat desain langsung berjalan setelah FPGA dikonfigurasi, sehingga seluruh pengujian di atas tidak memerlukan penekanan \textit{push button} \textit{reset}.
+
+% TODO E21: nyatakan bahwa seluruh uji dijalankan pada bitstream final (RAM 64 KB, seed 15), termasuk encoder_oled.c.
+% TODO F23: tambahkan foto board (LED, seven-segment, OLED) dan screenshot serial terminal.
+% TODO D19: samakan jumlah sasaran uji dengan Bab III (lima vs enam).
+% TODO B4: paragraf penutup Tujuan 4 bagian fungsional.
+
+\section{\textit{Maximum Operating Frequency} (\textit{Fmax}) dan \textit{Resource Utilization}}
+\label{sec:fmax}
+
+Kecuali Eksperimen A, seluruh angka pada subbab ini diambil dari desain akhir, yaitu RAM 64 KB, delapan \textit{slave} AXI4-Lite termasuk UART dan I2C \textit{controller}, serta \textit{clock core} 50 MHz.
+
+\subsection{\textit{Resource Utilization} Desain Akhir}
+\label{subsec:resource-akhir}
+
+\textit{Resource utilization} desain akhir diambil dari laporan \texttt{stat} Yosys 0.38 (\texttt{synth\_xilinx}) dan ditunjukkan pada Tabel \ref{Tab: Utilisasi Resource}. Jumlah LUT merupakan total \textit{cell} LUT2--LUT6 ditambah 175 \textit{cell} INV, yang pada Artix-7 juga diimplementasikan sebagai LUT. Laporan \textit{place-and-route} nextpnr-xilinx mencatat 4353 LUT untuk desain yang sama karena cara penghitungannya berbeda, sehingga angka nextpnr-xilinx tidak dipakai pada perbandingan di bab ini.
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{|l|r|r|r|}
+		\hline
+		\textbf{\textit{Resource}} & \textbf{Terpakai} & \textbf{Tersedia} & \textbf{Persentase} \\
+		\hline
+		LUT & 2730 & 20.800 & 13,1\% \\ \hline
+		FF & 1655 & 41.600 & 4,0\% \\ \hline
+		RAMB36E1 & 16 & 50 & 32,0\% \\ \hline
+		DSP48E1 & 0 & 90 & 0,0\% \\ \hline
+	\end{tabular}
+	\vspace{0.5em}
+	\caption{\textit{Resource Utilization} Desain Akhir pada Xilinx Artix-7 XC7A35T (RAM 64 KB, 50 MHz)}
+	\label{Tab: Utilisasi Resource}
+\end{table}
+
+Selain \textit{resource} pada Tabel \ref{Tab: Utilisasi Resource}, desain akhir memakai 252 CARRY4 dan 9 \textit{cell} LUTRAM (8 RAM32M dan 1 SRL16E). Dari 1655 FF, sebanyak 48 FF (46 \texttt{FDRE\_1} dan 2 \texttt{FDSE\_1}) bekerja pada \textit{falling edge}. FF tersebut berasal dari konstruksi \texttt{always @(negedge CLK)} pada \texttt{AXI\_SP32B1024.v}. Memori 64 KB dipetakan ke 16 RAMB36E1, masing-masing dikonfigurasi sebagai 16.384 \textit{word} $\times$ 2 \textit{bit}. Keenam belas \textit{block} tersebut bersama-sama membentuk lebar data 32 \textit{bit}, sehingga tidak diperlukan \textit{multiplexer} pada \textit{output} memori. Desain akhir hanya memakai sekitar 13\% LUT dan 32\% BRAM pada XC7A35T, sehingga ruang untuk periferal tambahan masih besar.
+
+Jumlah DSP48 bernilai nol karena \texttt{MULT.v} diimplementasikan sebagai \textit{Booth multiplier} iteratif yang hanya memakai penjumlahan dan \textit{shift}, tanpa operator perkalian Verilog, sehingga Yosys memetakannya ke LUT, FF, dan CARRY4. Modul ini tetap ada pada desain akhir, terlihat dari \textit{cell} milik \texttt{MULT\_inst} pada log sintesis. Sintesis \textit{standalone} \texttt{MULT.v} dengan \texttt{synth\_xilinx} menghasilkan 651 LUT, 248 FF, 103 CARRY4, dan 0 DSP48. Verifikasi fungsional \texttt{MULT.v} dibahas pada Subbab \ref{sec:firmware-spi}.
+% TODO E22: sintesis ulang MULT.v dengan opsi synth_standalone_periph.sh (LUT termasuk INV),
+%   lalu tambahkan proporsinya terhadap 2730 LUT desain akhir.
+
+\subsection{\textit{Resource Utilization} Periferal UART dan I2C}
+\label{subsec:resource-uart-i2c}
+
+Biaya \textit{resource} kedua periferal baru diukur dengan sintesis \textit{standalone} setiap modul menggunakan Yosys 0.38 (\texttt{synth\_xilinx -flatten -abc9 -noiopad -arch xc7}) dengan nilai parameter yang sama seperti pada instansiasi di \texttt{impl\_axi.v}. Jumlah LUT dihitung dengan cara yang sama seperti Tabel \ref{Tab: Utilisasi Resource}. Hasilnya ditunjukkan pada Tabel \ref{Tab: Resource Modul UART I2C}.
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{|l|c|c|c|c|}
+		\hline
+		\textbf{Modul} & \textbf{LUT} & \textbf{FF} & \textbf{CARRY4} & \textbf{BRAM} \\
+		\hline
+		\texttt{uart.v} & 161 & 161 & 19 & 0 \\ \hline
+		\texttt{i2c\_master.v} & 122 & 100 & 10 & 0 \\ \hline
+		\textbf{Total} & \textbf{283} & \textbf{261} & \textbf{29} & \textbf{0} \\ \hline
+		Proporsi terhadap desain akhir & 10,4\% & 15,8\% & 11,5\% & 0\% \\ \hline
+	\end{tabular}
+	\vspace{0.5em}
+	\caption{\textit{Resource Utilization} Modul UART dan I2C (Sintesis \textit{Standalone})}
+	\label{Tab: Resource Modul UART I2C}
+\end{table}
+
+Kedua periferal bersama-sama memakai 283 LUT dan 261 FF, atau sekitar 10,4\% LUT dan 15,8\% FF dari desain akhir, tanpa BRAM maupun DSP48. Proporsi FF lebih besar daripada proporsi LUT karena kedua modul banyak memakai register. Pada \texttt{uart.v}, misalnya, terdapat register \textit{shift} data, \textit{counter} pembagi \textit{baud}, register BAUDDIV beserta nilai turunannya, dan register \textit{handshake} AXI. Angka ini tidak mencakup logika integrasi lain, seperti perluasan \textit{decoder} dan \textit{multiplexer} pada \texttt{axi4\_interconnect.v}, instansiasi \texttt{completogpio.v} untuk GPIO \textit{bank} 2, dan logika \textit{bus reset}.
+
+\subsection{Eksperimen A: \textit{Repeatability}}
+\label{subsec:eksperimen-a}
+
+% TODO E20: jalankan ulang pada desain akhir (RAM 64 KB, --freq 50, n=5) lalu ganti tabel dan paragraf ini.
+Eksperimen ini dijalankan pada dua konfigurasi sebelum penambahan UART dan I2C, yaitu RAM 4 KB dengan \textit{clock} 1,5625 MHz dan RAM 32 KB dengan \textit{clock} 50 MHz, menggunakan target frekuensi \textit{default} nextpnr-xilinx. Proses \texttt{make synth} dijalankan lima kali per konfigurasi tanpa mengubah RTL, dengan \texttt{make clean} sebelum setiap \textit{run} agar Yosys dan nextpnr-xilinx benar-benar dijalankan ulang. Hasilnya ditunjukkan pada Tabel \ref{Tab: Repeatability Fmax}.
+
+\begin{table}[h]
+	\centering
+	\begin{tabular}{|l|c|c|c|}
+		\hline
+		\textbf{Konfigurasi} & \textbf{\textit{n}} & \textbf{\textit{Fmax} Rata-rata (MHz)} & \textbf{Std. Dev. (MHz)} \\
+		\hline
+		RAM 4 KB, \textit{clock} 1,5625 MHz & 5 & 66,16 & 0,00 \\ \hline
+		RAM 32 KB, \textit{clock} 50 MHz & 5 & 67,57 & 0,00 \\ \hline
+	\end{tabular}
+	\vspace{0.5em}
+	\caption{Hasil Eksperimen \textit{Repeatability} Sintesis ($n=5$ per konfigurasi)}
+	\label{Tab: Repeatability Fmax}
+\end{table}
+
+Standar deviasi bernilai nol karena kelima \textit{run} pada setiap konfigurasi menghasilkan \textit{Fmax} yang identik. Dengan RTL, \textit{constraint}, dan \textit{seed default} yang sama, \texttt{nextpnr-xilinx} bersifat deterministik dan selalu menghasilkan \textit{place-and-route} yang sama. \textit{Resource utilization} juga identik pada kelima \textit{run}.
+
+\subsection{Eksperimen B: Sensitivitas \textit{Seed}}
+\label{subsec:eksperimen-b}
+
+Eksperimen ini dijalankan pada desain akhir. \textit{Netlist} Yosys hanya dihasilkan satu kali, lalu dipakai ulang untuk 20 \textit{run} \texttt{nextpnr-xilinx} dengan target \texttt{-{}-freq 50} dan nilai \texttt{-{}-seed} eksplisit 1 sampai 20. Dengan cara ini, perbedaan hasil hanya berasal dari proses \textit{placement} dan \textit{routing}. Hasilnya ditunjukkan pada Tabel \ref{Tab: Sensitivitas Seed}.
+
+\begin{table}[h]
+	\centering
+	\begin{tabular}{|c|c||c|c|}
+		\hline
+		\textbf{\textit{Seed}} & \textbf{\textit{Fmax} (MHz)} & \textbf{\textit{Seed}} & \textbf{\textit{Fmax} (MHz)} \\
+		\hline
+		1 & 65,74 & 11 & 67,83 \\ \hline
+		2 & 67,33 & 12 & 66,27 \\ \hline
+		3 & 66,82 & 13 & 64,86 \\ \hline
+		4 & 64,83 & 14 & 63,35 \\ \hline
+		5 & 62,58 & 15 & 69,44 \\ \hline
+		6 & 67,68 & 16 & 59,55 \\ \hline
+		7 & 64,20 & 17 & 61,50 \\ \hline
+		8 & 64,32 & 18 & 59,62 \\ \hline
+		9 & 63,05 & 19 & 64,72 \\ \hline
+		10 & 68,09 & 20 & 66,53 \\ \hline
+	\end{tabular}
+	\vspace{0.5em}
+	\caption{Sensitivitas \textit{Fmax} terhadap Nilai \textit{Seed} \texttt{nextpnr-xilinx} (Desain Akhir, Target 50 MHz)}
+	\label{Tab: Sensitivitas Seed}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\begin{tikzpicture}
+		\begin{axis}[
+			width=\textwidth, height=6.5cm,
+			ybar, bar width=9pt,
+			xmin=0.3, xmax=20.7, ymin=0, ymax=80,
+			xtick={1,...,20}, ytick={0,10,...,80},
+			xlabel={\textit{Seed}}, ylabel={\textit{Fmax} (MHz)},
+			ticklabel style={font=\footnotesize}, label style={font=\small},
+			ymajorgrids, grid style={gray!30},
+			/pgf/number format/use comma,
+			legend style={font=\footnotesize, at={(0.5,1.03)}, anchor=south, legend columns=3, draw=none, /tikz/every even column/.append style={column sep=0.6cm}},
+			legend cell align=left,
+		]
+			\addplot[fill=gray!50, draw=black] coordinates {
+				(1,65.74) (2,67.33) (3,66.82) (4,64.83) (5,62.58)
+				(6,67.68) (7,64.20) (8,64.32) (9,63.05) (10,68.09)
+				(11,67.83) (12,66.27) (13,64.86) (14,63.35) (15,69.44)
+				(16,59.55) (17,61.50) (18,59.62) (19,64.72) (20,66.53)};
+			\addlegendentry{\textit{Fmax} per \textit{seed}}
+			\addplot[sharp plot, red, thick, dashed, forget plot] coordinates {(0.3,50) (20.7,50)};
+			\addplot[sharp plot, black, thin, densely dotted, forget plot] coordinates {(0.3,64.92) (20.7,64.92)};
+			\addlegendimage{line legend, red, thick, dashed}
+			\addlegendentry{Target 50 MHz}
+			\addlegendimage{line legend, black, thin, densely dotted}
+			\addlegendentry{Rata-rata 64,92 MHz}
+		\end{axis}
+	\end{tikzpicture}
+	\caption{\textit{Fmax} Desain Akhir untuk 20 Nilai \textit{Seed} \texttt{nextpnr-xilinx} terhadap Target 50 MHz}
+	\label{fig:fmax-seed}
+\end{figure}
+
+Gambar \ref{fig:fmax-seed} menyajikan data yang sama dalam bentuk grafik batang. Rata-rata \textit{Fmax} dari 20 \textit{seed} tersebut adalah 64,92 MHz dengan standar deviasi sampel 2,73 MHz ($\approx$4,2\% dari rata-rata) dan median 64,85 MHz. Nilainya berkisar dari 59,55 MHz (\textit{seed} 16) sampai 69,44 MHz (\textit{seed} 15), dengan selisih 9,89 MHz atau $\approx$15,2\% dari rata-rata. Variasi ini menunjukkan bahwa algoritma \textit{placer} (\textit{simulated annealing}) pada \texttt{nextpnr-xilinx} bersifat stokastik terhadap nilai \textit{seed} eksplisit \cite{darvishi2025pipeline}, sedangkan Eksperimen A memakai \textit{seed default} yang tetap.
+
+Seluruh 20 \textit{seed} memenuhi target 50 MHz (\texttt{PASS at 50.00 MHz}). \textit{Fmax} pada \textit{seed} terburuk masih 1,19$\times$ \textit{clock core}, dan pada \textit{seed} terbaik 1,39$\times$. Karena 20 \textit{seed} hanya sampel, hasil ini tidak mewakili seluruh kemungkinan nilai \textit{seed}, tetapi menunjukkan bahwa margin terhadap 50 MHz tidak bergantung pada satu \textit{seed} tertentu. Desain akhir sudah memuat UART dan I2C \textit{controller}, sehingga \textit{operating frequency} 50 MHz tetap terpenuhi setelah periferal ditambahkan.
+
+\textit{Seed} 15 kemudian dikunci pada Makefile untuk menghasilkan \textit{bitstream} final. \textit{Place-and-route} ulang dengan \textit{seed} 15 menghasilkan 69,44 MHz, dan \textit{seed} 17 melalui \texttt{make synth} menghasilkan 61,50 MHz. Keduanya identik dengan hasil \textit{sweep}, sesuai dengan sifat deterministik pada Eksperimen A. Laporan pertama nextpnr-xilinx pada \textit{run} \textit{seed} 15 mencatat 48,20 MHz (\texttt{FAIL}), tetapi angka tersebut merupakan estimasi sebelum \textit{routing}. Sesuai Subbab \ref{subsec:analisis-kuantitatif} Bab III, nilai yang dipakai adalah laporan kedua.
+
+\textit{Seed} 13 memberi \textit{Fmax} tertinggi (66,28 MHz) pada konfigurasi sebelum I2C \textit{controller} ditambahkan, tetapi pada desain akhir hanya menghasilkan 64,86 MHz, hampir sama dengan rata-rata \textit{sweep}. Karena \textit{seed} terbaik dapat berubah ketika RTL berubah, \textit{sweep seed} perlu diulang setiap kali RTL diubah.
+
+\subsection{Batasan Analisis \textit{Timing}}
+\label{subsec:batasan-timing}
+
+Nilai \textit{Fmax} pada subbab ini belum dapat dianggap sebagai hasil \textit{timing sign-off} karena tiga hal. Pertama, \textit{place-and-route} dijalankan dengan target 50 MHz, sehingga \textit{placer} berhenti mengoptimasi setelah target terpenuhi dan \textit{Fmax} yang dilaporkan belum tentu merupakan nilai tertinggi yang dapat dicapai desain. Kedua, analisis \textit{timing} pada nextpnr-xilinx tidak mencakup \textit{port} BRAM dan \textit{port} tulis LUTRAM, sehingga jalur menuju dan dari 16 RAMB36E1 tidak tercermin pada angka \textit{Fmax}. Ketiga, nextpnr-xilinx memodelkan seluruh \textit{flip-flop} sebagai \textit{rising edge}. Sebanyak 48 \textit{flip-flop negedge} pada \texttt{AXI\_SP32B1024.v} dianalisis dengan batas waktu satu periode penuh, padahal sinyal \texttt{A}, \texttt{CEN}, dan \texttt{WEN} yang dihasilkannya hanya memiliki waktu setengah periode, sekitar 10 ns pada 50 MHz, untuk mencapai BRAM.
+
+Pada RAM 64 KB, sinyal \texttt{A}, \texttt{CEN}, dan \texttt{WEN} menuju 16 RAMB36E1, dua kali lipat dibanding konfigurasi RAM 32 KB. Jalur ini paling terdampak oleh kenaikan kapasitas memori, tetapi tidak tercermin pada laporan \textit{timing}. Karena itu, kebenaran desain pada 50 MHz perlu dikonfirmasi dengan pengujian fungsional di \textit{board} menggunakan \textit{bitstream} final (Subbab \ref{sec:hasil-fungsional}).
+% TODO E21: setelah uji board bitstream final selesai, tambahkan hasilnya di sini (uart_stress, mul_test, firmware besar).
+
+% TODO B4: paragraf penutup Tujuan 4 bagian Fmax dan resource utilization.
+
+\section{Perbandingan dengan Penelitian Terdahulu}
+\label{sec:perbandingan}
+
+Tim pengembang mriscv (\texttt{onchipuis}) telah mengimplementasikan \textit{soft-core} ini pada FPGA melalui \textit{repository} \texttt{mriscv\_vivado}, dengan \textit{board} Nexys4 DDR berbasis Xilinx Artix-7 XC7A100T dan \textit{toolchain} Vivado 2016.4 yang bersifat \textit{proprietary}. Tabel \ref{Tab: Perbandingan mriscv_vivado} membandingkan karakteristik implementasi tersebut dengan penelitian ini.
+
+\begin{table}[h]
+	\centering
+	\begin{tabular}{|l|p{5cm}|p{5cm}|}
+		\hline
+		\textbf{Aspek} & \textbf{Penelitian Ini} & \textbf{\texttt{mriscv\_vivado}} \\
+		\hline
+		FPGA & Basys3, XC7A35T & Nexys4 DDR, XC7A100T (3$\times$ lebih besar) \\ \hline
+		\textit{Toolchain} & Sepenuhnya \textit{open-source} (Yosys, nextpnr-xilinx, openXC7) & Vivado \textit{proprietary} \\ \hline
+		Memori & BRAM 64 KB & BRAM + DDR2 eksternal \\ \hline
+		\textit{Program loading} & SPI \textit{runtime loader} (independen dari \textit{bitstream}) & \texttt{write\_cfgmem} (digabung dalam satu \textit{file} \texttt{.mcs}) \\ \hline
+		Periferal & GPIO (2 \textit{bank}), UART dengan \textit{baud rate} yang dapat diubah saat \textit{runtime}, \textit{hardware} I2C \textit{controller}, OLED, \textit{rotary encoder} & +UART, xADC, DAC fungsional, DDR2 \\ \hline
+		\textit{Linker} & \texttt{-nostdlib} (\textit{default}). \texttt{-lgcc} terverifikasi dapat ditambahkan untuk operasi pembagian & \texttt{-nostdlib -lgcc} \\ \hline
+	\end{tabular}
+	\vspace{0.5em}
+	\caption{Perbandingan Karakteristik Implementasi dengan \texttt{mriscv\_vivado}}
+	\label{Tab: Perbandingan mriscv_vivado}
+\end{table}
+
+Perbedaan utama kedua implementasi ada pada mekanisme \textit{program loading}. \texttt{mriscv\_vivado} menggabungkan \textit{bitstream} dan \textit{firmware} ke dalam satu \textit{file} \texttt{.mcs} melalui \texttt{write\_cfgmem}, sehingga setiap perubahan \textit{firmware} menuntut pembuatan ulang seluruh \textit{configuration file}. Pada penelitian ini, SPI \textit{runtime loader} (Subbab \ref{sec:firmware-spi}) memisahkan kedua proses tersebut. Program dapat diganti tanpa sintesis maupun pemrograman ulang FPGA, sehingga \textit{iteration cycle} pengembangan \textit{firmware} lebih singkat.
+
+Tim \texttt{onchipuis} juga menulis ulang modul RAM untuk \textit{port} Vivado dengan \textit{template} Xilinx \texttt{xilinx\_single\_port\_ram\_write\_first} (mode \textit{write-first}), sedangkan \texttt{SP32B1024.v} pada penelitian ini (Subbab \ref{subsec:sp32b1024} Bab III) memakai mode \textit{read-old-data}. Kedua implementasi sama-sama harus menyediakan modul memori sendiri, yang menunjukkan bahwa modul memori memang tidak tersedia pada rilis \textit{open-source} mriscv untuk target FPGA mana pun. Kekurangan ini tidak berkaitan dengan \textit{open-source toolchain} yang dipakai pada penelitian ini.

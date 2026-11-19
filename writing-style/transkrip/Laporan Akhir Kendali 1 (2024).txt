@@ -1,0 +1,115 @@
+=== halaman 2 ===
+# LAPORAN AKHIR PRAKTIKUM
+
+# KENDALI 1 : ANALISIS STABILITAS
+
+# A. ANALISIS PERCOBAAN
+
+# PERCOBAAN 1A.
+
+Pada percobaan ini, tiap komponen diukur nilainya masing-masing. Pada resistor, tidak terdapat perbedaan yang signifikan dari nilai asli dan nilai terukur. Namun pada kapasitor 330 nF, nilai yang terukur lumayan berbeda dengan nilai asli yaitu 362 nF.
+
+# PERCOBAAN 1B.
+
+Pada percobaan ini, sambungan pin P2 dicabut namun sambungan pin P1 disambung. Rangkaian diberikan sinyal masukan dengan Vpp = 3V, Voffset = 0, dengan frekuensi bervariasi. Bagian ini bertujuan untuk menguji bagian filter low-pass dari rangkaian. Dari hasil percobaan, parameter yang diukur adalah tegangan keluaran op-amp ke-2 (Vou2), perbandingan Vou2 dan Vsig, time constant τ, dan beda fase.
+
+Dari Hasil pengujian terlihat bahwa pada frekuensi tinggi sinyal masukan akan mengalami atenuasi, sedangkan sinyal dengan frekuensi sama dengan / lebih rendah dari frekuensi cut-off akan dilewatkan tanpa atenuasi. frekuensi cut-off dapat dihitung secara analitik dengan formula fc = 1/2πRC dimana nilai frekuensi cut-off secara teori adalah sekitar 159 kHz. namun, pada pengukuran, frekuensi cut-off yang terukur sekitar 78,9 kHz, dengan error relatif pada analitik sebesar 50,4% tegangan keluaran dan beda fase saat frekuensi masukan sama dengan frekuensi cut-off adalah 1,68 V dan -46,7°. beda fase terukur relatif dekat dengan nilai beda fase yang didapat Dengan Perhitungan, yaitu -44,97°.
+
+# PERCOBAAN 2A
+
+Pada percobaan ini, sambungan pin P1 dicabut dan sambungan pin P2 disambung dengan input diberikan pada bagian non-inverting op-amp U2 dengan Vpp = 3V, dan sinyal bervariasi. Bagian ini bertujuan untuk mengukur bagian High-pass filter dari rangkaian. Parameter yang diukur adalah tegangan keluaran op-amp ke-3 (Vou3), perbandingan antara Vou3 dan Vsig, time const τ, dan beda fase.
+
+=== halaman 3 ===
+# PERCOBAAN 2A-LANJUTAN
+
+Hasil pengukuran memperlihatkan bahwa pada frekuensi rendah, sinyal akan mengalami atenuasi, sedangkan sinyal yang frekuensinya sama dengan atau lebih tinggi dari frekuensi cut-off akan dilewatkan tanpa mengalami atenuasi. frekuensi cut-off dapat dihitung dengan formula fc = 1/2πRC. dimana pada bagian ini, frekuensi cut-offnya adalah 0,086 kHz. Pada pengukuran, nilai frekuensi cut-off yang terbaca adalah 0,078 kHz. yang mana perbedaan nilai antara keduanya tidak terlalu signifikan. nilai tegangan keluaran dan beda fase yang terukur saat frekuensi masukan sama dengan frekuensi cut-off adalah 2,24 V dan 42,9°. beda fase terukur relatif dekat dengan beda fase perhitungan yaitu 45,04°.
+
+# PERCOBAAN 3A.
+
+Pada percobaan ini, kedua pin P1 dan P2 disambungkan dan diberikan sinyal masukan dengan Vpp = 3V dan frekuensi bervariasi. Bagian ini bertujuan untuk mengukur Rangkaian band-pass filter yang terdiri dari rangkaian high-pass dan low-pass yang sudah diujikan sebelumnya.
+
+Dari hasil pengujian, terlihat bahwa band-pass filter meng-atenuasi sinyal ketika frekuensi masukan sinyal tersebut diluar dari passband. Nilai frekuensi cut-off filter ini dapat diperhitungkan dengan rumus fc = 1/2πRC, dimana pada rangkaian band-pass filter terdapat 2 frekuensi cut-off yaitu frekuensi cut-off bawah fL = 86 Hz dan atas fH = 159 kHz. saat frekuensi sinyal masukan diatur sehingga sama dengan frekuensi cut-off bawah fL, nilai Vou3 = 2,32 V dan Δφ = 46,40° [?] dan saat frekuensi sama dengan frekuensi cut-off atas fH, nilai Vou3 = 1,36V dan Δφ = -49,9°
+
+=== halaman 4 ===
+# B. KESIMPULAN
+
+Pada percobaan ini, telah dilakukan pengamatan terhadap beberapa jenis rangkaian filter aktif, yaitu filter low-pass, High-Pass, dan band-pass. Pada percobaan ini juga, telah diamati bagaimana sinyal input dengan frekuensi yang berbeda ketika melewati sebuah filter. Pada filter low-pass, sinyal dengan frekuensi tinggi akan mengalami atenuasi sedangkan pada filter high-pass, sinyal dengan frekuensi rendah akan mengalami atenuasi. Saat kedua rangkaian ini diimplementasikan secara serial pada satu rangkaian, maka akan menjadi band pass filter yang hanya akan melewatkan frekuensi pada band tertentu.
+
+=== halaman 5 ===
+[LEMBAR KERJA CETAK: Bagian 0 Persiapan, Gambar .1: Rangkaian Filter Aktif Tipe Band-Pass Filter, soal Percobaan 1A/1B; tidak ditranskripsi]
+
+[TABEL] Percobaan 1A: nilai aktual 0.986k, 5.58k, 0.986 nF, 362 nF
+
+=== halaman 6 ===
+[TABEL] Percobaan 1B: f, VoU2, VoU2/Vsig, Δτ, φ
+
+[SOAL CETAK 1B no. 2]
+
+Δτ/(1/f) · 360° => Δφ = f.Δτ.360°
+
+[SOAL CETAK 1B no. 3]
+
+Lowpass filter, karena pada frekuensi tinggi, sinyal akan ter-atenuasi
+
+[SOAL CETAK 1B no. 4]
+
+[TABEL] fc teori 159 kHz, fc exp 68.9 kHz, error 50.4%, VoU2 1,68, φ -46.7° (dengan coretan hitung 1/2πRC = 1/2π(10³x10⁻⁹ [?]))
+
+[SOAL CETAK 2A no. 1]
+
+[TABEL] Percobaan 2A: f, VoU3, VoU3/Vsig, Δτ, φ
+
+=== halaman 7 ===
+[GAMBAR] Gambar .2: Bode Plot I (diplot tangan, label -3dB)
+
+[SOAL CETAK 2A no. 3]
+
+Jenis filter merupakan High-Pass filter karena sinyal yang berfrekuensi rendah mengalami atenuasi: .
+
+ketika 860 ke 1720 ke 3440 Hz, nilai slope/gradien = 0 dB/dec
+
+ketika 8,6 [?] ke 86 ke 860, nilai slope / gradien = 20 dB/dec
+
+[SOAL CETAK 2A no. 4]
+
+=== halaman 8 ===
+ketika diketahui nilai Δτ dan f, maka selisih gelombang keduanya dapat dihitung dengan n = Δτ.f. karena n = 360°, maka untuk memperoleh nilai Δφ dapat dihitung dengan Δφ = Δτ.f.360°
+
+[SOAL CETAK 2A no. 5]
+
+[TABEL] fc teori 0,086 kHz, fc exp 0,078 kHz, error 9,3%, VoU3 2,24, φ 42.90°
+
+[SOAL CETAK 3A no. 1]
+
+[TABEL] Percobaan 3A: f, VoU3, VoU3/Vsig, dB, Δτ, φ
+
+[SOAL CETAK 3A no. 2]
+
+=== halaman 9 ===
+[GAMBAR] Gambar .3: Bode Plot II (diplot tangan, label -3dB 86Hz dan -3dB 159kHz)
+
+[SOAL CETAK 3A no. 3]
+
+[GAMBAR] Gambar .4: Polar Plot (diplot tangan)
+
+[SOAL CETAK 3A no. 4]
+
+=== halaman 10 ===
+Jenis filter merupakan Band Pass filter. karena filter tersebut hanya melewatkan sinyal pada rentang tertentu saja.
+
+Pesat Perubahan:
+43-86 : ± 20 dB/dec
+172-75k : 0 dB/dec
+150k-300k : -20dB/dec
+
+[SOAL CETAK 3A no. 5]
+
+kita dapat terlebih dahulu mengetahui selisih gelombang input dan output dengan Δ gelombang f x Δτ. lalu, karena 1 gelombang memiliki nilai sudut 360°, maka dengan menggunakan formula f.Δτ.360°, maka didapatkan nilai beda sudut tegangan.
+
+[SOAL CETAK 3A no. 6]
+
+[TABEL] fL: 0,086 kHz / 0,078 kHz / 9,3% / 2,32 / 40,4 ; fH: 159 kHz / 78,9 kHz / 50,4% / 1,36 / -49,9°
+
+[SOAL CETAK 3A no. 7]
+
+[TABEL] perhitungan VoU4/VoU3 (angka saja): Vou4 => f = 1,5kHz => 5,52 Vpp => Vrms = 1,9V; f = 15kHz => 5,44 Vpp => Vrms = 1,87 V; f = 75kHz => 3,04 Vpp => Vrms = 1,27 V; teori / analitikal : Vou4/Vou3 = Vsig (R4/R3 + 1)/Vsig = 20k/10k + 1 = 3 V/V; Eksperimen 1,5kHz => 5,52/1,86 = 2,967 V/V, err = 1,07%; 15kHz => 5,44/1,86 = 2,94 V/V, err = 2,5%; 75kHz => 3,04/1,86 = 1,92 V/V, err = 35,80%

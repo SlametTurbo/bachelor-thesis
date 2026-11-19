@@ -1,0 +1,45 @@
+--- /home/adhitiya/mriscv-spi/rtl/SP32B1024.v	2026-10-30 12:30:08.493492808 +0700
++++ /home/adhitiya/template_thesis_latex_dteti/fw_bawaan_uart_hello/rtl/SP32B1024.v	2026-11-13 19:10:08.463573796 +0700
+@@ -1,5 +1,5 @@
+ // SP32B1024 untuk mode SPI: TANPA init (RAM kosong, diisi via SPI saat runtime)
+-module SP32B1024 #(parameter INIT_FILE = "")(
++module SP32B1024 #(parameter INIT_FILE = "/home/adhitiya/template_thesis_latex_dteti/fw_bawaan_uart_hello/uart_hello.hex")(
+     output reg [31:0] Q, input CLK, input CEN, input WEN, input [13:0] A, input [31:0] D);
+     reg [31:0] mem [0:16383];
+     integer i;
+--- /home/adhitiya/mriscv-spi/rtl/mriscv/mriscv_axi/spi_axi_master/spi_axi_master.v	2026-11-12 10:55:14.090971853 +0700
++++ /home/adhitiya/template_thesis_latex_dteti/fw_bawaan_uart_hello/rtl/mriscv/mriscv_axi/spi_axi_master/spi_axi_master.v	2026-11-13 19:10:08.463680334 +0700
+@@ -44,6 +44,7 @@
+     reg [NBITS-1:0] sft = 0;
+     reg [7:0]       bitcnt = 0;
+     reg             picorv_rst_r = 0;
++    reg [3:0]       boot_cnt = 0;      // fw_bawaan: autostart core
+     assign PICORV_RST = picorv_rst_r;
+ 
+     wire [NBITS-1:0] full        = {sft[NBITS-2:0], mosi};  // frame penuh saat bit terakhir
+@@ -56,9 +57,13 @@
+ 
+     always @(posedge CLK) begin
+         if (RST==1'b0) begin
+-            sft<=0; bitcnt<=0; picorv_rst_r<=0; do_write<=0;
++            sft<=0; bitcnt<=0; picorv_rst_r<=0; do_write<=0; boot_cnt<=0;
+         end else begin
+             do_write <= 1'b0;
++            if (boot_cnt != 4'hF) begin           // fw_bawaan: lepas core sekali
++                boot_cnt <= boot_cnt + 1'b1;
++                if (boot_cnt == 4'hE) picorv_rst_r <= 1'b1;
++            end
+             if (!cs_active) begin
+                 bitcnt <= 0;                       // CS tinggi -> reset frame
+             end else if (sclk_rise) begin
+--- /home/adhitiya/mriscv-spi/rtl/basys3_spi.xdc	2026-10-01 15:42:12.600240510 +0700
++++ /home/adhitiya/template_thesis_latex_dteti/fw_bawaan_uart_hello/rtl/basys3_spi.xdc	2026-11-13 19:10:08.463736269 +0700
+@@ -13,7 +13,7 @@
+ ## SPI dari host (Pmod JA)
+ set_property -dict { PACKAGE_PIN J1 IOSTANDARD LVCMOS33 } [get_ports spi_sclk]
+ set_property -dict { PACKAGE_PIN L2 IOSTANDARD LVCMOS33 } [get_ports spi_mosi]
+-set_property -dict { PACKAGE_PIN J2 IOSTANDARD LVCMOS33 } [get_ports spi_ceb]
++set_property -dict { PACKAGE_PIN J2 IOSTANDARD LVCMOS33 PULLTYPE PULLUP } [get_ports spi_ceb]
+ set_property -dict { PACKAGE_PIN G2 IOSTANDARD LVCMOS33 } [get_ports spi_miso]
+ 
+ ## Rotary Encoder (Pmod JB)

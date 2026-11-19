@@ -2,372 +2,87 @@
 
 \section{Latar Belakang}
 
-Sub-bab ini berisi uraian tentang latar belakang atau justifikasi ilmiah (dari \textit{paper} dan jurnal) dari permasalahan yang akan diteliti, alasan penelitian dan penelitian yang pernah dilakukan sebelumnya terkait fenomena tersebut.
+Semikonduktor menjadi komponen dasar pada industri elektronika, otomotif, alat kesehatan, pertahanan, dan teknologi digital \cite{kemenko2026kinerja}. \textit{Supply chain}-nya terpusat pada sedikit wilayah, misalnya 92\% kapasitas \textit{logic} di bawah 10 nm berada di Taiwan \cite{varas2021strengthening}. Laporan Boston Consulting Group dan Semiconductor Industry Association tahun 2021 mencatat lebih dari 50 titik pada \textit{supply chain} tersebut yang \textit{global share}-nya sekitar 65\% atau lebih berada pada satu wilayah, termasuk pada \textit{electronic design automation} (EDA) dan \textit{core} IP \cite{varas2021strengthening}. Ketika \textit{supply chain} global terputus, sektor otomotif di Indonesia ikut terdampak, dan harga semikonduktor yang semula sekitar USD 0,1 dilaporkan melonjak hingga USD 9 sampai USD 25 \cite{kemenperin2022ekosistem}.
 
-%HAPUS YANG TIDAK PERLU
-%-------------------------------------------------
-\noindent\textbf{Contoh latar belakang penelitian untuk teknik elektro:} \\
-\noindent\fbox{%
-	\parbox{\textwidth}{%
-				
-		\hspace{1cm} "Peningkatan konsumsi energi listrik yang terus menerus menyebabkan ketersediaan 
-		sumber energi yang semakin terbatas. Sumber energi terbarukan seperti solar dan angin 
-		menjadi solusi yang menjanjikan untuk memenuhi kebutuhan energi. Namun, kapasitas 
-		produksi dan efisiensi dari sumber energi terbarukan masih sangat tergantung pada 
-		kondisi cuaca dan geografis. Oleh karena itu, perlu adanya sistem penyimpanan energi 
-		yang efisien dan dapat memastikan ketersediaan energi listrik secara kontinu. Penelitian 
-		ini akan mengevaluasi kemampuan superkapasitor dalam menyimpan dan mengirimkan 
-		energi secara efisien dan memastikan ketersediaan energi listrik secara kontinu."
-		
-	}%
-}
+Ketergantungan Indonesia pada impor semikonduktor juga masih tinggi, dengan nilai impor yang menurut data Badan Pusat Statistik naik dari USD 2,33 miliar pada 2020 menjadi USD 4,87 miliar pada periode Januari sampai November 2025 \cite{kemenperin2026kemandirian}. Kementerian Perindustrian menilai ketergantungan impor ini sebagai tantangan strategis bagi ketahanan industri nasional \cite{kemenperin2026kemandirian}. Pemerintah kemudian menerbitkan Instruksi Presiden Nomor 1 Tahun 2026 tentang pengembangan industri semikonduktor dan menugaskan Kementerian Perindustrian untuk menyusun \textit{roadmap}-nya \cite{kemenko2026kinerja}. Arah pengembangan yang disampaikan kementerian tersebut memuat empat pilar, yaitu material, desain, fabrikasi, serta \textit{assembly}, \textit{testing}, dan \textit{packaging}. Pengembangan talenta dan desain \textit{chip} ditempatkan sebagai langkah utama pada tahap awal \cite{kemenperin2026kemandirian}, sejalan dengan keterbatasan sumber daya manusia berpengalaman yang dicatat pemerintah sebagai salah satu hambatan \cite{kemenko2026kinerja}. Perguruan tinggi ikut terlibat melalui Indonesia Chip Design Collaborative Center (ICDEC), yang dibentuk Kementerian Perindustrian bersama industri dan pakar desain \textit{chip} dari 13 universitas \cite{kemenperin2026kemandirian}.
 
-%-------------------------------------------------	
-\vspace{5mm}
-Latar belakang ini memperkenalkan masalah ketersediaan sumber energi dan 
-peningkatan konsumsi energi listrik yang terus menerus. Ini juga memperkenalkan solusi 
-yang menjanjikan dari sumber energi terbarukan dan menjelaskan mengapa perlu adanya 
-sistem penyimpanan energi yang efisien. Latar belakang ini memberikan dasar yang kuat 
-bagi perumusan masalah dan tujuan penelitian, memastikan bahwa hasil penelitian 
-memiliki relevansi dan signifikansi bagi bidang terkait.
+Desain prosesor bertumpu pada \textit{instruction set architecture} (ISA), yang merupakan \textit{interface} antara \textit{software} dan \textit{hardware}. ISA komersial umumnya dilindungi paten dan hanya dapat dipakai dengan lisensi. Asanovi\'c dan Patterson mencatat pada 2014 bahwa negosiasi lisensi tersebut memakan waktu 6 sampai 24 bulan dengan biaya USD 1 juta sampai USD 10 juta, sehingga tidak terjangkau oleh kalangan akademik dan pengguna bervolume kecil \cite{asanovic2014instruction}. RISC-V menyediakan ISA dengan spesifikasi yang \textit{open} \cite{waterman2016riscv}, dan sejak versi awalnya sudah banyak \textit{tool} serta desain \textit{open-source} yang tersedia untuk publik \cite{kirali2025implementation}. Pada 2022 India meluncurkan Digital India RISC-V Microprocessor Program, yang mempertemukan industri dan akademisi untuk mengembangkan \textit{system on chip}. Negara tersebut sudah memiliki desain RISC-V sendiri, yaitu Shakti dan Vega \cite{sharwood2022india}. Laboratorium IC Design DTETI UGM saat ini menjalankan riset yang membandingkan performa sejumlah IP RISC-V \textit{open-source} sebagai dasar untuk \textit{tapeout} dan pengembangan prosesor sendiri.
 
-%HAPUS YANG TIDAK PERLU
-%-------------------------------------------------
-\noindent\textbf{Contoh latar belakang penelitian untuk teknik biomedis:} \\
-\noindent\fbox{%
-	\parbox{\textwidth}{%
-		
-		\hspace{1cm} "Diagnosis dan pengobatan penyakit memerlukan integrasi informasi medis yang 
-		akurat dan terkini. Alat diagnostik tradisional seperti CT scan dan MRI memiliki resolusi 
-		yang tinggi dan dapat mengidentifikasi masalah pada tingkat sel, tetapi sering 
-		memerlukan banyak waktu dan biaya. Alat deteksi dini seperti tes darah dan urin memiliki 
-		biaya rendah dan mudah digunakan, tetapi sering kurang akurat dan tidak memberikan gambaran yang jelas tentang masalah medis. Oleh karena itu, penting untuk menemukan metode baru yang memadukan keunggulan dari kedua jenis alat tersebut. Penelitian ini akan mengevaluasi kemampuan nanopartikel dalam meningkatkan akurasi dan efisiensi diagnosis medis."
-		
-	}%
-}
+Implementasi RISC-V yang tersedia saat ini sangat beragam, dan kelompok riset umumnya melaporkan hasilnya hanya untuk satu teknologi ASIC atau satu implementasi FPGA tertentu. Perbandingan antarimplementasi menjadi sulit karena hasil tersebut dilaporkan pada teknologi dan konfigurasi yang berbeda-beda \cite{doerflinger2021survey}, sehingga setiap IP perlu dievaluasi secara langsung sebelum dipilih. FPGA sesuai untuk keperluan ini karena dapat dikonfigurasi ulang \cite{bavcic2026video}, dan juga lazim dipakai sebagai sarana \textit{ASIC prototyping} \cite{mashimo2019open}, sehingga perubahan desain dapat diuji pada \textit{hardware} tanpa menunggu proses fabrikasi.
 
-%-------------------------------------------------	
-\vspace{5mm}
-Latar belakang ini memperkenalkan masalah diagnostik dan pengobatan penyakit dan mempertimbangkan pentingnya integrasi informasi medis yang akurat dan terkini. Ini 
-juga memperkenalkan kelemahan dari alat diagnostik tradisional dan deteksi dini dan menjelaskan mengapa penting untuk menemukan metode baru yang memadukan 
-keunggulan dari kedua jenis alat tersebut. Latar belakang ini memberikan dasar yang kuat bagi perumusan masalah dan tujuan penelitian, memastikan bahwa hasil penelitian 
-memiliki relevansi dan signifikansi bagi bidang terkait.
+Salah satu IP pada riset tersebut adalah mriscv, yang merupakan mikrokontroler RISC-V 32-\textit{bit} yang dikembangkan oleh kelompok CIDIC Universidad Industrial de Santander. mriscv dirancang dan disintesis pada teknologi CMOS 130 nm dengan bus AXI4-Lite dan APB, dan \textit{area} akhirnya 798 $\mu$m $\times$ 484 $\mu$m \cite{duran202232bit}. Publikasi tersebut hanya melaporkan hasil pada teknologi ASIC. Implementasi FPGA yang tersedia secara \textit{open-source}, yaitu \texttt{mriscv\_vivado}, berjalan pada \textit{board} Nexys 4 DDR dengan Vivado 2016.4 tetapi tidak melaporkan \textit{maximum operating frequency} (\textit{Fmax}) maupun \textit{resource utilization}. Karena itu, data implementasi FPGA mriscv belum tersedia untuk riset perbandingan tersebut.
 
-%HAPUS YANG TIDAK PERLU
-%-------------------------------------------------
-\noindent\textbf{Contoh latar belakang penelitian untuk teknologi informasi:} \\
-\noindent\fbox{%
-	\parbox{\textwidth}{%
-		
-\hspace{1cm} "Dengan perkembangan teknologi informasi yang sangat pesat dalam beberapa tahun terakhir, penyimpanan data menjadi masalah yang semakin penting. Semakin banyak data yang diterima setiap hari, semakin penting bagi organisasi untuk memastikan bahwa data 
-mereka aman dan terlindungi. Pada saat yang sama, organisasi juga membutuhkan akses cepat dan efisien ke data mereka untuk membuat keputusan yang tepat. Teknologi 
-enkripsi kuantum baru-baru ini muncul sebagai solusi potensial untuk memenuhi kebutuhan ini, dengan menawarkan tingkat keamanan yang jauh lebih tinggi dan proses 
-enkripsi yang lebih cepat dibandingkan dengan teknologi enkripsi konvensional. Oleh karena itu, penting untuk mengevaluasi efektivitas dan keamanan teknologi enkripsi 
-kuantum dalam sistem penyimpanan data cloud."
-		
-	}%
-}
+Implementasi \texttt{mriscv\_vivado} juga menggabungkan \textit{firmware} dan \textit{bitstream} ke dalam satu \textit{file} \texttt{.mcs}, sehingga setiap perubahan \textit{firmware} akan menuntut pembuatan ulang \textit{configuration file} dan menghambat evaluasi yang memerlukan banyak program uji. Desain asli mriscv sebenarnya sudah memiliki SPI \textit{master} untuk memprogram memori \cite{duran202232bit}, tetapi modul tersebut perlu ditulis ulang agar dapat dipakai pada FPGA, dan modul memorinya tidak tersedia pada \textit{repository} mriscv.
 
-%-------------------------------------------------	
-\vspace{5mm}
-Latar belakang ini memperkenalkan masalah penyimpanan data dan mempertimbangkan pentingnya keamanan data. Ini juga memperkenalkan teknologi enkripsi kuantum sebagai solusi potensial dan menjelaskan mengapa evaluasi teknologi ini penting bagi bidang teknologi informasi. Latar belakang ini memberikan dasar yang kuat bagi perumusan masalah dan tujuan penelitian, memastikan bahwa hasil penelitian memiliki relevansi dan signifikansi bagi bidang terkait.
+Pengujian pada \textit{board} juga memerlukan \textit{communication channel} dan \textit{external device}. Periferal bawaan mriscv berupa GPIO, DAC, ADC, dan SPI, tanpa UART dan I2C \textit{controller}. Dengan UART, \textit{soft-core} dapat berkomunikasi dengan \textit{device} lain, dan UART juga dapat dipakai untuk \textit{debugging firmware} melalui \textit{serial terminal}. I2C adalah protokol yang umum dipakai pada sensor dan layar, dan hanya memerlukan dua \textit{line} untuk menghubungkan beberapa \textit{device} \cite{nxp2021um10204}, sehingga jumlah kabel ke \textit{external device} tetap sedikit.
+
+Desain pada FPGA Xilinx umumnya diimplementasikan dengan \textit{closed-source tool} yang disediakan oleh vendornya \cite{shah2019yosys}. Instalasi Vivado memerlukan \textit{storage} sekitar 64 GB pada komputer yang digunakan dalam penelitian ini, sedangkan \textit{open-source toolchain} openXC7, yang memuat Yosys dan nextpnr-xilinx, hanya memerlukan sekitar 1,2 GB. Karena perbedaan ukuran tersebut, dan karena alur ini sudah pernah dipakai pada FPGA Xilinx \cite{bavcic2026video}, penelitian ini memakai openXC7 pada \textit{board} Digilent Basys3. Akibatnya, RTL mriscv perlu dimodifikasi lebih dahulu, antara lain pada bagian \textit{write-back path} yang memakai \textit{tri-state} dan struktur \textit{latch} yang tidak dapat ditempatkan oleh nextpnr-xilinx.
+
+Berdasarkan uraian tersebut, penelitian ini memodifikasi RTL mriscv agar dapat berjalan pada FPGA Artix-7 dengan \textit{open-source toolchain}. Pada implementasi tersebut disediakan mekanisme \textit{program loading} tanpa sintesis ulang, kemudian UART dan I2C \textit{controller} ditambahkan melalui bus AXI4-Lite. Hasil implementasinya dievaluasi dari sisi kebenaran fungsional, \textit{Fmax}, dan \textit{resource utilization}, yang selanjutnya dapat menjadi data mriscv pada riset perbandingan di laboratorium.
 
 \section{Rumusan Masalah}
+% DRAF 2026-11-02. Rumusan dan tujuan dipetakan 1:1 dan menjadi dasar struktur Bab IV
+% (lihat action-items-bab4.md). Latar belakang (Subbab 1.1) perlu ditulis agar mendukung keempat poin ini.
 
-Sub-bab ini berisi poin-poin yang menjelaskan masalah atau isu yang akan diteliti dalam suatu penelitian. Ini mencakup formulasi masalah yang jelas dan spesifik dan 
-mempertimbangkan latar belakang dan deskripsi masalah yang terkait yang tertulis Dalam latar belakang pada sub-bab sebelumnya. Perumusan masalah yang baik akan membantu menentukan fokus penelitian dan memberikan dasar untuk tujuan dan hipotesis penelitian. Dalam penelitian, perumusan masalah memainkan peran penting dalam memastikan bahwa hasil penelitian berguna dan relevan untuk masalah yang diteliti.
-
-Jika rumusan masalah lebih dari 1, maka ditulis dengan format \textit{list}. Contoh sebagai  berikut:
+Berdasarkan latar belakang yang telah diuraikan, rumusan masalah pada penelitian ini adalah sebagai berikut.
 
 \begin{enumerate}
-	\item Rumusan masalah 1.
-	\item Rumusan masalah 2.
+	\item Bagaimana memodifikasi RTL \textit{soft-core} RISC-V mriscv agar dapat disintesis dan berjalan dengan benar pada FPGA Xilinx Artix-7 menggunakan \textit{open-source toolchain}?
+	\item Bagaimana memuat program ke memori \textit{soft-core} mriscv tanpa harus melakukan sintesis ulang \textit{hardware} setiap kali program diubah?
+	\item Bagaimana menambahkan periferal komunikasi serial UART dan I2C pada \textit{soft-core} mriscv melalui bus AXI4-Lite tanpa mengubah \textit{core}?
+	\item Bagaimana kebenaran fungsional, \textit{maximum operating frequency} (\textit{Fmax}), dan \textit{resource utilization} dari implementasi \textit{soft-core} mriscv pada FPGA tersebut?
 \end{enumerate}
-
-%-------------------------------------------------
-\noindent\fbox{%
-	\parbox{\textwidth}{%
-\noindent\textbf{Contoh} perumusan masalah untuk \textbf{Teknik Elektro}: \\		
-
-\hspace{1cm} \textbf{"Bagaimana memperbaiki efisiensi penghematan energi pada sistem pencahayaan rumah tangga melalui implementasi teknologi kontrol otomatis?"} \\
-	
-\hspace{1cm} Perumusan masalah ini jelas dan spesifik dan menentukan fokus penelitian pada perbaikan efisiensi penghematan energi dalam sistem pencahayaan rumah tangga dengan menggunakan teknologi kontrol otomatis. Ini juga mempertimbangkan latar belakang tentang pentingnya penghematan energi dan memberikan solusi praktis melalui implementasi teknologi. Perumusan masalah ini memberikan dasar yang kuat untuk tujuan dan hipotesis penelitian dan memastikan bahwa hasil penelitian akan berguna bagi bidang teknik elektro.
-		
-	}%
-}
-
-%-------------------------------------------------
-\noindent\fbox{%
-	\parbox{\textwidth}{%
-\noindent\textbf{Contoh} perumusan masalah untuk \textbf{Teknik Biomedis}: \\		
-
-\hspace{1cm} \textbf{"Bagaimana memperbaiki akurasi deteksi kanker payudara dengan menggunakan teknologi pemindaian ultrasonografi berbasis AI?"} \\
-
-\hspace{1cm} Perumusan masalah ini jelas dan spesifik dan menentukan fokus penelitian pada 
-perbaikan akurasi deteksi kanker payudara dengan menggunakan teknologi pemindaian ultrasonografi berbasis AI. Ini mempertimbangkan latar belakang tentang pentingnya deteksi dini kanker payudara dan memberikan solusi praktis melalui implementasi teknologi. Perumusan masalah ini memberikan dasar yang kuat untuk tujuan dan hipotesis penelitian dan memastikan bahwa hasil penelitian akan berguna bagi bidang teknik biomedis.
-		
-	}%
-}
-
-%-------------------------------------------------	
-\noindent\fbox{%
-	\parbox{\textwidth}{%
-\noindent\textbf{Contoh} perumusan masalah untuk \textbf{Teknologi Informasi}: \\		
-
-\hspace{1cm} \textbf{"Bagaimana meningkatkan efisiensi dan keamanan sistem penyimpanan data cloud melalui implementasi teknologi enkripsi kuantum?"} \\
-
-\hspace{1cm} Perumusan masalah ini jelas dan spesifik dan menentukan fokus penelitian pada peningkatan efisiensi dan keamanan sistem penyimpanan data cloud dengan menggunakan teknologi enkripsi kuantum. Ini mempertimbangkan latar belakang tentang pentingnya keamanan data dan memberikan solusi praktis melalui implementasi teknologi. Perumusan masalah ini memberikan dasar yang kuat untuk tujuan dan hipotesis penelitian dan memastikan bahwa hasil penelitian akan berguna bagi bidang teknologi informasi.
-		
-	}%
-}
-
-%-------------------------------------------------	
 
 \section{Tujuan Penelitian}
+\label{sec:tujuan-penelitian}
 
-Tujuan penelitian pada skripsi Teknik (TE, TB, TIF) adalah menentukan sasaran atau target yang ingin dicapai melalui proses penelitian. Tujuan penelitian bisa beragam sesuai dengan bidang ilmu yang dipelajari, topik penelitian, dan permasalahan yang akan dicari solusinya.
+Berdasarkan rumusan masalah tersebut, tujuan penelitian ini adalah sebagai berikut.
 
-%Secara umum, tujuan penelitian pada skripsi bidang teknik adalah untuk:
-%
-%\begin{itemize}
-%	\item Mengidentifikasi dan menganalisis masalah atau permasalahan dalam bidang \textit{engineering}.
-%	\item Meningkatkan pemahaman dan wawasan tentang bidang \textit{engineering} melalui penerapan teori dan metodologi yang sesuai.
-%	\item Mengembangkan solusi atau produk baru yang inovatif dan efektif dalam 
-%	bidang \textit{engineering}.
-%	\item Menunjukkan penerapan prinsip-prinsip keteknikan dalam solusi atau produk yang dikembangkan.
-%	\item Menjelaskan implikasi dan rekomendasi dari hasil penelitian bagi bidang \textit{engineering} dan masyarakat.
-%\end{itemize}
-%
-%
-%\noindent Catatan: Tujuan penelitian dalam skripsi bidang teknik harus jelas, spesifik, terukur, dan dapat dicapai dalam jangka waktu yang ditentukan.
-
-
-\textcolor{red}{Tujuan perlu disinkronkan dengan rumusan masalah. Setiap rumusan masalah boleh memiliki lebih dari 1 tujuan. Berikut ini adalah contoh tujuan dari rumusan masalah "Bagaimanakan memperbaiki efisiensi penghematan energi pada sistem pencahayaan rumah tangga melalui implementasi teknologi kontrol otomatis?"
 \begin{enumerate}
-	\item Memodelkan sistem pencahayaan rumah tangga;
-	\item Mendesain sistem kontrol otomatis untuk sistem pencahayaan rumah tangga.
+	\item Memodifikasi RTL \textit{soft-core} RISC-V mriscv agar dapat disintesis dan dijalankan dengan benar pada \textit{board} FPGA Digilent Basys3 (Xilinx Artix-7 XC7A35T) menggunakan \textit{open-source toolchain} Yosys, nextpnr-xilinx, dan openXC7.
+	\item Mengimplementasikan mekanisme \textit{program loading} melalui SPI \textit{runtime loader}, beserta \textit{firmware bare-metal} dan \textit{hardware abstraction layer}, sehingga program dapat diganti tanpa sintesis ulang \textit{hardware}.
+	\item Merancang dan mengintegrasikan UART \textit{controller} dan I2C \textit{master controller} sebagai \textit{slave} AXI4-Lite pada \textit{soft-core} mriscv.
+	\item Mengevaluasi hasil implementasi dari sisi kebenaran fungsional pada \textit{hardware}, \textit{maximum operating frequency} (\textit{Fmax}), dan \textit{resource utilization} FPGA.
 \end{enumerate}
-}
-
-\noindent Catatan: Tujuan penelitian dalam skripsi bidang teknik harus jelas, spesifik, terukur, dan dapat dicapai dalam jangka waktu yang ditentukan.
-
-Berikut ini adalah contoh detail tujuan untuk masing-masing prodi di DTETI:
-
-\newpage
-\vspace{5mm}
-\textbf{Contoh Tujuan Penelitian Skripsi Teknik Elektro:}
-
-\begin{minipage}{0.92\textwidth}
-Berikut adalah beberapa contoh tujuan penelitian yang sesuai dengan rumusan masalah 
-“perbaikan efisiensi penghematan energi pada sistem pencahayaan rumah tangga 
-melalui implementasi teknologi kontrol otomatis”:
-\end{minipage}
-
-
-
-%-------------------------------------------------	
-\noindent\fbox{%
-	\parbox{\textwidth}{%
-\begin{enumerate}
-\item Menganalisis tingkat efisiensi energi pada sistem pencahayaan rumah tangga 
-sebelum dan setelah implementasi teknologi kontrol otomatis.
-\item Mengukur pengurangan biaya listrik setelah implementasi teknologi kontrol 
-otomatis pada sistem pencahayaan rumah tangga.
-\item Menunjukkan bagaimana teknologi kontrol otomatis dapat memperbaiki 
-efisiensi penghematan energi pada sistem pencahayaan rumah tangga.
-\item Meningkatkan kenyamanan dan keamanan pengguna rumah tangga melalui 
-penggunaan teknologi kontrol otomatis pada sistem pencahayaan.
-\item Menjelaskan bagaimana implementasi teknologi kontrol otomatis 
-mempengaruhi kualitas cahaya dan faktor-faktor lain dalam sistem pencahayaan 
-rumah tangga.
-\item Membandingkan efisiensi energi dan biaya pada sistem pencahayaan rumah 
-tangga dengan teknologi kontrol otomatis dan sistem manual.
-\item Menunjukkan implikasi dan rekomendasi dari hasil penelitian bagi rumah tangga 
-dan lingkungan.
-\end{enumerate}
-		
-	}%
-}
-
-%-------------------------------------------------	
-
-\newpage
-\vspace{5mm}
-\textbf{Contoh Tujuan Penelitian Skripsi Teknik Biomedis:}
-
-\begin{minipage}{0.92\textwidth}
-Berikut adalah beberapa contoh tujuan penelitian untuk penelitian dengan tema "Bagaimana memperbaiki akurasi deteksi kanker payudara dengan menggunakan 
-teknologi pemindaian ultrasonografi berbasis AI":
-\end{minipage}
-
-%-------------------------------------------------	
-\noindent\fbox{%
-	\parbox{\textwidth}{%
-\begin{enumerate}
-\item Mengidentifikasi faktor-faktor yang mempengaruhi akurasi deteksi kanker 
-payudara dengan menggunakan teknologi pemindaian ultrasonografi berbasis 
-AI.
-\item Menilai efektivitas teknologi pemindaian ultrasonografi berbasis AI dalam 
-meningkatkan akurasi deteksi kanker payudara.
-\item Menentukan metode pemindaian ultrasonografi berbasis AI yang paling efektif dalam meningkatkan akurasi deteksi kanker payudara.
-\item Menilai keamanan dan tolerabilitas teknologi pemindaian ultrasonografi berbasis AI dalam deteksi kanker payudara.
-\item Membandingkan akurasi deteksi kanker payudara dengan teknologi pemindaian 
-ultrasonografi berbasis AI dengan metode deteksi lainnya.
-\item Menyediakan bukti ilmiah untuk menunjukkan bahwa teknologi pemindaian 
-ultrasonografi berbasis AI dapat digunakan sebagai metode deteksi kanker 
-payudara yang lebih efektif dan akurat.
-\item Meningkatkan akurasi deteksi kanker payudara dengan menggunakan teknologi 
-pemindaian ultrasonografi berbasis AI.
-\end{enumerate}
-		
-	}%
-}
-
-%-------------------------------------------------	
-
-\newpage
-\vspace{5mm}
-\textbf{Contoh Tujuan Penelitian Skripsi Teknologi Informasi:}
-
-\begin{minipage}{0.92\textwidth}
-Berikut adalah beberapa contoh tujuan penelitian untuk penelitian dengan tema 
-"Bagaimana meningkatkan efisiensi dan keamanan sistem penyimpanan data cloud 
-melalui implementasi teknologi enkripsi kuantum?":
-\end{minipage}
-
-%-------------------------------------------------	
-\noindent\fbox{%
-	\parbox{\textwidth}{%
-\begin{enumerate}
-\item Menilai efektivitas implementasi teknologi enkripsi kuantum dalam 
-meningkatkan keamanan data pada sistem penyimpanan cloud.
-\item Menentukan metode enkripsi kuantum yang paling efektif dalam meningkatkan 
-keamanan data pada sistem penyimpanan cloud.
-\item Membandingkan efisiensi enkripsi kuantum dengan metode enkripsi lainnya 
-dalam meningkatkan keamanan data pada sistem penyimpanan cloud.
-\item Menilai keamanan dan stabilitas sistem penyimpanan data cloud setelah 
-implementasi teknologi enkripsi kuantum.
-\item Menyediakan bukti ilmiah untuk menunjukkan bahwa implementasi teknologi 
-enkripsi kuantum dapat meningkatkan efisiensi dan keamanan sistem 
-penyimpanan data cloud.
-\item Mengidentifikasi potensi masalah dan hambatan dalam implementasi teknologi 
-enkripsi kuantum pada sistem penyimpanan data cloud.
-\end{enumerate}
-		
-	}%
-}
-
-%-------------------------------------------------	
-
 
 \section{Batasan Penelitian}
 
-Batasan penelitian teknik adalah pembatasan atau definisi yang menentukan lingkup dan ruang lingkup suatu penelitian dalam bidang teknik. Ini membantu membatasi masalah dan isu yang akan diteliti, menentukan metode dan teknik penelitian, membatasi populasi dan sampel, dan membatasi variabel dan hipotesis yang akan diuji. Batasan penelitian juga mencakup keterbatasan dan hambatan yang mungkin timbul selama proses penelitian. Tujuan utama dari batasan penelitian teknik adalah membuat penelitian terfokus dan terarah, serta memastikan hasil yang diperoleh dapat digunakan untuk menjawab pertanyaan dan masalah teknik secara efektif dan akurat.
-
-Batasan penelitian dapat ditulis dengan format \textit{list}. Contohnya adalah sebagai berikut:
+Agar penelitian ini tetap terarah, ruang lingkupnya dibatasi sebagai berikut:
 
 \begin{enumerate}
-	\item Batasan 1.
-	\item Batasan 2.
+	\item Implementasi dan pengujian \textit{hardware} hanya dilakukan pada \textit{board} FPGA Digilent Basys3 (Xilinx Artix-7 XC7A35T) dengan \textit{clock core} 50 MHz dan RAM 64 KB. Proses \textit{tapeout} dan implementasi ASIC berada di luar lingkup penelitian.
+	\item Sintesis dan \textit{place-and-route} dijalankan dengan \textit{open-source toolchain} Yosys, nextpnr-xilinx, dan openXC7.
+	\item \textit{Core} mriscv yang diuji mendukung \textit{instruction set} RV32I ditambah ekstensi Zmmul dengan arsitektur \textit{multi-cycle} bawaannya. Instruksi pembagian tidak tersedia pada \textit{core} ini, dan \textit{interrupt} tidak digunakan.
+	\item \textit{Firmware} yang dijalankan bersifat \textit{bare-metal} tanpa \textit{operating system}, dan program dimuat dari komputer \textit{host} melalui Total Phase Cheetah SPI Adapter.
+	\item Periferal yang diuji adalah GPIO, UART, dan I2C \textit{controller}, dengan \textit{rotary encoder} KY-040 dan layar OLED SSD1306 sebagai \textit{external device}. Periferal bawaan DAC, ADC, dan SPI \textit{interface} tidak digunakan.
+	\item Evaluasi kuantitatif terbatas pada \textit{Fmax} dan \textit{resource utilization} (LUT, FF, dan BRAM). \textit{Power consumption} dan \textit{execution performance} program tidak diukur.
+	\item Nilai \textit{Fmax} berasal dari \textit{timing analysis} nextpnr-xilinx dan tidak setara dengan \textit{timing sign-off}.
 \end{enumerate}
-
-
-%\noindent \textbf{Contoh penulisan batasan skripsi Teknik Elektro:}
-%
-%%-------------------------------------------------	
-%\noindent\fbox{%
-%	\parbox{\textwidth}{%
-%\begin{enumerate}
-%\item Objek penelitian: Studi efisiensi dan kinerja sistem pemantauan suhu dan arus pada sistem pembangkit tenaga listrik.
-%\item Metode penelitian: Penelitian eksperimental menggunakan analisis simulasi dan pengujian sistem pada skala laboratorium.
-%\item Waktu dan tempat penelitian: Waktu penelitian adalah Maret-Agustus 2022 di 
-%FasLab TTL.
-%\item Populasi dan sampel: Populasi adalah sistem pembangkit tenaga listrik, dan sampel diambil sebanyak 3 sistem yang berbeda.
-%\item Variabel: Variabel bebas adalah metode pemantauan suhu dan arus, dan variabel terikat adalah efisiensi dan kinerja
-%\item Hipotesis: bahwa metode pemantauan suhu dan arus berpengaruh terhadap efisiensi dan kinerja sistem pembangkit tenaga listrik.
-%\item Keterbatasan Penelitian: Keterbatasan penelitian adalah hanya melibatkan 
-%pengujian sistem pada skala laboratorium dan membatasi analisis pada variabel 
-%bebas dan terikat.
-%\end{enumerate}
-%		
-%	}%
-%}
-%
-%%-------------------------------------------------	
-%\newpage
-%
-%\noindent \textbf{Contoh penulisan batasan skripsi Teknik Biomedis:}
-%
-%%-------------------------------------------------	
-%\noindent\fbox{%
-%	\parbox{\textwidth}{%
-%\begin{enumerate}
-%\item Objek Penelitian: Studi efektivitas dan keamanan alat elektromedik seperti pacu jantung.
-%\item Metode Penelitian: Penelitian deskriptif dan observasional menggunakan survei dan analisis data.
-%\item Waktu dan Tempat Penelitian: Waktu penelitian adalah Januari-Juni 2022 di 
-%Rumah Sakit Sarjito. 
-%\item Populasi dan Sampel: Populasi adalah pasien yang menggunakan pacu jantung, dan sampel diambil dengan metode random sampling sebanyak 100 pasien. 
-%\item Variabel: Variabel bebas nya adalah jenis alat pacu jantung, dan variabel terikatnya adalah efektivitas dan keamanan. 
-%\item Hipotesis: bahwa jenis alat pacu jantung berpengaruh terhadap efektivitas dan keamanan. 
-%\item Keterbatasan Penelitian: Keterbatasan penelitian adalah hanya melibatkan satu rumah sakit sebagai lokasi penelitian dan membatasi dalam analisis data hanya pada variabel bebas dan terikat.
-%\end{enumerate}
-%		
-%	}%
-%}
-%
-%%-------------------------------------------------	
-%
-%\newpage
-%\noindent \textbf{Contoh penulisan batasan skripsi Teknologi Informasi:}
-%
-%%-------------------------------------------------	
-%\noindent\fbox{%
-%	\parbox{\textwidth}{%
-%\begin{enumerate}
-%\item Objek Penelitian: Analisis perbandingan efektivitas dan efisiensi antara sistem manajemen proyek tradisional dan sistem manajemen proyek berbasis teknologi informasi. 
-%\item Metode Penelitian: Penelitian kualitatif dengan menggunakan wawancara dan 
-%survei terhadap para pelaku proyek di berbagai perusahaan. 
-%\item Waktu dan Tempat Penelitian: Waktu penelitian adalah Januari-Juni 2022 di 
-%perusahaan-perusahaan di wilayah Bantul. 
-%\item Populasi dan Sampel: Populasi nya adalah perusahaan yang melakukan proyek, dan sampel diambil sebanyak 10 perusahaan yang menerapkan sistem manajemen 
-%proyek tradisional dan 10 perusahaan yang menggunakan sistem manajemen 
-%proyek berbasis teknologi informasi. 
-%\item Variabel: Variabel bebasnya adalah sistem manajemen proyek, dan variabel 
-%terikatnya adalah efektivitas dan efisiensi. 
-%\item Hipotesis: bahwa sistem manajemen proyek berbasis teknologi informasi lebih efektif dan efisien dibandingkan dengan sistem manajemen proyek tradisional.
-%\item Keterbatasan Penelitian: Keterbatasan penelitian adalah penelitian hanya dilakukan pada perusahaan di wilayah Bantul dan hanya melibatkan wawancara dan survei sebagai metode pengumpulan data.
-%\end{enumerate}
-%		
-%	}%
-%}
 
 \section{Manfaat Penelitian}
 
-Manfaat penelitian didefinisikan sebagai manfaat yang diperoleh apabila 
-skripsi telah selesai dilakukan. Manfaat skripsi pada umumnya berbentuk daftar. 
-Manfaat penelitian dapat berupa manfaat bagi dunia akademik dan atau masyarakat.
+Penelitian ini diharapkan dapat memberikan manfaat sebagai berikut:
 
 \begin{enumerate}
-	\item Enum 1
-	\begin{itemize}
-		\item Coba 1
-		\item Coba 2
-	\end{itemize}
-	\item Enum 2
+	\item \textbf{Manfaat Akademis}: Menyediakan data \textit{Fmax} dan \textit{resource utilization} mriscv pada FPGA untuk riset perbandingan IP RISC-V \textit{open-source} di Laboratorium IC Design DTETI UGM. Penelitian ini juga dapat menjadi rujukan modifikasi RTL \textit{soft-core} agar dapat diimplementasikan pada FPGA Artix-7 dengan \textit{open-source toolchain}. Hasil penelitian ini pun dapat mendukung pembelajaran desain prosesor sesuai kebutuhan talenta desain \textit{chip} yang diuraikan pada latar belakang.
+	\item \textbf{Manfaat Praktis}: Menghasilkan \textit{platform} mriscv pada \textit{board} Basys3 yang programnya dapat diganti tanpa sintesis ulang, sehingga dapat dipakai untuk mengembangkan dan menguji \textit{firmware}. UART dan I2C \textit{controller} yang dirancang sebagai \textit{slave} AXI4-Lite juga dapat dipakai ulang pada SoC lain dengan bus yang sama.
 \end{enumerate}
-
-
 
 \section{Sistematika Penulisan}
 
-Sistematika penulisan berisi pembahasan apa yang akan ditulis di setiap bab. 
-Sistematika pada umumnya berupa paragraf yang setiap paragraf mencerminkan 
-bahasan setiap Bab. Contoh:
+Skripsi ini disusun dengan sistematika penulisan sebagai berikut:
 
-\noindent Bab I membahas tentang pendahuluan yang berisi latar belakang, perumusan masalah 
-dan tujuan penelitian. 
+\noindent\textbf{Bab I Pendahuluan}\\
+Bab ini berisi latar belakang, rumusan masalah, tujuan, batasan, manfaat, dan sistematika penulisan.
 
-\noindent Bab II berisi tentang metodologi penelitian yang terdiri dari desain penelitian, sumber data, Teknik pengumpulan data dan Teknik analisis data.
+\noindent\textbf{Bab II Tinjauan Pustaka dan Landasan Teori}\\
+Bab ini berisi tinjauan pustaka mengenai implementasi prosesor RISC-V pada FPGA serta landasan teori yang mendukung penelitian, antara lain ISA RISC-V, \textit{core} mriscv, bus AXI4-Lite, protokol komunikasi serial, \textit{board} Basys3, modul periferal eksternal, dan setiap \textit{tool} pada \textit{open-source toolchain}.
 
-\noindent Dan seterusnya.
+\noindent\textbf{Bab III Metode Penelitian}\\
+Bab ini menjelaskan alat dan bahan, metode yang digunakan, alur tugas akhir, struktur hierarki RTL \textit{soft-core} mriscv, rancangan modifikasi RTL, tahapan implementasi pada \textit{board}, rancangan \textit{program loading} dan \textit{firmware}, verifikasi simulasi, metode analisis hasil akhir, serta penggunaan kecerdasan buatan.
 
+\noindent\textbf{Bab IV Hasil dan Pembahasan}\\
+Bab ini menyajikan hasil pengujian sesuai urutan tujuan penelitian, yaitu implementasi RTL pada \textit{board}, \textit{program loading}, periferal UART dan I2C \textit{controller}, pengujian fungsional sistem, serta \textit{resource utilization} dan \textit{Fmax}. Bab ini ditutup dengan perbandingan terhadap penelitian terdahulu.
+
+\noindent\textbf{Bab V Kesimpulan dan Saran}\\
+Bab ini berisi kesimpulan yang menjawab setiap rumusan masalah dan saran untuk pengembangan penelitian berikutnya.

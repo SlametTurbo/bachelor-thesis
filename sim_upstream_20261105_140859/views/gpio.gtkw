@@ -1,0 +1,24 @@
+[size] 1000 600
+[sst_expanded] 0
+[signals_width] 130
+@28
+completogpio_tb.clock
+completogpio_tb.reset
+completogpio_tb.AWvalid
+completogpio_tb.AWready
+completogpio_tb.Wvalid
+completogpio_tb.Wready
+@22
+completogpio_tb.Wdata[31:0]
+@28
+completogpio_tb.Bvalid
+completogpio_tb.Bready
+completogpio_tb.ARvalid
+completogpio_tb.ARready
+completogpio_tb.Rvalid
+completogpio_tb.Rready
+@22
+completogpio_tb.Rdata[31:0]
+completogpio_tb.pindata[7:0]
+completogpio_tb.datanw[7:0]
+completogpio_tb.DSE[7:0]

@@ -1,0 +1,16 @@
+2c2
+< module SP32B1024 #(parameter INIT_FILE = "")(
+---
+> module SP32B1024 #(parameter INIT_FILE = "/home/adhitiya/template_thesis_latex_dteti/boot_fw_20261113_190118/encoder_oled/fw/encoder_oled.hex")(
+46c46
+<     reg             picorv_rst_r = 0;
+---
+>     reg             picorv_rst_r = 1;
+59c59
+<             sft<=0; bitcnt<=0; picorv_rst_r<=0; do_write<=0;
+---
+>             sft<=0; bitcnt<=0; picorv_rst_r<=1; do_write<=0;
+16c16
+< set_property -dict { PACKAGE_PIN J2 IOSTANDARD LVCMOS33 } [get_ports spi_ceb]
+---
+> set_property -dict { PACKAGE_PIN J2 IOSTANDARD LVCMOS33 PULLUP true } [get_ports spi_ceb]

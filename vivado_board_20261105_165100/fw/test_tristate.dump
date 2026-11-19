@@ -1,0 +1,41 @@
+
+/home/adhitiya/template_thesis_latex_dteti/vivado_board_20261105_165100/fw/test_tristate.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00010117          	auipc	sp,0x10
+   4:	00010113          	mv	sp,sp
+   8:	07800513          	li	a0,120
+   c:	07800593          	li	a1,120
+  10:	00b55863          	bge	a0,a1,20 <_start+0x20>
+  14:	00052023          	sw	zero,0(a0)
+  18:	00450513          	addi	a0,a0,4
+  1c:	ff5ff06f          	j	10 <_start+0x10>
+  20:	07800413          	li	s0,120
+  24:	07800493          	li	s1,120
+  28:	00940a63          	beq	s0,s1,3c <_start+0x3c>
+  2c:	00042283          	lw	t0,0(s0)
+  30:	000280e7          	jalr	t0
+  34:	00440413          	addi	s0,s0,4
+  38:	ff1ff06f          	j	28 <_start+0x28>
+  3c:	008000ef          	jal	44 <main>
+
+00000040 <hang>:
+  40:	0000006f          	j	40 <hang>
+
+00000044 <main>:
+  44:	00000793          	li	a5,0
+  48:	00030537          	lui	a0,0x30
+  4c:	0aa00593          	li	a1,170
+  50:	00800613          	li	a2,8
+  54:	00f5d733          	srl	a4,a1,a5
+  58:	00279693          	slli	a3,a5,0x2
+  5c:	00177713          	andi	a4,a4,1
+  60:	00a686b3          	add	a3,a3,a0
+  64:	00276713          	ori	a4,a4,2
+  68:	00e6a023          	sw	a4,0(a3)
+  6c:	00178793          	addi	a5,a5,1
+  70:	fec792e3          	bne	a5,a2,54 <main+0x10>
+  74:	0000006f          	j	74 <main+0x30>

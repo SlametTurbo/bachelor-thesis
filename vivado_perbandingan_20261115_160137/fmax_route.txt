@@ -1,0 +1,2 @@
+full paths=3631 worst_slack=6.162 T_min=13.838 Fmax=72.26 path=u_impl/inst_axi4_interconnect/counter_wrequests_reg[0]/C -> u_impl/mriscvcore_inst/REG_FILE_inst/MEM_FILE/ram_reg/ADDRARDADDR[8]
+half paths=435 worst_slack=1.382 T_min=17.236 Fmax=58.02 path=u_impl/inst_axi4_interconnect/counter_wrequests_reg[0]/C -> u_impl/inst_AXI_SP32B1024/DP_reg[16]/CE

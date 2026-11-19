@@ -1,0 +1,14 @@
+[size] 1000 600
+[sst_expanded] 0
+[signals_width] 130
+@28
+spi_axi_master_tb.CEB
+spi_axi_master_tb.SCLK
+spi_axi_master_tb.DATA
+@2024
+^1 /home/adhitiya/template_thesis_latex_dteti/sim_upstream_20261105_140859/views/fsm_spim.txt
+spi_axi_master_tb.inst_spi_axi_master.st[1:0]
+@28
+spi_axi_master_tb.axi_awvalid
+spi_axi_master_tb.axi_wvalid
+spi_axi_master_tb.axi_bvalid

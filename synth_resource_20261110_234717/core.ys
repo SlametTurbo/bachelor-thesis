@@ -1,0 +1,39 @@
+read_verilog rtl/basys3_top.v
+read_verilog rtl/SP32B1024.v
+read_verilog rtl/mriscv/mriscv_axi/impl_axi/impl_axi.v
+read_verilog rtl/mriscv/mriscv_axi/axi4_interconnect/axi4_interconnect.v
+read_verilog rtl/mriscv/mriscv_axi/AXI_SP32B1024/AXI_SP32B1024.v
+read_verilog rtl/mriscv/mriscv_axi/spi_axi_master/spi_axi_master.v
+read_verilog rtl/mriscv/mriscv_axi/spi_axi_slave/spi_axi_slave.v
+read_verilog rtl/mriscv/mriscv_axi/DAC_interface_AXI/DAC_interface_AXI.v
+read_verilog rtl/mriscv/mriscv_axi/ADC_interface_AXI/ADC_interface_AXI.v
+read_verilog rtl/mriscv/mriscv_axi/GPIO/completogpio.v
+read_verilog rtl/mriscv/mriscv_axi/GPIO/decodificador.v
+read_verilog rtl/mriscv/mriscv_axi/GPIO/flipflopRS.v
+read_verilog rtl/mriscv/mriscv_axi/GPIO/flipsdataw.v
+read_verilog rtl/mriscv/mriscv_axi/GPIO/latchW.v
+read_verilog rtl/mriscv/mriscv_axi/GPIO/macstate2.v
+read_verilog rtl/mriscv/mriscv_axi/UART/uart.v
+read_verilog rtl/mriscv/mriscv_axi/I2C/i2c_master.v
+read_verilog rtl/mriscv/mriscv_axi/util/bus_sync_sf.v
+read_verilog rtl/mriscv/mriscv_axi/util/priencr.v
+read_verilog rtl/mriscv/mriscvcore/mriscvcore.v
+read_verilog rtl/mriscv/mriscvcore/ALU/ALU.v
+read_verilog rtl/mriscv/mriscvcore/DECO_INSTR/DECO_INSTR.v
+read_verilog rtl/mriscv/mriscvcore/FSM/FSM.v
+read_verilog rtl/mriscv/mriscvcore/IRQ/IRQ.v
+read_verilog rtl/mriscv/mriscvcore/MEMORY_INTERFACE/MEMORY_INTERFACE.v
+read_verilog rtl/mriscv/mriscvcore/MULT/MULT.v
+read_verilog rtl/mriscv/mriscvcore/REG_FILE/REG_FILE.v
+read_verilog rtl/mriscv/mriscvcore/UTILITIES/UTILITY.v
+hierarchy -check -top mriscvcore
+setattr -mod -set keep_hierarchy 1 ALU $paramod*\\ALU
+setattr -mod -set keep_hierarchy 1 DECO_INSTR $paramod*\\DECO_INSTR
+setattr -mod -set keep_hierarchy 1 FSM $paramod*\\FSM
+setattr -mod -set keep_hierarchy 1 IRQ $paramod*\\IRQ
+setattr -mod -set keep_hierarchy 1 MEMORY_INTERFACE $paramod*\\MEMORY_INTERFACE
+setattr -mod -set keep_hierarchy 1 MULT $paramod*\\MULT
+setattr -mod -set keep_hierarchy 1 REG_FILE $paramod*\\REG_FILE
+setattr -mod -set keep_hierarchy 1 UTILITY $paramod*\\UTILITY
+synth_xilinx -flatten -abc9 -noiopad -arch xc7 -top mriscvcore
+tee -o /home/adhitiya/template_thesis_latex_dteti/synth_resource_20261110_234717/core_stat.txt stat

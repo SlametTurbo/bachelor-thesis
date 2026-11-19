@@ -1,0 +1,6 @@
+- latch axi -> kasih gambaran penyebab, hipotesis, latchingnya dimana. Solusi, diagram
+- tri-state -> 
+- axi4-master -> sinkronisasi, bagaimana kalau clock dinaikkan? edge detection
+
+- perjelas perbandingan sebelum dan sesudah di modifikasi
+- proses masalah dan penyelesaian masalah

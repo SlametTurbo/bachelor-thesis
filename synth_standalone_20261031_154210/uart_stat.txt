@@ -1,0 +1,24 @@
+
+4. Printing statistics.
+
+=== uart ===
+
+   Number of wires:                283
+   Number of wire bits:            767
+   Number of public wires:          46
+   Number of public wire bits:     293
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                342
+     BUFG                            1
+     CARRY4                         19
+     FDRE                          146
+     FDSE                           15
+     INV                            21
+     LUT2                           32
+     LUT3                           13
+     LUT4                           23
+     LUT5                           32
+     LUT6                           40
+

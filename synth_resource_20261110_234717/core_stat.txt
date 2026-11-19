@@ -1,0 +1,210 @@
+
+31. Printing statistics.
+
+=== ALU ===
+
+   Number of wires:                475
+   Number of wire bits:           2059
+   Number of public wires:          71
+   Number of public wire bits:    1082
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                832
+     CARRY4                         25
+     FDRE                          302
+     INV                             7
+     LUT2                          102
+     LUT3                           79
+     LUT4                           58
+     LUT5                          202
+     LUT6                           57
+
+=== DECO_INSTR ===
+
+   Number of wires:                130
+   Number of wire bits:            565
+   Number of public wires:           9
+   Number of public wire bits:     136
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                261
+     FDRE                           44
+     LUT2                           18
+     LUT3                           20
+     LUT4                           18
+     LUT5                           55
+     LUT6                           80
+     MUXF7                          19
+     MUXF8                           7
+
+=== FSM ===
+
+   Number of wires:                 36
+   Number of wire bits:             99
+   Number of public wires:          19
+   Number of public wire bits:      38
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 46
+     FDRE                           14
+     INV                             3
+     LUT2                            6
+     LUT3                            2
+     LUT4                            4
+     LUT5                            9
+     LUT6                            8
+
+=== IRQ ===
+
+   Number of wires:                417
+   Number of wire bits:           1809
+   Number of public wires:          64
+   Number of public wire bits:    1013
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                769
+     CARRY4                         32
+     FDRE                          424
+     FDSE                            1
+     INV                            34
+     LUT2                           81
+     LUT3                            2
+     LUT4                           65
+     LUT5                           55
+     LUT6                           75
+
+=== MEMORY_INTERFACE ===
+
+   Number of wires:                178
+   Number of wire bits:            743
+   Number of public wires:          35
+   Number of public wire bits:     360
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                270
+     CARRY4                          8
+     FDRE                           75
+     INV                             1
+     LUT2                           35
+     LUT3                           38
+     LUT4                           28
+     LUT5                           58
+     LUT6                           27
+
+=== MULT ===
+
+   Number of wires:               1381
+   Number of wire bits:           3390
+   Number of public wires:          83
+   Number of public wire bits:    1160
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               1130
+     CARRY4                        103
+     FDRE                          248
+     INV                           115
+     LUT2                          191
+     LUT3                          109
+     LUT4                          100
+     LUT5                          148
+     LUT6                          116
+
+=== REG_FILE ===
+
+   Number of wires:                 28
+   Number of wire bits:            400
+   Number of public wires:          23
+   Number of public wire bits:     330
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 80
+     FDRE                           64
+     LUT3                            5
+     LUT4                            1
+     LUT5                            2
+     RAM32M                          8
+
+=== UTILITY ===
+
+   Number of wires:                601
+   Number of wire bits:           2004
+   Number of public wires:          21
+   Number of public wire bits:     531
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                721
+     CARRY4                         80
+     FDRE                          256
+     INV                             6
+     LUT2                           92
+     LUT3                           16
+     LUT4                           45
+     LUT5                          153
+     LUT6                           73
+
+=== mriscvcore ===
+
+   Number of wires:                 69
+   Number of wire bits:            739
+   Number of public wires:          66
+   Number of public wire bits:     729
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 47
+     ALU                             1
+     BUFG                            1
+     DECO_INSTR                      1
+     FSM                             1
+     IRQ                             1
+     LUT3                            1
+     LUT4                            3
+     LUT5                           33
+     LUT6                            1
+     MEMORY_INTERFACE                1
+     MULT                            1
+     REG_FILE                        1
+     UTILITY                         1
+
+=== design hierarchy ===
+
+   mriscvcore                        1
+     ALU                             1
+     DECO_INSTR                      1
+     FSM                             1
+     IRQ                             1
+     MEMORY_INTERFACE                1
+     MULT                            1
+     REG_FILE                        1
+     UTILITY                         1
+
+   Number of wires:               3315
+   Number of wire bits:          11808
+   Number of public wires:         391
+   Number of public wire bits:    5379
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               4148
+     BUFG                            1
+     CARRY4                        248
+     FDRE                         1427
+     FDSE                            1
+     INV                           166
+     LUT2                          525
+     LUT3                          272
+     LUT4                          322
+     LUT5                          715
+     LUT6                          437
+     MUXF7                          19
+     MUXF8                           7
+     RAM32M                          8
+

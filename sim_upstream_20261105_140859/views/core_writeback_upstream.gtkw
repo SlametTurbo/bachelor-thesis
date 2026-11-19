@@ -1,0 +1,17 @@
+[size] 1000 600
+[sst_expanded] 0
+[signals_width] 130
+@28
+mriscvcore_tb.clk
+@2024
+^1 /home/adhitiya/template_thesis_latex_dteti/sim_upstream_20261105_140859/views/fsm_core.txt
+mriscvcore_tb.mriscvcore_inst.FSM_inst.state[3:0]
+@2022
+^2 /home/adhitiya/template_thesis_latex_dteti/sim_upstream_20261105_140859/views/inst.txt
+mriscvcore_tb.mriscvcore_inst.inst[31:0]
+@22
+mriscvcore_tb.mriscvcore_inst.rd[31:0]
+@28
+mriscvcore_tb.mriscvcore_inst.rdw_rsrn
+@24
+mriscvcore_tb.mriscvcore_inst.rdi[4:0]

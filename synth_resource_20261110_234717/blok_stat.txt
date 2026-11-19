@@ -1,0 +1,288 @@
+
+31. Printing statistics.
+
+=== $paramod$59e15df59b950d7da5b442de75d7c62b78d61ed2\i2c_master ===
+
+   Number of wires:                188
+   Number of wire bits:            541
+   Number of public wires:          43
+   Number of public wire bits:     226
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                232
+     CARRY4                         10
+     FDRE                           93
+     FDSE                            7
+     INV                            19
+     LUT2                           17
+     LUT3                           17
+     LUT4                           20
+     LUT5                           19
+     LUT6                           30
+
+=== $paramod$7ad91cb4a00e7f80cf930fd17c51f82b06b63f61\uart ===
+
+   Number of wires:                284
+   Number of wire bits:            755
+   Number of public wires:          46
+   Number of public wire bits:     293
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                337
+     CARRY4                         19
+     FDRE                          146
+     FDSE                           15
+     INV                            21
+     LUT2                           27
+     LUT3                           13
+     LUT4                           24
+     LUT5                           34
+     LUT6                           38
+
+=== $paramod$f309eee8699d33c7e2911d1979f30db8b1af01e5\axi4_interconnect ===
+
+   Number of wires:                347
+   Number of wire bits:           4004
+   Number of public wires:         101
+   Number of public wire bits:    3115
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               1462
+     FDRE                           76
+     INV                             1
+     LUT2                          946
+     LUT3                          151
+     LUT4                           21
+     LUT5                           88
+     LUT6                          179
+
+=== ADC_interface_AXI ===
+
+   Number of wires:                 26
+   Number of wire bits:            172
+   Number of public wires:          23
+   Number of public wire bits:     169
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 29
+     FDCE                            4
+     FDRE                           12
+     INV                             1
+     LUT2                           10
+     LUT3                            2
+
+=== AXI_SP32B1024 ===
+
+   Number of wires:                 49
+   Number of wire bits:            286
+   Number of public wires:          30
+   Number of public wire bits:     267
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                104
+     FDRE                            5
+     FDRE_1                         46
+     FDSE_1                          2
+     INV                             1
+     LUT2                            1
+     LUT3                           33
+     LUT4                            1
+     LUT5                            1
+     LUT6                           14
+
+=== DAC_interface_AXI ===
+
+   Number of wires:                 54
+   Number of wire bits:            197
+   Number of public wires:          22
+   Number of public wire bits:     140
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 58
+     CARRY4                          2
+     FDCE                            9
+     FDRE                           13
+     INV                             2
+     LUT2                           16
+     LUT3                            7
+     LUT4                            5
+     LUT5                            1
+     LUT6                            3
+
+=== SP32B1024 ===
+
+   Number of wires:                 57
+   Number of wire bits:           1267
+   Number of public wires:           7
+   Number of public wire bits:     113
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 18
+     INV                             1
+     LUT2                            1
+     RAMB36E1                       16
+
+=== basys3_top ===
+
+   Number of wires:                283
+   Number of wire bits:           3959
+   Number of public wires:         207
+   Number of public wire bits:    3824
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                159
+     $paramod$59e15df59b950d7da5b442de75d7c62b78d61ed2\i2c_master      1
+     $paramod$7ad91cb4a00e7f80cf930fd17c51f82b06b63f61\uart      1
+     $paramod$f309eee8699d33c7e2911d1979f30db8b1af01e5\axi4_interconnect      1
+     ADC_interface_AXI               1
+     AXI_SP32B1024                   1
+     BUFG                            2
+     CARRY4                         10
+     DAC_interface_AXI               1
+     FDRE                           60
+     IBUF                           16
+     INV                             7
+     IOBUF                           2
+     LUT2                            7
+     LUT3                            5
+     LUT4                           10
+     LUT5                            2
+     LUT6                            2
+     OBUF                           23
+     SP32B1024                       1
+     SRL16E                          1
+     completogpio                    2
+     mriscvcore                      1
+     spi_axi_master                  1
+     spi_axi_slave                   1
+
+=== completogpio ===
+
+   Number of wires:                194
+   Number of wire bits:            560
+   Number of public wires:         155
+   Number of public wire bits:     470
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                109
+     FDRE                           42
+     FDSE                            9
+     INV                             1
+     LUT2                           12
+     LUT3                           10
+     LUT4                           12
+     LUT5                            7
+     LUT6                           16
+
+=== mriscvcore ===
+
+   Number of wires:               2849
+   Number of wire bits:          10141
+   Number of public wires:         305
+   Number of public wire bits:    4428
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               3167
+     CARRY4                        207
+     FDRE                         1002
+     INV                           126
+     LUT2                          450
+     LUT3                          310
+     LUT4                          284
+     LUT5                          524
+     LUT6                          256
+     RAM32M                          8
+
+=== spi_axi_master ===
+
+   Number of wires:                 69
+   Number of wire bits:            493
+   Number of public wires:          39
+   Number of public wire bits:     439
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                178
+     CARRY4                          2
+     FDRE                          150
+     FDSE                            3
+     INV                             2
+     LUT2                            8
+     LUT3                            2
+     LUT4                            5
+     LUT5                            3
+     LUT6                            3
+
+=== spi_axi_slave ===
+
+   Number of wires:                 49
+   Number of wire bits:            256
+   Number of public wires:          27
+   Number of public wire bits:     193
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 87
+     $_TBUF_                         1
+     CARRY4                          2
+     FDRE                           42
+     INV                             4
+     LUT3                            2
+     LUT4                           34
+     LUT5                            1
+     LUT6                            1
+
+=== design hierarchy ===
+
+   basys3_top                        1
+     $paramod$59e15df59b950d7da5b442de75d7c62b78d61ed2\i2c_master      1
+     $paramod$7ad91cb4a00e7f80cf930fd17c51f82b06b63f61\uart      1
+     $paramod$f309eee8699d33c7e2911d1979f30db8b1af01e5\axi4_interconnect      1
+     ADC_interface_AXI               1
+     AXI_SP32B1024                   1
+     DAC_interface_AXI               1
+     SP32B1024                       1
+     completogpio                    2
+     mriscvcore                      1
+     spi_axi_master                  1
+     spi_axi_slave                   1
+
+   Number of wires:               4643
+   Number of wire bits:          23191
+   Number of public wires:        1160
+   Number of public wire bits:   14147
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               6037
+     $_TBUF_                         1
+     BUFG                            2
+     CARRY4                        252
+     FDCE                           13
+     FDRE                         1683
+     FDRE_1                         46
+     FDSE                           43
+     FDSE_1                          2
+     IBUF                           16
+     INV                           187
+     IOBUF                           2
+     LUT2                         1507
+     LUT3                          562
+     LUT4                          428
+     LUT5                          687
+     LUT6                          558
+     OBUF                           23
+     RAM32M                          8
+     RAMB36E1                       16
+     SRL16E                          1
+

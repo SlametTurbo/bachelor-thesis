@@ -1,0 +1,53 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.1 (lin64) Build 6140274 Wed May 21 22:58:25 MDT 2025
+| Date         : Thu Nov  5 16:53:33 2026
+| Host         : adhitiya-Legion-5-15IRX10 running 64-bit Ubuntu 26.04.1 LTS
+| Command      : report_utilization -hierarchical -file /home/adhitiya/template_thesis_latex_dteti/vivado_board_20261105_165100/tri/util_hier.txt
+| Design       : basys3_top
+| Device       : xc7a35tcpg236-1
+| Speed File   : -1
+| Design State : Routed
+--------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++-----------------------------+---------------------------+------------+------------+---------+------+------+--------+--------+------------+
+|           Instance          |           Module          | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP Blocks |
++-----------------------------+---------------------------+------------+------------+---------+------+------+--------+--------+------------+
+| basys3_top                  |                     (top) |       2417 |       2416 |       0 |    1 | 1559 |     17 |      0 |          0 |
+|   (basys3_top)              |                     (top) |         11 |         10 |       0 |    1 |   56 |      0 |      0 |          0 |
+|   u_impl                    |                  impl_axi |       2406 |       2406 |       0 |    0 | 1503 |     17 |      0 |          0 |
+|     (u_impl)                |                  impl_axi |         63 |         63 |       0 |    0 |    5 |      0 |      0 |          0 |
+|     inst_AXI_SP32B1024      |             AXI_SP32B1024 |         12 |         12 |       0 |    0 |   59 |      0 |      0 |          0 |
+|     inst_axi4_interconnect  |         axi4_interconnect |        364 |        364 |       0 |    0 |   54 |      0 |      0 |          0 |
+|     inst_i2c_master         |                i2c_master |         72 |         72 |       0 |    0 |  100 |      0 |      0 |          0 |
+|     inst_spi_axi_master     |            spi_axi_master |         24 |         24 |       0 |    0 |  154 |      0 |      0 |          0 |
+|     inst_uart               |                      uart |         80 |         80 |       0 |    0 |  161 |      0 |      0 |          0 |
+|     mriscvcore_inst         |                mriscvcore |       1730 |       1730 |       0 |    0 |  898 |      1 |      0 |          0 |
+|       ALU_inst              |                       ALU |        198 |        198 |       0 |    0 |  301 |      0 |      0 |          0 |
+|         ALU_sXXx_inst       |                  ALU_sXXx |        134 |        134 |       0 |    0 |  102 |      0 |      0 |          0 |
+|       DECO_INSTR_inst       |                DECO_INSTR |        362 |        362 |       0 |    0 |   43 |      0 |      0 |          0 |
+|       FSM_inst              |                       FSM |         74 |         74 |       0 |    0 |   10 |      0 |      0 |          0 |
+|       MEMORY_INTERFACE_inst |          MEMORY_INTERFACE |        189 |        189 |       0 |    0 |   71 |      0 |      0 |          0 |
+|       MULT_inst             |                      MULT |        519 |        519 |       0 |    0 |  242 |      0 |      0 |          0 |
+|         (MULT_inst)         |                      MULT |         44 |         44 |       0 |    0 |   80 |      0 |      0 |          0 |
+|         u1                  |                 FSM_Booth |        163 |        163 |       0 |    0 |    2 |      0 |      0 |          0 |
+|         u2                  |                 Alg_Booth |         64 |         64 |       0 |    0 |   51 |      0 |      0 |          0 |
+|         u4                  | Alg_Booth__parameterized0 |         59 |         59 |       0 |    0 |   54 |      0 |      0 |          0 |
+|         u5                  |               FSM_Booth_1 |        125 |        125 |       0 |    0 |    2 |      0 |      0 |          0 |
+|         u6                  |               Alg_Booth_2 |         53 |         53 |       0 |    0 |   51 |      0 |      0 |          0 |
+|       REG_FILE_inst         |                  REG_FILE |        304 |        304 |       0 |    0 |    0 |      1 |      0 |          0 |
+|         MEM_FILE            |           true_dpram_sclk |        304 |        304 |       0 |    0 |    0 |      1 |      0 |          0 |
+|       UTILITY_inst          |                   UTILITY |         85 |         85 |       0 |    0 |  231 |      0 |      0 |          0 |
++-----------------------------+---------------------------+------------+------------+---------+------+------+--------+--------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

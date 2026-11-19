@@ -1,0 +1,8 @@
+186c186
+< 			always @(posedge CLK) begin
+---
+> 			always @(m_axi_awvalid[unpk_idx] or RST or m_axi_awaddr[((sword)*unpk_idx+(sword-1)):((sword)*unpk_idx)]) begin
+193c193
+< 			always @(posedge CLK) begin
+---
+> 			always @(m_axi_arvalid[unpk_idx] or RST or m_axi_araddr[((sword)*unpk_idx+(sword-1)):((sword)*unpk_idx)]) begin

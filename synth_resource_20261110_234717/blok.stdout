@@ -1,0 +1,31 @@
+Warning: Yosys has only limited support for tri-state logic at the moment. (rtl/basys3_top.v:99)
+Warning: Yosys has only limited support for tri-state logic at the moment. (rtl/basys3_top.v:100)
+Warning: Yosys has only limited support for tri-state logic at the moment. (rtl/mriscv/mriscv_axi/axi4_interconnect/axi4_interconnect.v:213)
+Warning: Yosys has only limited support for tri-state logic at the moment. (rtl/mriscv/mriscv_axi/axi4_interconnect/axi4_interconnect.v:215)
+Warning: Yosys has only limited support for tri-state logic at the moment. (rtl/mriscv/mriscv_axi/axi4_interconnect/axi4_interconnect.v:273)
+Warning: Yosys has only limited support for tri-state logic at the moment. (rtl/mriscv/mriscv_axi/axi4_interconnect/axi4_interconnect.v:275)
+Warning: Yosys has only limited support for tri-state logic at the moment. (rtl/mriscv/mriscv_axi/axi4_interconnect/axi4_interconnect.v:291)
+Warning: Yosys has only limited support for tri-state logic at the moment. (rtl/mriscv/mriscv_axi/axi4_interconnect/axi4_interconnect.v:293)
+Warning: Yosys has only limited support for tri-state logic at the moment. (rtl/mriscv/mriscv_axi/axi4_interconnect/axi4_interconnect.v:372)
+Warning: Yosys has only limited support for tri-state logic at the moment. (rtl/mriscv/mriscv_axi/axi4_interconnect/axi4_interconnect.v:410)
+Warning: Yosys has only limited support for tri-state logic at the moment. (rtl/mriscv/mriscv_axi/axi4_interconnect/axi4_interconnect.v:446)
+Warning: Yosys has only limited support for tri-state logic at the moment. (rtl/mriscv/mriscv_axi/axi4_interconnect/axi4_interconnect.v:482)
+Warning: Replacing memory \m_axi_araddr_g with list of registers. See rtl/mriscv/mriscv_axi/axi4_interconnect/axi4_interconnect.v:195
+Warning: Replacing memory \m_axi_awaddr_g with list of registers. See rtl/mriscv/mriscv_axi/axi4_interconnect/axi4_interconnect.v:188
+Warning: Yosys has only limited support for tri-state logic at the moment. (rtl/mriscv/mriscv_axi/spi_axi_slave/spi_axi_slave.v:168)
+rtl/mriscv/mriscvcore/mriscvcore.v:132: Warning: Identifier `\rdw_rsrn' is implicitly declared.
+rtl/mriscv/mriscvcore/mriscvcore.v:206: Warning: Identifier `\enable_pc' is implicitly declared.
+rtl/mriscv/mriscvcore/mriscvcore.v:225: Warning: Identifier `\done_exec' is implicitly declared.
+rtl/mriscv/mriscvcore/mriscvcore.v:233: Warning: Identifier `\enable_exec' is implicitly declared.
+rtl/mriscv/mriscvcore/mriscvcore.v:234: Warning: Identifier `\enable_exec_mem' is implicitly declared.
+Warning: Selection "$paramod*\\mriscvcore" did not match any module.
+Warning: Selection "axi4_interconnect" did not match any module.
+Warning: Selection "$paramod*\\AXI_SP32B1024" did not match any module.
+Warning: Selection "$paramod*\\SP32B1024" did not match any module.
+Warning: Selection "$paramod*\\spi_axi_master" did not match any module.
+Warning: Selection "$paramod*\\spi_axi_slave" did not match any module.
+Warning: Selection "$paramod*\\DAC_interface_AXI" did not match any module.
+Warning: Selection "$paramod*\\ADC_interface_AXI" did not match any module.
+Warning: Selection "$paramod*\\completogpio" did not match any module.
+Warning: Selection "uart" did not match any module.
+Warning: Selection "i2c_master" did not match any module.
