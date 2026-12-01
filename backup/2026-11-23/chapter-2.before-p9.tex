@@ -1,0 +1,482 @@
+\chapter{Tinjauan Pustaka dan Landasan Teori}
+
+\section{Tinjauan Pustaka}
+
+Sifat RISC-V (\textit{Reduced Instruction Set Computer Five}) yang \textit{open} mendorong banyak kelompok riset untuk mengimplementasikan prosesornya pada FPGA, dan sebagian besar hasilnya berupa perancangan \textit{core} baru. Phangestu dkk. \cite{phangestu2022five} merancang \textit{soft processor} RV32I \textit{five-stage pipeline} dalam VHDL untuk tujuan akademik dan mengujinya pada FPGA Cyclone IV EP4CE6E22C. \textit{Core} tersebut memakai 2115 LUT dan 558 \textit{flip-flop} dengan \textit{maximum frequency} 62,95 MHz, lebih tinggi daripada versi \textit{single-cycle} buatan mereka yang mencapai 46 MHz. Perbandingan serupa dilakukan oleh Hussain dan Sarkar \cite{hussain2024design} pada \textit{board} Basys3, tempat \textit{pipeline} menaikkan estimasi \textit{maximum frequency} dari 31,6 MHz menjadi 87,86 MHz. Nair dan Lalu \cite{pankaj2024design} memakai \textit{board} yang sama untuk \textit{core} RV32IM yang dilengkapi UART, dengan hasil 1994 LUT, 3638 \textit{flip-flop}, 12 DSP, dan 65 MHz. Ketiga penelitian ini menunjukkan bahwa FPGA kelas kecil cukup untuk \textit{core} 32-\textit{bit}, tetapi seluruh \textit{core}-nya dirancang sendiri sehingga hasilnya belum menjawab kebutuhan \textit{porting} RTL yang sudah ada.
+
+Kumar dan Ray \cite{kumar2026micro} menekankan peningkatan kinerja dengan mengatasi \textit{bubble} akibat instruksi \textit{load} pada \textit{pipeline} RV32I dan memperbaiki CPI sebesar 19,37\% dengan 1271 LUT dan 641 register pada Nexys 4 DDR. K{\i}rali dan Fidan \cite{kirali2025implementation} menekankan kelengkapan sistem dengan menambahkan \textit{cache} serta periferal UART, SPI, dan PWM melalui bus Wishbone pada \textit{board} Zybo Z7-20, dengan 7534 LUT dan 3967 \textit{flip-flop}. Abhinav dan Jayan \cite{abhinav2026design} menguji \textit{core} mereka pada Nexys 4 DDR dengan 7415 LUT, lalu melanjutkan ke \textit{physical design} pada teknologi UMC 55 nm yang mencapai 173,8 MHz. Alur tersebut memperlihatkan peran FPGA sebagai tahap evaluasi sebelum ASIC.
+
+Implementasi yang berasal dari RTL yang sudah ada menghadapi persoalan lain, karena struktur RTL perlu disesuaikan dengan karakteristik FPGA. Mashimo dkk. \cite{mashimo2019open} menunjukkan bahwa pemakaian \textit{multiport} RAM yang sesuai untuk FPGA pada prosesor RSD menurunkan kebutuhan dari 28.166 LUT menjadi 15.379 LUT dan menaikkan frekuensi dari 89,8 MHz menjadi 95,3 MHz. Perbandingan antarimplementasi juga tidak dapat dilakukan langsung dari angka yang dilaporkan, karena menurut D\"orflinger dkk. \cite{doerflinger2021survey} hasil tersebut berasal dari teknologi dan konfigurasi yang berbeda-beda. Untuk mengatasinya, mereka mengevaluasi sejumlah implementasi RISC-V \textit{open-source} pada FPGA Virtex UltraScale+ yang sama dengan pengaturan \textit{default} yang identik. Survei tersebut mencakup prosesor kelas aplikasi, sehingga \textit{core} mikrokontroler seperti mriscv berada di luar cakupannya.
+
+Hampir seluruh penelitian tersebut memakai \textit{tool} komersial, sedangkan Shah dkk. \cite{shah2019yosys} memperkenalkan Yosys dan nextpnr sebagai alur \textit{open-source} dari Verilog sampai \textit{bitstream} untuk FPGA komersial, dengan pengujian pada keluarga Lattice iCE40 dan ECP5. Bavcic dkk. \cite{bavcic2026video} kemudian memakai openXC7 pada \textit{board} Basys3 untuk menjalankan \textit{video game} di atas \textit{soft-core} RISC-V PicoSoC. Penelitian tersebut menunjukkan bahwa alur ini dapat dipakai pada FPGA Artix-7, tetapi fokusnya berada pada aplikasi \textit{video game} dan tidak melaporkan \textit{Fmax}.
+
+Untuk mriscv sendiri, Duran dkk. \cite{duran202232bit} melaporkan mikrokontroler RISC-V 32-\textit{bit} dengan bus AXI4-Lite dan APB, RAM 4 KB, GPIO, dan SAR ADC 10-\textit{bit} yang disintesis pada teknologi CMOS 130 nm. Publikasi tersebut melaporkan luas 798 $\mu$m $\times$ 484 $\mu$m dan konsumsi 167 $\mu$W/MHz, tetapi tidak memuat data implementasi FPGA.
+
+Ringkasan penelitian terdahulu tersebut ditunjukkan pada Tabel \ref{Tab: Gap Penelitian}. Dari tabel tersebut terlihat bahwa sebagian besar \textit{core} dirancang dari awal dan diimplementasikan dengan \textit{tool} komersial. Satu-satunya penelitian yang memakai openXC7 pada Artix-7 adalah Bavcic dkk. \cite{bavcic2026video}, tetapi penelitian tersebut tidak melaporkan \textit{Fmax}. mriscv sendiri belum pernah diimplementasikan pada FPGA dalam publikasi yang ada.
+
+\begin{table}[H]
+	\centering
+	\footnotesize
+	\setlength{\tabcolsep}{4pt}
+	\begin{tabular}{|p{2.4cm}|p{2.5cm}|p{2.2cm}|p{2.0cm}|p{1.7cm}|p{2.0cm}|}
+		\hline
+		\raggedright \textbf{Penelitian} & \raggedright \textbf{\textit{Core}} & \raggedright \textbf{FPGA} & \raggedright \textbf{\textit{Toolchain}} & \raggedright \textbf{Periferal serial} & \raggedright \textbf{\textit{Fmax} FPGA} \tabularnewline \hline
+		\raggedright Phangestu dkk. \cite{phangestu2022five} & \raggedright RV32I \textit{five-stage pipeline}, rancangan baru & \raggedright Cyclone IV EP4CE6E22C & \raggedright Tidak disebutkan & \raggedright -- & \raggedright 62,95 MHz \tabularnewline \hline
+		\raggedright Hussain dan Sarkar \cite{hussain2024design} & \raggedright RV32I \textit{pipeline}, rancangan baru & \raggedright Basys3 (Artix-7) & \raggedright Vivado & \raggedright -- & \raggedright 87,86 MHz (estimasi dari WNS) \tabularnewline \hline
+		\raggedright Nair dan Lalu \cite{pankaj2024design} & \raggedright RV32IM, rancangan baru & \raggedright Basys3 (Artix-7) & \raggedright Vivado & \raggedright UART & \raggedright 65 MHz \tabularnewline \hline
+		\raggedright Kumar dan Ray \cite{kumar2026micro} & \raggedright RV32I \textit{pipeline}, rancangan baru & \raggedright Nexys 4 DDR (Artix-7) & \raggedright Vivado & \raggedright -- & \raggedright 126 MHz \tabularnewline \hline
+		\raggedright K{\i}rali dan Fidan \cite{kirali2025implementation} & \raggedright RV32IM \textit{four-stage pipeline}, rancangan baru & \raggedright Zybo Z7-20 (Zynq-7000) & \raggedright Vivado & \raggedright UART, SPI & \raggedright Tidak dilaporkan \tabularnewline \hline
+		\raggedright Abhinav dan Jayan \cite{abhinav2026design} & \raggedright RV32IM \textit{pipeline}, rancangan baru & \raggedright Nexys 4 DDR (Artix-7) & \raggedright Vivado & \raggedright UART & \raggedright Tidak dilaporkan (173,8 MHz pada ASIC) \tabularnewline \hline
+		\raggedright Mashimo dkk. \cite{mashimo2019open} & \raggedright RSD, RTL yang sudah ada & \raggedright Zynq XC7Z020 & \raggedright Synplify Premier & \raggedright -- & \raggedright 95,3 MHz \tabularnewline \hline
+		\raggedright Bavcic dkk. \cite{bavcic2026video} & \raggedright PicoSoC, RTL yang sudah ada & \raggedright Basys3 (Artix-7) & \raggedright Yosys, nextpnr-xilinx, openXC7 & \raggedright UART & \raggedright Tidak dilaporkan \tabularnewline \hline
+		\raggedright Duran dkk. \cite{duran202232bit} & \raggedright mriscv & \raggedright Tidak ada (ASIC CMOS 130 nm) & \raggedright -- & \raggedright SPI & \raggedright -- \tabularnewline \hline
+		\raggedright \textbf{Penelitian ini} & \raggedright \textbf{mriscv, RTL yang sudah ada dengan modifikasi} & \raggedright \textbf{Basys3 (Artix-7)} & \raggedright \textbf{Yosys, nextpnr-xilinx, openXC7} & \raggedright \textbf{SPI \textit{loader}, UART, I2C} & \raggedright \textbf{Dilaporkan pada Bab IV} \tabularnewline \hline
+	\end{tabular}
+	\normalsize
+	\vspace{0.5em}
+	\caption{Perbandingan Penelitian Terdahulu dengan Penelitian Ini}
+	\label{Tab: Gap Penelitian}
+\end{table}
+
+Berbeda dari penelitian tersebut, penelitian ini memakai \textit{core} yang sudah ada, yaitu mriscv, lalu membawanya ke FPGA Artix-7 dengan \textit{open-source toolchain}. Fokus utamanya adalah modifikasi RTL yang diperlukan oleh alur tersebut, mekanisme \textit{program loading} tanpa sintesis ulang, dan penambahan UART serta I2C \textit{controller} melalui bus AXI4-Lite. Dari penelitian ini akan diperoleh data kebenaran fungsional mriscv pada FPGA, beserta \textit{Fmax} dan \textit{resource utilization}-nya, yang belum tersedia pada publikasi sebelumnya.
+
+\section{Landasan Teori}
+
+\subsection{\textit{Instruction Set Architecture} RISC-V}
+
+\textit{Instruction Set Architecture} (ISA) adalah \textit{interface} antara \textit{software} dan \textit{hardware} yang mendefinisikan instruksi, register, dan cara mengakses memori. Program yang dikompilasi untuk satu ISA dapat dijalankan pada prosesor mana pun yang mengimplementasikan ISA tersebut, walaupun mikroarsitektur prosesornya berbeda \cite{harris2021digital}. ISA seperti ARM dan x86 bersifat \textit{proprietary}, sehingga perancang prosesor perlu memperoleh lisensi dari pemiliknya \cite{asanovic2014instruction}. RISC-V awalnya dirancang untuk riset dan pendidikan arsitektur komputer, lalu dikembangkan menjadi ISA yang \textit{open}, yaitu spesifikasinya tersedia bebas untuk akademik maupun industri \cite{riscv2024unpriv}. Karena itu, siapa pun dapat merancang prosesor RISC-V tanpa membayar lisensi ISA.
+
+RISC-V didefinisikan sebagai satu \textit{base integer} ISA yang wajib ada pada setiap implementasi, ditambah ekstensi yang bersifat opsional \cite{waterman2016riscv}. \textit{Base integer} ISA dibedakan oleh lebar register dan \textit{address space}. RV32I dan RV64I memiliki 32 register dengan lebar 32 dan 64 \textit{bit}, sedangkan RV32E dan RV64E hanya memiliki 16 register untuk \textit{embedded system} yang sangat kecil. Ada juga RV128I dengan \textit{address space} 128-\textit{bit}, tetapi statusnya masih \textit{draft} \cite{riscv2024unpriv}. Pada RV32I, register \texttt{x1} sampai \texttt{x31} adalah \textit{general-purpose register} 32-\textit{bit}, sedangkan register \texttt{x0} selalu bernilai nol.
+
+Di atas \textit{base integer} ISA tersebut dapat ditambahkan ekstensi yang berisi kelompok instruksi tertentu. Ekstensi standar yang umum dipakai ditunjukkan pada Tabel \ref{Tab: Ekstensi RISC-V}. Kombinasi \textit{base} dan ekstensi ditulis dalam satu nama, misalnya RV32IMC untuk RV32I dengan ekstensi M dan C. Huruf G adalah singkatan dari kombinasi IMAFD beserta Zicsr dan Zifencei yang dianggap sebagai ISA \textit{general-purpose} \cite{riscv2024unpriv}.
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabular}{|c|p{4.6cm}|p{7.2cm}|}
+		\hline
+		\textbf{Ekstensi} & \textbf{Nama} & \textbf{Fungsi} \\ \hline
+		M & \textit{Integer Multiplication and Division} & Perkalian, pembagian, dan sisa bagi bilangan bulat \\ \hline
+		Zmmul & \textit{Multiplication Subset of M} & Hanya instruksi perkalian dari ekstensi M, tanpa pembagian dan sisa bagi \\ \hline
+		A & \textit{Atomic Instructions} & Operasi \textit{read-modify-write} yang atomik untuk sinkronisasi antar-\textit{core} atau antar-\textit{thread} \\ \hline
+		F & \textit{Single-Precision Floating-Point} & Operasi \textit{floating-point} 32-\textit{bit} dengan 32 register \textit{floating-point} tersendiri \\ \hline
+		D & \textit{Double-Precision Floating-Point} & Operasi \textit{floating-point} 64-\textit{bit}, memerlukan ekstensi F \\ \hline
+		C & \textit{Compressed Instructions} & Instruksi 16-\textit{bit} untuk instruksi yang sering dipakai, sehingga ukuran program lebih kecil \\ \hline
+		V & \textit{Vector Operations} & Operasi pada \textit{vector register} untuk mengolah banyak data dengan satu instruksi \\ \hline
+		G & \textit{General-purpose} & Singkatan untuk IMAFD, Zicsr, dan Zifencei \\ \hline
+	\end{tabular}
+	\normalsize
+	\vspace{0.5em}
+	\caption{Ekstensi Standar RISC-V \cite{riscv2024unpriv}}
+	\label{Tab: Ekstensi RISC-V}
+\end{table}
+
+\textit{Core} pada penelitian ini memakai RV32I sebagai \textit{base integer} ISA, yang berisi 40 instruksi unik \cite{riscv2024unpriv}. Setiap instruksi RV32I memiliki panjang 32 \textit{bit} dan harus berada pada \textit{address} kelipatan empat \cite{waterman2016riscv}. Format instruksinya terdiri atas enam jenis:
+
+\begin{enumerate}
+	\item Format R: operasi aritmetika atau logika antara dua register dengan hasil yang disimpan pada register tujuan.
+	\item Format I: operasi antara register dan \textit{immediate} 12-\textit{bit}, termasuk instruksi \textit{load} dan \texttt{jalr}.
+	\item Format S: instruksi \textit{store} yang menyimpan data dari register ke memori.
+	\item Format B: instruksi \textit{conditional branch} yang membandingkan dua register.
+	\item Format U: \textit{load} \textit{immediate} 20-\textit{bit} ke bagian atas register.
+	\item Format J: instruksi \textit{unconditional jump} yang menyimpan \textit{return address} pada register tujuan.
+\end{enumerate}
+
+Format B dan J adalah varian dari format S dan U yang hanya berbeda pada susunan \textit{bit immediate}. Pada spesifikasi versi 2.1, kedua format tersebut masih disebut SB dan UJ \cite{waterman2016riscv,riscv2024unpriv}. Susunan \textit{bit} pada keenam format tersebut ditunjukkan pada Tabel \ref{Tab: Format Instruksi RISC-V}, sedangkan daftar instruksi RV32I untuk setiap format ditunjukkan pada Tabel \ref{Tab: Instruksi RV32I}.
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabular}{|c|c|c|c|c|c|c|}
+		\hline
+		\textbf{Format} & \textbf{[31:25]} & \textbf{[24:20]} & \textbf{[19:15]} & \textbf{[14:12]} & \textbf{[11:7]} & \textbf{[6:0]} \\
+		\hline
+		R & funct7 & rs2 & rs1 & funct3 & rd & opcode \\ \hline
+		I & \multicolumn{2}{c|}{imm[11:0]} & rs1 & funct3 & rd & opcode \\ \hline
+		S & imm[11:5] & rs2 & rs1 & funct3 & imm[4:0] & opcode \\ \hline
+		B & imm[12$\vert$10:5] & rs2 & rs1 & funct3 & imm[4:1$\vert$11] & opcode \\ \hline
+		U & \multicolumn{4}{c|}{imm[31:12]} & rd & opcode \\ \hline
+		J & \multicolumn{4}{c|}{imm[20$\vert$10:1$\vert$11$\vert$19:12]} & rd & opcode \\ \hline
+	\end{tabular}
+	\normalsize
+	\vspace{0.5em}
+	\caption{Format Instruksi RV32I}
+	\label{Tab: Format Instruksi RISC-V}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabular}{|c|p{5.6cm}|p{6.2cm}|}
+		\hline
+		\textbf{Format} & \textbf{Instruksi} & \textbf{Fungsi} \\ \hline
+		R & \texttt{add}, \texttt{sub}, \texttt{sll}, \texttt{slt}, \texttt{sltu}, \texttt{xor}, \texttt{srl}, \texttt{sra}, \texttt{or}, \texttt{and} & Aritmetika, logika, \textit{shift}, dan perbandingan antara dua register \\ \hline
+		\multirow{4}{*}{I} & \texttt{addi}, \texttt{slti}, \texttt{sltiu}, \texttt{xori}, \texttt{ori}, \texttt{andi}, \texttt{slli}, \texttt{srli}, \texttt{srai} & Aritmetika, logika, \textit{shift}, dan perbandingan antara register dan \textit{immediate} \\ \cline{2-3}
+		 & \texttt{lb}, \texttt{lh}, \texttt{lw}, \texttt{lbu}, \texttt{lhu} & \textit{Load} \textit{byte}, \textit{halfword}, atau \textit{word} dari memori \\ \cline{2-3}
+		 & \texttt{jalr} & \textit{Jump} ke \textit{address} register ditambah \textit{immediate} \\ \cline{2-3}
+		 & \texttt{fence}, \texttt{ecall}, \texttt{ebreak} & Pengurutan akses memori, \textit{system call}, dan \textit{breakpoint} \\ \hline
+		S & \texttt{sb}, \texttt{sh}, \texttt{sw} & \textit{Store} \textit{byte}, \textit{halfword}, atau \textit{word} ke memori \\ \hline
+		B & \texttt{beq}, \texttt{bne}, \texttt{blt}, \texttt{bge}, \texttt{bltu}, \texttt{bgeu} & \textit{Conditional branch} berdasarkan perbandingan dua register \\ \hline
+		U & \texttt{lui}, \texttt{auipc} & Memuat \textit{immediate} 20-\textit{bit} ke bagian atas register, atau menambahkannya ke PC \\ \hline
+		J & \texttt{jal} & \textit{Unconditional jump} relatif terhadap PC \\ \hline
+	\end{tabular}
+	\normalsize
+	\vspace{0.5em}
+	\caption{Daftar Instruksi RV32I per Format \cite{riscv2024unpriv}}
+	\label{Tab: Instruksi RV32I}
+\end{table}
+
+Dari ekstensi pada Tabel \ref{Tab: Ekstensi RISC-V}, yang berkaitan dengan \textit{core} pada penelitian ini adalah M dan Zmmul. Pada ekstensi M, instruksi \texttt{mul} menghasilkan setengah bagian bawah dari hasil perkalian, sedangkan \texttt{mulh}, \texttt{mulhu}, dan \texttt{mulhsu} menghasilkan setengah bagian atas untuk kombinasi \textit{operand signed} dan \textit{unsigned} yang berbeda \cite{waterman2016riscv}. Zmmul hanya berisi keempat instruksi perkalian tersebut, tanpa instruksi pembagian dan sisa bagi \cite{riscv2024unpriv}.
+
+\subsection{\textit{Core} Prosesor mriscv}
+
+mriscv adalah mikrokontroler RISC-V 32-\textit{bit} yang dirancang pada teknologi CMOS 130 nm \cite{duran202232bit}. Sistem aslinya memakai bus AXI4-Lite dan APB, dengan modul GPIO, RAM 4 KB, SAR ADC, serta SPI \textit{interface}, dan programnya dimuat melalui SPI \textit{master} yang terhubung ke bus AXI. Pada FPGA, \textit{core} seperti ini berperan sebagai \textit{soft-core}, yaitu prosesor yang ditulis dalam \textit{hardware description language} dan diimplementasikan pada \textit{logic resource} FPGA \cite{phangestu2022five,mashimo2019open}.
+
+Satu ISA dapat diimplementasikan dengan mikroarsitektur yang berbeda. Pada prosesor \textit{single-cycle}, setiap instruksi akan diselesaikan dalam satu \textit{clock cycle} sehingga periode \textit{clock}-nya ditentukan oleh instruksi yang paling lambat. Prosesor \textit{multi-cycle} akan membagi instruksi menjadi beberapa langkah pendek dan memakai ulang unit \textit{hardware} yang sama pada langkah yang berbeda. Prosesor \textit{pipeline} menjalankan tahap-tahap dari beberapa instruksi secara bersamaan untuk menaikkan \textit{throughput}, tetapi memerlukan penanganan \textit{hazard} \cite{harris2021digital}.
+
+mriscv memakai arsitektur \textit{multi-cycle} yang urutan langkahnya dikendalikan oleh \textit{finite state machine} (FSM). Desain seperti ini dapat dimodelkan sebagai \textit{finite state machine with datapath} (FSMD), yaitu FSM yang mengendalikan operasi pada \textit{datapath} \cite{solovev2021asmd}. Setiap instruksi akan melewati empat tahap utama:
+
+\begin{enumerate}
+	\item Tahap \textit{fetch}: mengambil instruksi dari memori.
+	\item Tahap \textit{decode}: menentukan jenis operasi dan membaca nilai \textit{operand}.
+	\item Tahap \textit{execute}: menjalankan operasi aritmetika, logika, atau perkalian.
+	\item Tahap \textit{memory access}: membaca atau menulis data pada memori dan periferal.
+\end{enumerate}
+
+Selain keempat tahap tersebut, FSM mriscv memiliki \textit{wait state} untuk \textit{latency} memori dan \textit{trap state} yang menghentikan \textit{core} ketika terjadi \textit{illegal instruction} atau \textit{misaligned access}. Karena tidak memakai \textit{pipeline}, instruksi berikutnya baru akan diambil setelah instruksi sebelumnya selesai, sehingga \textit{hazard control unit} tidak diperlukan.
+
+\textit{Core} mriscv ditulis sebagai modul \texttt{mriscvcore} yang tersusun atas delapan modul, seperti ditunjukkan pada Gambar \ref{fig:blok-mriscv} \cite{mriscvgithub}. Fungsi masing-masing modul adalah sebagai berikut:
+
+\begin{enumerate}
+	\item \texttt{FSM} adalah \textit{control unit} yang menjalankan urutan \textit{state} \textit{fetch}, \textit{decode}, \textit{execute}, dan \textit{memory access}, lalu mengaktifkan modul lain sesuai \textit{state} tersebut.
+	\item \texttt{MEMORY\_INTERFACE} adalah AXI4-Lite \textit{master} yang mengambil instruksi pada tahap \textit{fetch} dan menjalankan \textit{load} serta \textit{store}. Modul ini juga memeriksa apakah \textit{address} yang diakses sudah \textit{aligned}.
+	\item \texttt{DECO\_INSTR} memecah instruksi menjadi indeks register \texttt{rs1}, \texttt{rs2}, dan \texttt{rd}, nilai \textit{immediate}, serta kode operasi untuk modul eksekusi.
+	\item \texttt{REG\_FILE} menyimpan 32 register 32-\textit{bit} RV32I.
+	\item \texttt{ALU} mengerjakan operasi aritmetika, logika, dan \textit{shift}, serta perbandingan yang dipakai untuk \textit{branch}.
+	\item \texttt{MULT} adalah \textit{multiplier} Karatsuba yang tersusun atas tiga \textit{Booth multiplier} iteratif untuk instruksi perkalian.
+	\item \texttt{UTILITY} menghitung \textit{program counter} (PC) berikutnya untuk instruksi biasa, \textit{jump}, dan \textit{branch}. Modul ini juga menghasilkan nilai \texttt{jal}, \texttt{jalr}, dan \texttt{auipc}, serta \textit{counter} untuk \texttt{rdcycle}, \texttt{rdtime}, dan \texttt{rdinstret}.
+	\item \texttt{IRQ} menangani \textit{interrupt timer} dan \texttt{ebreak}.
+\end{enumerate}
+
+\begin{figure}[H]
+	\centering
+	\begin{tikzpicture}[
+		>=stealth,
+		mod/.style={draw, rectangle, align=center, font=\small, minimum height=0.9cm},
+		ctl/.style={densely dashed, ->},
+		lbl/.style={font=\scriptsize}
+	]
+		\draw[thick, rounded corners] (-1.9,2.8) rectangle (12.5,-4.4);
+		\node[anchor=north west, font=\small] at (-1.85,2.75) {\texttt{mriscvcore}};
+
+		\node[mod, text width=2.3cm] (mem)  at (0,0.3)   {\texttt{MEMORY\_}\\\texttt{INTERFACE}};
+		\node[mod, text width=2.3cm] (deco) at (4.0,0.3) {\texttt{DECO\_INSTR}};
+		\node[mod, text width=2.0cm] (reg)  at (7.6,0.3) {\texttt{REG\_FILE}};
+		\node[mod, text width=1.7cm] (alu)  at (11.0,1.65)  {\texttt{ALU}};
+		\node[mod, text width=1.7cm] (mult) at (11.0,0.55)  {\texttt{MULT}};
+		\node[mod, text width=1.7cm] (util) at (11.0,-0.55) {\texttt{UTILITY}};
+		\node[mod, text width=1.7cm] (irq)  at (11.0,-1.65) {\texttt{IRQ}};
+		\node[mod, text width=13.6cm] (fsm) at (5.3,-3.55) {\texttt{FSM} (\textit{control unit})};
+
+		% AXI4-Lite
+		\draw[<->, thick] (0,0.75) -- (0,3.5) node[right, lbl] {AXI4-Lite \textit{master} (ke \textit{interconnect})};
+		% instruksi dan indeks register
+		\draw[->] (mem) -- node[above, lbl] {instruksi} (deco);
+		\draw[->] (deco) -- node[above, lbl] {indeks} (reg);
+		% operand ke unit eksekusi
+		\draw[->] (reg.east) -- (9.6,0.3);
+		\draw (9.6,1.65) -- (9.6,-1.65);
+		\foreach \u in {alu,mult,util,irq} \draw[->] (9.6,0 |- \u.west) -- (\u.west);
+		\node[lbl, anchor=north] at (9.6,-1.75) {\textit{operand}};
+		% write-back
+		\foreach \u in {alu,mult,util,irq} \draw (\u.east) -- (12.2,0 |- \u.east);
+		\draw (12.2,-1.65) -- (12.2,2.4);
+		\draw[->, thick] (12.2,2.4) -- (7.6,2.4) node[pos=0.5, above, lbl] {hasil (\textit{write-back})} -- (reg.north);
+		% load dan store
+		\draw[->] (0.4,-0.15) -- (0.4,-1.0) -- node[pos=0.3, above, lbl] {data \textit{load}} (7.3,-1.0) -- (7.3,-0.15);
+		\draw[->] (7.9,-0.15) -- (7.9,-1.6) -- node[pos=0.55, below, lbl] {\textit{address} dan data \textit{store}} (-0.4,-1.6) -- (-0.4,-0.15);
+		% control signal
+		\draw[ctl] (-1.2,-3.1) -- (-1.2,0.3) -- (mem.west);
+		\draw[ctl] (4.0,-3.1) -- (deco.south);
+		\draw[ctl] (11.0,-3.1) -- (irq.south);
+
+		\draw[->] (-1.9,-5.0) -- ++(0.7,0) node[right, lbl] {\textit{data path}};
+		\draw[densely dashed, ->] (1.6,-5.0) -- ++(0.7,0) node[right, lbl] {\textit{control signal}};
+	\end{tikzpicture}
+	\caption{Modul Penyusun \textit{Core} mriscv}
+	\label{fig:blok-mriscv}
+\end{figure}
+
+Hasil dari modul eksekusi dan data hasil \textit{load} tersebut akan digabung pada satu \textit{bus}, lalu ditulis kembali ke \texttt{REG\_FILE} pada akhir instruksi. Hubungan antarmodul beserta nama sinyalnya diuraikan lebih rinci pada Subbab \ref{subsec:struktur-internal-mriscvcore}, sedangkan perubahan yang dilakukan pada penelitian ini diuraikan pada Subbab \ref{sec:rancangan-modifikasi-rtl}.
+
+\subsection{Protokol AXI4-Lite}
+
+\textit{Advanced eXtensible Interface} (AXI) adalah bagian dari keluarga bus AMBA milik ARM, dan versi AXI4 diperkenalkan pada AMBA 4.0 tahun 2010. AXI4-Lite ditujukan untuk komunikasi \textit{memory-mapped} sederhana dengan \textit{throughput} rendah, misalnya akses ke \textit{control register} dan \textit{status register}. Setiap transaksi AXI4-Lite hanya memuat satu transfer data, dan lebar datanya 32 atau 64 \textit{bit} \cite{xilinx2017ug1037}.
+
+\begin{figure}[H]
+	\centering
+	\begin{tikzpicture}[>=stealth, kotak/.style={draw, minimum width=2.2cm, minimum height=5cm, align=center}]
+		\node[kotak] at (0,0) {\textit{Master}};
+		\node[kotak] at (9,0) {\textit{Slave}};
+		\draw[->, thick] (1.1,2) -- node[above, font=\footnotesize] {\textit{Write Address} (AW)} (7.9,2);
+		\draw[->, thick] (1.1,1) -- node[above, font=\footnotesize] {\textit{Write Data} (W)} (7.9,1);
+		\draw[<-, thick] (1.1,0) -- node[above, font=\footnotesize] {\textit{Write Response} (B)} (7.9,0);
+		\draw[->, thick] (1.1,-1) -- node[above, font=\footnotesize] {\textit{Read Address} (AR)} (7.9,-1);
+		\draw[<-, thick] (1.1,-2) -- node[above, font=\footnotesize] {\textit{Read Data} (R)} (7.9,-2);
+	\end{tikzpicture}
+	\caption{Lima \textit{Channel} pada Protokol AXI4-Lite}
+	\label{fig:axi4lite-channel}
+\end{figure}
+
+AXI4-Lite memiliki lima \textit{channel} seperti ditunjukkan pada Gambar \ref{fig:axi4lite-channel}. Tiga \textit{channel} dipakai untuk transaksi tulis, yaitu \textit{Write Address} (AW), \textit{Write Data} (W), dan \textit{Write Response} (B), sedangkan dua \textit{channel} lainnya dipakai untuk transaksi baca, yaitu \textit{Read Address} (AR) dan \textit{Read Data} (R). Sinyal pada setiap \textit{channel} beserta arahnya ditunjukkan pada Tabel \ref{Tab: Sinyal AXI4-Lite} \cite{xilinx2017ug1037}.
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabular}{|c|l|c|p{7.4cm}|}
+		\hline
+		\textbf{\textit{Channel}} & \textbf{Sinyal} & \textbf{Arah} & \textbf{Fungsi} \\ \hline
+		\multirow{2}{*}{\textit{Global}} & \texttt{ACLK} & -- & \textit{Clock} untuk seluruh \textit{channel} \\ \cline{2-4}
+		 & \texttt{ARESETn} & -- & \textit{Reset} aktif \textit{low} \\ \hline
+		\multirow{4}{*}{AW} & \texttt{AWADDR} & M $\rightarrow$ S & \textit{Address} tujuan penulisan \\ \cline{2-4}
+		 & \texttt{AWPROT} & M $\rightarrow$ S & Jenis proteksi akses (\textit{privileged}, \textit{secure}, instruksi atau data) \\ \cline{2-4}
+		 & \texttt{AWVALID} & M $\rightarrow$ S & \textit{Address} tulis sudah sah \\ \cline{2-4}
+		 & \texttt{AWREADY} & S $\rightarrow$ M & \textit{Slave} siap menerima \textit{address} tulis \\ \hline
+		\multirow{4}{*}{W} & \texttt{WDATA} & M $\rightarrow$ S & Data yang ditulis \\ \cline{2-4}
+		 & \texttt{WSTRB} & M $\rightarrow$ S & \textit{Byte strobe}, menandai \textit{byte} pada \texttt{WDATA} yang ditulis \\ \cline{2-4}
+		 & \texttt{WVALID} & M $\rightarrow$ S & Data tulis sudah sah \\ \cline{2-4}
+		 & \texttt{WREADY} & S $\rightarrow$ M & \textit{Slave} siap menerima data tulis \\ \hline
+		\multirow{3}{*}{B} & \texttt{BRESP} & S $\rightarrow$ M & Status penulisan (OKAY, SLVERR, atau DECERR) \\ \cline{2-4}
+		 & \texttt{BVALID} & S $\rightarrow$ M & Status penulisan sudah sah \\ \cline{2-4}
+		 & \texttt{BREADY} & M $\rightarrow$ S & \textit{Master} siap menerima status penulisan \\ \hline
+		\multirow{4}{*}{AR} & \texttt{ARADDR} & M $\rightarrow$ S & \textit{Address} asal pembacaan \\ \cline{2-4}
+		 & \texttt{ARPROT} & M $\rightarrow$ S & Jenis proteksi akses \\ \cline{2-4}
+		 & \texttt{ARVALID} & M $\rightarrow$ S & \textit{Address} baca sudah sah \\ \cline{2-4}
+		 & \texttt{ARREADY} & S $\rightarrow$ M & \textit{Slave} siap menerima \textit{address} baca \\ \hline
+		\multirow{4}{*}{R} & \texttt{RDATA} & S $\rightarrow$ M & Data hasil pembacaan \\ \cline{2-4}
+		 & \texttt{RRESP} & S $\rightarrow$ M & Status pembacaan \\ \cline{2-4}
+		 & \texttt{RVALID} & S $\rightarrow$ M & Data baca sudah sah \\ \cline{2-4}
+		 & \texttt{RREADY} & M $\rightarrow$ S & \textit{Master} siap menerima data baca \\ \hline
+	\end{tabular}
+	\normalsize
+	\vspace{0.5em}
+	\caption{Sinyal AXI4-Lite (M = \textit{master}, S = \textit{slave})}
+	\label{Tab: Sinyal AXI4-Lite}
+\end{table}
+
+Setiap \textit{channel} memakai \textit{handshake} sinyal VALID dan READY. Pihak pengirim akan mengaktifkan VALID ketika informasi pada \textit{channel} sudah sah, sedangkan pihak penerima akan mengaktifkan READY ketika siap menerimanya. Transfer dianggap sah ketika kedua sinyal tersebut bernilai \textit{high} pada \textit{rising edge clock} \cite{xilinx2017ug1037}. Karena tidak ada \textit{burst}, setiap transaksi baca atau tulis harus diawali dengan \textit{handshake} \textit{address} tersendiri.
+
+Satu \textit{master} AXI4-Lite hanya dapat terhubung langsung dengan satu \textit{slave}. Jika sistem memiliki beberapa \textit{master} dan beberapa \textit{slave}, keduanya dihubungkan melalui \textit{interconnect} seperti pada Gambar \ref{fig:axi-interconnect}. \textit{Interconnect} menerima transaksi dari setiap \textit{master}, lalu meneruskannya ke \textit{slave} yang dituju \cite{xilinx2017ug1037}. Untuk itu, \textit{interconnect} menjalankan dua fungsi berikut:
+
+\begin{enumerate}
+	\item \textit{Address decoding}. Setiap \textit{slave} diberi \textit{address range} tersendiri, dan \textit{interconnect} akan memilih \textit{slave} tujuan berdasarkan nilai \texttt{AWADDR} atau \texttt{ARADDR}. Transaksi ke \textit{address} yang tidak dimiliki \textit{slave} mana pun dijawab dengan status DECERR.
+	\item \textit{Arbitration}. Jika lebih dari satu \textit{master} meminta akses pada waktu yang sama, \textit{interconnect} menentukan \textit{master} yang dilayani lebih dulu, sedangkan \textit{master} lainnya akan menunggu sampai transaksi tersebut selesai.
+\end{enumerate}
+
+\begin{figure}[H]
+	\centering
+	\begin{tikzpicture}[>=stealth, blok/.style={draw, minimum width=2.4cm, minimum height=0.8cm, align=center, font=\small}]
+		\node[blok] (m0) at (0,1.2) {\textit{Master} 0};
+		\node[blok] (m1) at (0,-1.2) {\textit{Master} 1};
+		\node[draw, thick, minimum width=3.4cm, minimum height=4.6cm, align=center, font=\small] (ic) at (5,0) {\textit{Interconnect}\\[4pt]\textit{address decoding}\\\textit{arbitration}};
+		\node[blok] (s0) at (10,1.8) {\textit{Slave} 0};
+		\node[blok] (s1) at (10,0.6) {\textit{Slave} 1};
+		\node[font=\small] at (10,-0.45) {$\vdots$};
+		\node[blok] (sn) at (10,-1.6) {\textit{Slave} $n$};
+		\foreach \m in {m0,m1} \draw[<->, thick] (\m.east) -- (\m.east -| ic.west);
+		\foreach \s in {s0,s1,sn} \draw[<->, thick] (\s.west -| ic.east) -- (\s.west);
+		\node[font=\scriptsize, above] at (1.9,1.25) {AXI4-Lite};
+		\node[font=\scriptsize, above] at (8.05,1.85) {AXI4-Lite};
+	\end{tikzpicture}
+	\caption{\textit{Interconnect} AXI4-Lite yang Menghubungkan Beberapa \textit{Master} dan \textit{Slave}}
+	\label{fig:axi-interconnect}
+\end{figure}
+
+Pada penelitian ini, \textit{interconnect} menghubungkan dua \textit{master}, yaitu \textit{core} mriscv dan SPI \textit{loader}, dengan delapan \textit{slave}. Susunan \textit{master}, \textit{slave}, dan \textit{address map}-nya diuraikan pada Subbab \ref{subsec:bus-axi4-periferal}.
+
+\subsection{Protokol Komunikasi Serial}
+
+\subsubsection{\textit{Serial Peripheral Interface} (SPI)}
+
+SPI adalah protokol sinkron yang memakai \textit{clock} dari \textit{master}. Protokol ini umumnya memakai empat \textit{line} seperti pada Gambar \ref{fig:pin-spi} \cite{harris2021digital}:
+
+\begin{enumerate}
+	\item SCLK (\textit{serial clock}) adalah \textit{clock} yang dibangkitkan oleh \textit{master}. Data dikirim pada satu \textit{edge} SCLK dan dicuplik pada \textit{edge} lainnya.
+	\item MOSI (\textit{master out slave in}) membawa data dari \textit{master} ke \textit{slave}.
+	\item MISO (\textit{master in slave out}) membawa data dari \textit{slave} ke \textit{master}.
+	\item CS (\textit{chip select}) bersifat aktif \textit{low} dan dipakai \textit{master} untuk memilih \textit{slave} yang diajak berkomunikasi.
+\end{enumerate}
+
+\begin{figure}[H]
+	\centering
+	\begin{tikzpicture}[>=stealth, kotak/.style={draw, minimum width=2.4cm, minimum height=3.4cm, align=center}]
+		\node[kotak] (m) at (0,0) {SPI\\\textit{Master}};
+		\node[kotak] (s) at (7,0) {SPI\\\textit{Slave}};
+		\foreach \y/\n/\d in {1.2/SCLK/->, 0.4/MOSI/->, -0.4/MISO/<-, -1.2/CS/->} {
+			\draw[\d, thick] (1.2,\y) -- (5.8,\y);
+			\node[font=\scriptsize, anchor=east] at (1.15,\y) {\n};
+			\node[font=\scriptsize, anchor=west] at (5.85,\y) {\n};
+		}
+	\end{tikzpicture}
+	\caption{Koneksi SPI antara \textit{Master} dan \textit{Slave}}
+	\label{fig:pin-spi}
+\end{figure}
+
+Karena data dikirim melalui MOSI dan diterima melalui MISO pada \textit{clock} yang sama, SPI bersifat \textit{full-duplex}. \textit{Mode}-nya ditentukan oleh polaritas serta fase \textit{clock} (CPOL dan CPHA). Jika ada beberapa \textit{slave}, SCLK, MOSI, dan MISO dipakai bersama, sedangkan setiap \textit{slave} memiliki CS tersendiri \cite{harris2021digital}. Pada penelitian ini, SPI dipakai untuk memuat program ke memori \textit{soft-core}.
+
+\subsubsection{\textit{Universal Asynchronous Receiver-Transmitter} (UART)}
+
+UART mengirim data secara serial tanpa \textit{clock} bersama. Satu paket terdiri atas \textit{start bit}, \textit{data frame}, \textit{parity bit} yang bersifat opsional, dan \textit{stop bit}. \textit{Transmitter} dan \textit{receiver} harus memakai \textit{baud rate} yang sama agar \textit{receiver} dapat melakukan \textit{sampling} setiap \textit{bit} pada waktu yang tepat \cite{ti2010sprugp1}. Format yang umum digunakan adalah 8N1, yaitu 8 \textit{data bit} tanpa \textit{parity} dengan satu \textit{stop bit}.
+
+Pada koneksi UART di Gambar \ref{fig:pin-uart}, TX adalah \textit{output} data serial dan RX adalah \textit{input} data serial, sehingga TX pada satu \textit{device} dihubungkan ke RX pada \textit{device} lainnya. Kedua \textit{device} juga harus memiliki \textit{ground} (GND) bersama sebagai acuan tegangan. Ketika tidak ada data, \textit{line} TX berada pada kondisi \textit{idle} bernilai \textit{high}, lalu \textit{start bit} bernilai \textit{low} menandai awal satu paket \cite{ti2010sprugp1}.
+
+\begin{figure}[H]
+	\centering
+	\begin{tikzpicture}[>=stealth, kotak/.style={draw, minimum width=2.4cm, minimum height=2.8cm, align=center}]
+		\node[kotak] (a) at (0,0) {\textit{Device} A};
+		\node[kotak] (b) at (7,0) {\textit{Device} B};
+		\draw[->, thick] (1.2,0.8) -- (5.8,0.8);
+		\draw[<-, thick] (1.2,0) -- (5.8,0);
+		\draw[thick] (1.2,-0.8) -- (5.8,-0.8);
+		\node[font=\scriptsize, anchor=east] at (1.15,0.8) {TX};
+		\node[font=\scriptsize, anchor=west] at (5.85,0.8) {RX};
+		\node[font=\scriptsize, anchor=east] at (1.15,0) {RX};
+		\node[font=\scriptsize, anchor=west] at (5.85,0) {TX};
+		\node[font=\scriptsize, anchor=east] at (1.15,-0.8) {GND};
+		\node[font=\scriptsize, anchor=west] at (5.85,-0.8) {GND};
+	\end{tikzpicture}
+	\caption{Koneksi UART antara Dua \textit{Device}}
+	\label{fig:pin-uart}
+\end{figure}
+
+\subsubsection{\textit{Inter-Integrated Circuit} (I2C)}
+
+I2C memakai dua \textit{line}, yaitu SDA untuk data dan SCL untuk \textit{clock}, yang keduanya bersifat \textit{open-drain} dan ditarik ke \textit{high} oleh \textit{pull-up resistor} \cite{nxp2021um10204}. Setiap transfer dimulai dengan kondisi START dan diakhiri dengan kondisi STOP. Di antara keduanya, setiap \textit{byte} yang dikirim akan diikuti satu \textit{bit acknowledge} dari \textit{receiver}. Beberapa \textit{device} dapat berbagi dua \textit{line} tersebut karena masing-masing memiliki \textit{address} tersendiri. Spesifikasi I2C mendefinisikan \textit{Standard-mode} hingga 100 kbit/s dan \textit{Fast-mode} hingga 400 kbit/s.
+
+Pada koneksi I2C di Gambar \ref{fig:pin-i2c}, SCL dibangkitkan oleh \textit{master}, sedangkan SDA bersifat dua arah karena dipakai \textit{master} untuk mengirim \textit{address} dan data, serta dipakai \textit{slave} untuk mengirim \textit{acknowledge} dan data hasil pembacaan. Karena \textit{output}-nya \textit{open-drain}, setiap \textit{device} hanya dapat menarik \textit{line} ke \textit{low}, dan kondisi \textit{high} diperoleh dari \textit{pull-up resistor} ke $V_{DD}$ \cite{nxp2021um10204}.
+
+\begin{figure}[H]
+	\centering
+	\begin{tikzpicture}[>=stealth, kotak/.style={draw, minimum width=2.2cm, minimum height=1.1cm, align=center, font=\small}]
+		\draw[thick] (-0.5,0) -- (10.5,0) node[right, font=\scriptsize] {SDA};
+		\draw[thick] (-0.5,-0.6) -- (10.5,-0.6) node[right, font=\scriptsize] {SCL};
+		\draw (-0.5,2.4) -- (2.0,2.4) node[right, font=\scriptsize] {$V_{DD}$};
+		\draw (0.2,2.4) -- (0.2,2.0); \draw (0.05,2.0) rectangle (0.35,1.2); \draw (0.2,1.2) -- (0.2,0); \fill (0.2,0) circle (1.5pt);
+		\draw (1.0,2.4) -- (1.0,2.0); \draw (0.85,2.0) rectangle (1.15,1.2); \draw (1.0,1.2) -- (1.0,-0.6); \fill (1.0,-0.6) circle (1.5pt);
+		\node[font=\scriptsize, anchor=east] at (0.0,1.6) {$R_p$};
+		\node[kotak] (m) at (3.0,-2.0) {\textit{Master}};
+		\node[kotak] (s1) at (6.0,-2.0) {\textit{Slave} 1};
+		\node[kotak] (s2) at (9.0,-2.0) {\textit{Slave} 2};
+		\foreach \n/\x in {m/3.0, s1/6.0, s2/9.0} {
+			\draw (\x-0.4,0) -- (\x-0.4,-1.45); \fill (\x-0.4,0) circle (1.5pt);
+			\draw (\x+0.4,-0.6) -- (\x+0.4,-1.45); \fill (\x+0.4,-0.6) circle (1.5pt);
+		}
+	\end{tikzpicture}
+	\caption{Koneksi I2C dengan Satu \textit{Master} dan Dua \textit{Slave}}
+	\label{fig:pin-i2c}
+\end{figure}
+
+\subsection{\textit{Board} FPGA Basys3}
+
+\textit{Field Programmable Gate Array} (FPGA) dapat dikonfigurasi ulang sehingga perilaku \textit{hardware}-nya dapat diubah tanpa fabrikasi \cite{bavcic2026video}. \textit{Board} Digilent Basys3 memakai FPGA Xilinx Artix-7 XC7A35T sebagai komponen utamanya. Komponen \textit{board} yang berkaitan dengan penelitian ini antara lain \cite{digilent2017basys3}:
+
+\begin{enumerate}
+	\item FPGA Artix-7 XC7A35T: tempat \textit{soft-core} mriscv diimplementasikan.
+	\item \textit{Switch}, LED, dan \textit{seven-segment display}: \textit{input} dan \textit{output} untuk pengujian GPIO.
+	\item Konektor Pmod: penghubung ke SPI \textit{adapter} dan \textit{external device}.
+	\item USB-UART \textit{bridge}: saluran UART antara FPGA dan komputer \textit{host}.
+	\item USB-JTAG \textit{port}: \textit{flashing bitstream} ke FPGA dari komputer \textit{host}.
+\end{enumerate}
+
+\subsubsection{\textit{Logic Resource}}
+\label{subsec:logic-resource}
+
+XC7A35T memiliki 33.280 \textit{logic cell} pada 5200 \textit{slice}, dan setiap \textit{slice} berisi empat LUT 6-\textit{input} serta delapan \textit{flip-flop}. FPGA ini juga menyediakan 90 DSP \textit{slice} dan lima \textit{clock management tile} \cite{digilent2017basys3, xilinx2020ds180}.
+
+\subsubsection{\textit{Block RAM}}
+\label{subsec:block-ram}
+
+XC7A35T menyediakan 1800 Kbit \textit{block RAM} \cite{xilinx2020ds180}. Pada FPGA 7-\textit{series}, setiap blok \textit{block RAM} dapat menyimpan hingga 36 Kbit dan dapat dikonfigurasi sebagai satu RAM 36 Kbit atau dua RAM 18 Kbit yang independen. Operasi baca dan tulisnya bersifat sinkron, dan isinya dapat diinisialisasi melalui \textit{bitstream} \cite{xilinx2019ug473}. Sifat sinkron ini perlu diperhatikan ketika memori pada RTL asli tidak ditulis untuk \textit{block RAM}.
+
+\subsection{Modul Periferal Eksternal}
+
+\subsubsection{\textit{Rotary Encoder} KY-040}
+
+KY-040 adalah \textit{rotary input device} yang menunjukkan besar dan arah putaran \textit{knob}, dengan 30 posisi per putaran \cite{ky040manual}. Di dalamnya terdapat dua \textit{switch}, yaitu antara pin A dan C serta antara pin B dan C, yang \textit{output}-nya tersedia pada pin CLK dan DT dengan logika \textit{low} saat \textit{switch} tertutup dan \textit{high} saat terbuka.
+
+Arah putaran ditentukan dari \textit{switch} yang lebih dahulu berubah keadaan. Jika pin A berubah lebih dahulu, putarannya searah jarum jam. Sebaliknya, jika pin B berubah lebih dahulu, putarannya berlawanan arah jarum jam \cite{ky040manual}.
+
+\subsubsection{Layar OLED SSD1306}
+
+SSD1306 adalah \textit{controller} untuk panel OLED \textit{dot matrix} 128 $\times$ 64 yang memiliki \textit{SRAM display buffer} 128 $\times$ 64 \textit{bit} bernama \textit{Graphic Display Data RAM} (GDDRAM) dan terbagi menjadi delapan \textit{page} \cite{solomon2008ssd1306}. Pada \textit{interface} I2C, pin D/C\# berfungsi sebagai SA0 untuk memilih \textit{slave address} \texttt{0111100} atau \texttt{0111101}. Setiap transmisi memuat \textit{control byte} yang menyatakan apakah \textit{byte} berikutnya berupa \textit{command} atau data. Tegangan panel dapat dibangkitkan oleh \textit{charge pump} internal yang diaktifkan melalui \textit{command} \texttt{0x8D} \cite{solomon2008ssd1306}.
+
+\subsection{\textit{Open-Source Toolchain}}
+
+Implementasi FPGA terdiri atas sintesis, \textit{place-and-route}, dan pembuatan \textit{bitstream}, yang umumnya dijalankan dengan \textit{closed-source tool} dari vendor FPGA \cite{shah2019yosys}. Penelitian ini memakai \textit{tool} \textit{open-source} pada setiap tahap, dengan alur seperti ditunjukkan pada Gambar \ref{fig:alur-toolchain}.
+
+\begin{figure}[H]
+	\centering
+	\begin{tikzpicture}[>=stealth, font=\footnotesize, tahap/.style={draw, minimum width=2.5cm, minimum height=0.9cm, align=center}]
+		\node[tahap] (rtl) at (0,0) {RTL Verilog};
+		\node[tahap] (yosys) at (3.8,0) {Yosys};
+		\node[tahap] (pnr) at (7.6,0) {nextpnr-xilinx};
+		\node[tahap] (f2f) at (11.4,0) {fasm2frames};
+		\node[tahap] (f2b) at (11.4,-2) {xc7frames2bit};
+		\node[tahap] (ofl) at (7.6,-2) {openFPGALoader};
+		\node[tahap] (fpga) at (3.8,-2) {\textit{Board} Basys3};
+		\draw[->, thick] (rtl) -- (yosys);
+		\draw[->, thick] (yosys) -- node[above] {JSON} (pnr);
+		\draw[->, thick] (pnr) -- node[above] {FASM} (f2f);
+		\draw[->, thick] (f2f) -- node[right] {\textit{frames}} (f2b);
+		\draw[->, thick] (f2b) -- node[above] {\texttt{.bit}} (ofl);
+		\draw[->, thick] (ofl) -- node[above] {JTAG} (fpga);
+		\node[above=0.45cm of pnr] (db) {XDC, \textit{chip database}};
+		\draw[->] (db) -- (pnr);
+		\node[above=0.45cm of f2f] (xr) {\textit{database} X-Ray};
+		\draw[->] (xr) -- (f2f);
+	\end{tikzpicture}
+	\caption{Alur Implementasi pada \textit{Open-Source Toolchain}}
+	\label{fig:alur-toolchain}
+\end{figure}
+
+\subsubsection{openXC7}
+
+openXC7 adalah \textit{toolchain open-source} untuk FPGA Xilinx 7-\textit{series}, termasuk Artix-7 \cite{openxc7github}, yang memakai Yosys dan nextpnr sebagai \textit{tool} sintesis dan \textit{place-and-route} \cite{bavcic2026video}.
+
+\subsubsection{Yosys}
+
+Yosys adalah \textit{framework} \textit{open-source} untuk sintesis RTL \cite{shah2019yosys,yosys2024docs}. Untuk FPGA Xilinx, sintesis dijalankan dengan \textit{command} \texttt{synth\_xilinx}, yang memetakan desain ke \textit{netlist} untuk \textit{device} 7-\textit{series}. \textit{Command} tersebut akan menjalankan tahapan \textit{coarse-grain} dan \textit{fine-grain}, \textit{mapping} memori dan \textit{flip-flop}, lalu \textit{mapping} logika ke LUT dengan ABC \cite{yosys2024docs}. Hasilnya akan ditulis sebagai \textit{netlist} JSON yang menjadi \textit{input} tahap berikutnya.
+
+\subsubsection{nextpnr-xilinx}
+
+nextpnr adalah \textit{framework} \textit{place-and-route} yang bersifat \textit{timing-driven} dan memisahkan detail arsitektur FPGA dari algoritma umumnya \cite{shah2019yosys}. nextpnr-xilinx menghubungkan \textit{framework} tersebut dengan \textit{database} FPGA 7-\textit{series} dari Project X-Ray \cite{nextpnrxilinx}. \textit{Tool} ini akan menerima \textit{netlist} JSON, \textit{constraint} XDC, dan \textit{chip database}, lalu menghasilkan \textit{file} FASM.
+
+\subsubsection{Project X-Ray dan FASM}
+
+Project X-Ray mendokumentasikan arsitektur dan format \textit{bitstream} FPGA 7-\textit{series} agar \textit{toolchain open-source} dapat dikembangkan \cite{prjxray2024docs}. \textit{FPGA Assembly} (FASM) adalah format \textit{file} yang menyatakan \textit{bit} pada \textit{bitstream} yang perlu diaktifkan atau dikosongkan \cite{fasm2024docs}.
+
+\subsubsection{fasm2frames}
+
+fasm2frames mengonversi \textit{file} FASM menjadi data \textit{frame} biner dengan bantuan \textit{database} Project X-Ray dan nama \textit{part} FPGA \cite{prjxraygithub}. \textit{Frame} adalah unit data konfigurasi yang pada FPGA 7-\textit{series} terdiri atas 101 \textit{word} \cite{prjxray2024docs}.
+
+\subsubsection{xc7frames2bit}
+
+xc7frames2bit menyusun \textit{frame} tersebut menjadi \textit{bitstream} akhir berdasarkan \textit{file} definisi \textit{part} \cite{prjxraygithub}. \textit{Output} tahap ini adalah \textit{file} \texttt{.bit} yang siap di-\textit{flash} ke FPGA.
+
+\subsubsection{openFPGALoader}
+
+openFPGALoader adalah utilitas untuk memprogram FPGA yang mendukung \textit{board} Basys3 \cite{openfpgaloaderdocs}. Pada penelitian ini, \textit{tool} tersebut dipakai untuk \textit{flashing bitstream} ke FPGA melalui JTAG.
+
+\subsubsection{RISC-V GNU Toolchain}
+
+RISC-V GNU Toolchain adalah \textit{cross-compiler} C dan C++ untuk RISC-V yang dapat dibangun sebagai \textit{bare-metal toolchain} \cite{riscvgnutoolchain}. Penelitian ini memakai \texttt{riscv64-unknown-elf-gcc} dengan target RV32I untuk mengompilasi \textit{firmware}.
+
+\subsubsection{Icarus Verilog}
+
+Icarus Verilog dipakai untuk simulasi RTL, dengan \textit{command} \texttt{iverilog} yang berfungsi sebagai \textit{compiler} dan \texttt{vvp} yang berfungsi sebagai \textit{simulation runtime engine} \cite{iverilogdocs}.
+
+\subsection{\textit{Fmax} dan \textit{Resource Utilization}}
+
+Frekuensi operasi desain dibatasi oleh \textit{critical path}, yaitu \textit{path} dengan \textit{delay} terbesar di antara \textit{flip-flop}. Pada FPGA, \textit{delay} ini banyak dipengaruhi oleh \textit{routing} dan hasil \textit{placement} \cite{darvishi2026pipeline}. Laporan \textit{timing} biasanya menyatakan \textit{worst negative slack} (WNS) terhadap \textit{constraint} yang diberikan. Dari nilai tersebut, \textit{maximum operating frequency} (\textit{Fmax}) dapat diestimasi sebagai frekuensi tertinggi yang masih memenuhi \textit{timing constraint} desain \cite{pankaj2024design}.
+
+\textit{Resource utilization} menyatakan jumlah \textit{primitive} FPGA yang dipakai oleh desain, yang umumnya berupa LUT, \textit{flip-flop}, BRAM, dan DSP. Angka ini biasanya dinyatakan juga sebagai persentase terhadap kapasitas FPGA, sehingga menunjukkan sisa ruang untuk penambahan modul berikutnya \cite{pankaj2024design}.

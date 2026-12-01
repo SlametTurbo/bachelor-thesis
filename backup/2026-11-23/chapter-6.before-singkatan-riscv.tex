@@ -1,0 +1,36 @@
+\chapter{Kesimpulan dan Saran}
+
+% DRAF 2026-11-11. Kesimpulan dipetakan 1:1 ke Tujuan Penelitian (Subbab 1.3; tujuan 4 digabung ke butir 1 pada 2026-11-23), angka diambil dari Bab IV.
+% Jika angka Bab IV berubah (E20 repeatability, E21 uji ulang board), perbarui juga butir terkait di sini.
+% Cadangan teks template: backup/2026-11-11/chapter-6.before-kesimpulan.tex
+
+\section{Kesimpulan}
+
+Penelitian ini mengimplementasikan \textit{soft-core} RISC-V mriscv sebagai SoC pada \textit{board} FPGA Digilent Basys3 (Xilinx Artix-7 XC7A35T) menggunakan \textit{open-source toolchain} Yosys, nextpnr-xilinx, dan openXC7. SoC tersebut dilengkapi SPI \textit{runtime loader} untuk memuat program, serta UART \textit{controller} dan I2C \textit{master controller} yang terhubung melalui bus AXI4-Lite. Berdasarkan hasil pengujian pada Bab IV, kesimpulan penelitian ini adalah sebagai berikut.
+
+\begin{enumerate}
+	\item RTL mriscv dapat disintesis dan dijalankan pada Basys3 dengan \textit{open-source toolchain} setelah dilakukan beberapa modifikasi. Modifikasi tersebut meliputi penulisan ulang modul memori \texttt{SP32B1024.v} yang tidak tersedia pada rilis \textit{open-source}, penggantian \textit{latch} pada \texttt{axi4\_interconnect.v} dengan \textit{flip-flop}, penggantian bus \textit{tri-state} pada \textit{write-back path} \texttt{mriscvcore.v} dengan \textit{multiplexer} AND-OR, penulisan ulang \texttt{spi\_axi\_master.v} menjadi \textit{single clock domain}, \textit{override} parameter \texttt{axi4\_interconnect.v}, dan \textit{top module} dengan \textit{power-on reset}. Pada RAM 64 KB dan \textit{clock core} 50 MHz, RTL final menghasilkan \textit{bitstream} tanpa \textit{error}, dan \textit{firmware} uji berjalan pada \textit{board}. Modifikasi \textit{write-back path} adalah modifikasi yang paling menentukan. Tanpa modifikasi ini, Yosys tetap menyelesaikan sintesis tanpa \textit{error}, tetapi sinyal \texttt{rd} pada \textit{netlist} selalu bernilai nol sehingga hasil eksekusi instruksi tidak pernah tertulis ke register. Modifikasi \textit{latch} pada \texttt{axi4\_interconnect.v} juga diperlukan, karena versi \textit{upstream} menghasilkan 68 sel \texttt{LDCE} yang tidak dapat ditempatkan oleh nextpnr-xilinx sehingga \textit{bitstream} tidak dapat dibuat. Hasil evaluasi implementasinya adalah sebagai berikut.
+		\begin{enumerate}
+			\item Dari sisi fungsional, LED, \textit{switch}, \textit{seven-segment display}, \textit{rotary encoder} KY-040, dan OLED melalui I2C \textit{bit-bang} bekerja sesuai \textit{firmware} uji pada \textit{board}. Seluruh 200 operasi perkalian \texttt{mul}, \texttt{mulh}, \texttt{mulhsu}, dan \texttt{mulhu} juga menghasilkan nilai yang benar.
+			\item Desain akhir memakai 2730 LUT (13,1\%), 1655 FF (4,0\%), 16 RAMB36E1 (32,0\%), dan tidak memakai DSP48E1 pada XC7A35T. Di dalam \textit{core}, \texttt{MULT.v} adalah submodul terbesar dengan 32,0\% LUT karena \textit{Booth multiplier} dipetakan ke LUT dan CARRY4.
+			% TODO E20: kalimat deterministik masih bersandar pada U11 konfigurasi lama dan uji ulang seed 15/17.
+			\item Seluruh 20 \textit{seed} nextpnr-xilinx memenuhi target 50 MHz dengan \textit{Fmax} 59,55 sampai 69,44 MHz, rata-rata 64,92 MHz, dan standar deviasi sampel 2,73 MHz. Dengan \textit{seed} yang sama, hasil \textit{place-and-route} yang didapatkan akan selalu identik.
+			\item Nilai \textit{Fmax} tersebut belum setara dengan \textit{timing sign-off}, karena \textit{port} BRAM dan 48 \textit{flip-flop negedge} pada \texttt{AXI\_SP32B1024.v} tidak tercakup dalam analisis \textit{timing} nextpnr-xilinx. Pada implementasi dengan Vivado, yang mencakup kedua hal tersebut, desain akhir tetap memenuhi target 50 MHz dengan WNS +1,382 ns, tetapi \textit{Fmax}-nya 58,02 MHz karena dibatasi oleh \textit{path} menuju \textit{flip-flop negedge}.
+		\end{enumerate}
+
+	\item Melalui SPI \textit{runtime loader}, program dapat diganti tanpa sintesis maupun \textit{flashing} ulang FPGA. Seluruh \textit{firmware bare-metal} pada pengujian U3 sampai U9, yang memakai HAL \texttt{mriscv.h}, dimuat dengan cara tersebut pada SCLK 100 kHz. Waktu \textit{upload} naik secara linear sekitar 1,20 ms per \textit{frame}, dan \textit{firmware} terbesar sebesar 3132 \textit{byte} dimuat dalam 1,35 s.
+
+	\item UART \textit{controller} dan I2C \textit{master controller} berhasil diintegrasikan sebagai \textit{slave} AXI4-Lite tanpa mengubah \texttt{mriscvcore.v}, sehingga pada desain akhir terdapat delapan \textit{slave}. UART mengirim 3428 baris dalam 20 detik tanpa baris \textit{corrupt}, atau sekitar 98,2\% dari \textit{throughput} teoretis pada 115200 \textit{baud}. UART juga melakukan \textit{echo} dengan benar pada 115200, 9600, 230400, dan 921600 \textit{baud} yang dipilih saat \textit{runtime}. I2C \textit{controller} berhasil menampilkan teks pada OLED SSD1306. Pada \textit{stress test} dengan DIV 31, 62, dan 125 (sekitar 400, 200, dan 100 kHz), \textit{controller} tersebut juga tidak menghasilkan NACK, \textit{arbitration lost}, maupun \textit{error} data. Kedua modul memakai 283 LUT dan 261 FF, atau 10,4\% LUT dan 15,8\% FF dari desain akhir.
+\end{enumerate}
+
+\section{Saran}
+
+Beberapa hal yang dapat dikembangkan pada penelitian selanjutnya adalah sebagai berikut.
+
+\begin{enumerate}
+	\item Register \textit{address} dan kontrol memori pada \texttt{AXI\_SP32B1024.v} dapat dipindahkan dari \textit{falling edge} ke \textit{rising edge}, atau desain diperiksa dengan \textit{static timing analysis} yang memodelkan BRAM dan \textit{flip-flop negedge}, sehingga \textit{Fmax} yang dilaporkan juga akan mencakup \textit{path} memori. Pada analisis Vivado, \textit{path} inilah yang membatasi \textit{Fmax} desain akhir.
+	\item UART \textit{receiver} dapat dilengkapi FIFO agar data tidak hilang pada aliran kontinu. Sinyal \textit{interrupt} dari UART dan I2C \textit{controller} juga dapat dihubungkan ke \textit{input} \texttt{inirr} pada \texttt{mriscvcore.v}, yang saat ini diberi nilai nol, sehingga \textit{firmware} tidak perlu melakukan \textit{polling}. Unit \texttt{IRQ.v} sudah tersedia di dalam \textit{core} tetapi belum dimanfaatkan.
+	\item \textit{Program loading} dapat dilakukan melalui UART yang telah dirancang, dengan \textit{bootloader} yang disimpan sebagai isi awal BRAM. Dengan cara ini, program cukup dimuat melalui kabel USB pada Basys3 tanpa Total Phase Cheetah SPI Adapter.
+	\item \textit{Execution performance} dan \textit{power consumption} perlu diukur, misalnya dengan \textit{benchmark} CoreMark atau Dhrystone. mriscv bersifat \textit{multi-cycle}, sehingga perbandingan \textit{Fmax} dengan \textit{soft-core} lain belum menggambarkan kinerja eksekusi program.
+	\item RTL hasil modifikasi dapat dibawa ke alur ASIC \textit{open-source}, misalnya OpenLane dengan PDK SKY130, sebagai langkah perbandingan IP RISC-V menuju \textit{tapeout}. Pada alur tersebut, modul memori yang saat ini dipetakan ke BRAM perlu diganti dengan SRAM \textit{macro}.
+\end{enumerate}

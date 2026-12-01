@@ -1,0 +1,92 @@
+\documentclass[10pt,a4paper,landscape]{article}
+\usepackage[landscape,margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{longtable,array,multirow}
+\usepackage{xcolor}
+\renewcommand{\arraystretch}{1.2}
+\newcommand{\tunggu}[1]{\textcolor{red}{\textbf{[#1]}}}
+\newcolumntype{J}[1]{>{\raggedright\arraybackslash}p{#1}}
+\pagestyle{empty}
+
+\begin{document}
+
+\begin{longtable}{|J{0.8cm}|J{9.3cm}|J{9.0cm}|J{4.6cm}|}
+	\hline
+	No & Saran Pembimbing & Respon Perbaikan & Halaman Perbaikan \\ \hline
+	\endfirsthead
+	\hline
+	No & Saran Pembimbing & Respon Perbaikan & Halaman Perbaikan \\ \hline
+	\endhead
+
+	\multicolumn{4}{|l|}{Komentar dan Saran dari Pak Agus Bejo} \\ \hline
+
+	1 & Intisari masih terkesan tulisan AI. Susun menjadi empat bagian: (1) masalah, (2) solusi, (3) eksperimen dan evaluasi, (4) kesimpulan (berfungsi pada simulasi dan Basys3, LUT, estimasi daya, \textit{Fmax}). &
+	Intisari dan \textit{Abstract} ditulis ulang menjadi empat paragraf sesuai susunan tersebut, dengan angka LUT, FF, BRAM, \textit{Fmax}, dan estimasi \textit{power consumption}. &
+	Hal xvi dan xvii \\ \hline
+
+	2 & Bab I hlm.~1: paragraf 2 ke 3 terlalu melompat. Jembatani dengan SoC/mikrokontroler berisi prosesor, lisensi prosesor \textit{proprietary} yang mahal, lalu RISC-V sebagai alternatif. &
+	Sudah ditambahkan kalimat jembatan beserta sumbernya di awal paragraf ketiga. &
+	Hal 1 Sub Bab 1.1 \\ \hline
+
+	3 & Rumusan masalah poin 1--3 sudah baik, poin 4 dihapus. &
+	Rumusan masalah dan tujuan poin 4 dihapus. Evaluasi \textit{resource} dan \textit{Fmax} digabung ke tujuan pertama, lalu Tabel Skenario, Tabel Ringkasan Hasil, dan Kesimpulan disesuaikan. &
+	Hal 3 Sub Bab 1.2 dan 1.3, Hal 76, 80, 102 \\ \hline
+
+	4 & Sub Bab 2.2.1: jelaskan konsep ISA terbuka, kategori \textit{base integer} 32/64-\textit{bit}, ekstensi (M, A, F, C, V, G), RV32I dan format instruksinya, serta tabel instruksi per tipe R, I, S, B, U, J. &
+	Sub Bab 2.2.1 ditulis ulang. Sudah ditambahkan Tabel 2.2 (ekstensi), Tabel 2.3 (format instruksi), dan Tabel 2.4 (instruksi RV32I per format). &
+	Hal 9--11 Sub Bab 2.2.1 \\ \hline
+
+	5 & Sub Bab 2.2.2: perlu gambar blok modul penyusun mriscv. &
+	Sudah ditambahkan Gambar 2.1 beserta penjelasan fungsi delapan modul penyusun \textit{core} mriscv. &
+	Hal 12--13 Sub Bab 2.2.2 \\ \hline
+
+	6 & Sub Bab 2.2.3: tunjukkan \textit{wire} dan arah untuk lima \textit{channel} (AW, W, B, AR, R), serta penjelasan \textit{interconnect} AXI4-Lite (\textit{master} ke \textit{slave}). &
+	Sudah ditambahkan Tabel 2.5 sinyal tiap \textit{channel} beserta arahnya, penjelasan \textit{interconnect} (\textit{address decoding} dan \textit{arbitration}), dan Gambar 2.3. &
+	Hal 14--16 Sub Bab 2.2.3 \\ \hline
+
+	7 & Sub Bab 2.2.4: tampilkan gambar \textit{interface}/pin SPI, UART, dan I2C beserta fungsi tiap \textit{wire}. &
+	Sudah ditambahkan Gambar 2.4 (koneksi SPI), Gambar 2.5 (koneksi UART), Gambar 2.6 (format \textit{frame} UART 8N1), Gambar 2.7 (koneksi I2C), dan Gambar 2.8 (format transaksi tulis I2C) beserta fungsi tiap sinyal. &
+	Hal 16--19 Sub Bab 2.2.4 \\ \hline
+
+	8 & Sub Bab 2.2.5 Basys3: tampilkan gambar dan spesifikasi. &
+	Sudah ditambahkan Gambar 2.9 (foto \textit{board} Basys3) dan Tabel 2.6 spesifikasi \textit{board} Basys3 beserta FPGA XC7A35T. &
+	Hal 19--20 Sub Bab 2.2.5 \\ \hline
+
+	9 & Sub Bab 2.2.6 KY-040 dan OLED: tampilkan gambar dan \textit{interface}/pin. &
+	Sudah ditambahkan foto modul dan fungsi setiap pin, yaitu Gambar 2.10 dan Tabel 2.7 untuk KY-040 serta Gambar 2.11 dan Tabel 2.8 untuk OLED SSD1306. &
+	Hal 21--22 Sub Bab 2.2.6 \\ \hline
+
+	10 & Sub Bab 2.2.7 \textit{Toolchain}: sudah cukup. & Tidak ada perubahan. & - \\ \hline
+
+	11 & Sub Bab 3.1 Alat dan Bahan: cukup. & Isi tidak berubah. Penyajian alat dan bahan diubah dari tabel menjadi daftar butir. & Hal 25--26 Sub Bab 3.1 \\ \hline
+
+	12 & Sub Bab 3.4.1 Hierarki RTL sudah baik, Gambar 3.4 sangat baik. Bagian mriscvcore sebaiknya dijelaskan lebih detail di Bab II. &
+	Penjelasan mriscvcore sudah ditambahkan di Bab II (lihat No.~5). Diagram hierarki kini menjadi Gambar 3.14. &
+	Hal 12--13 Sub Bab 2.2.2, Hal 31 \\ \hline
+
+	13 & Bab III: tampilkan potongan kode Verilog (entitas, \textit{port}, \textit{wiring}) tiap modul \textit{top level}. &
+	Sudah ditambahkan delapan potongan kode deklarasi \textit{port}: \texttt{mriscvcore}, \texttt{impl\_axi}, \texttt{AXI\_SP32B1024}, \texttt{completogpio}, \texttt{uart}, \texttt{i2c\_master}, \texttt{spi\_axi\_master}, dan \texttt{basys3\_top}. &
+	Hal 37, 40, 43, 46, 51, 54, 62, 66 \\ \hline
+
+	14 & Bab III secara umum sudah baik, alur agak sulit dipahami tetapi informasinya lengkap. &
+	Setiap tahap pada alur tugas akhir kini dirujukkan ke subbab yang menguraikannya. Pembuka Sub Bab 3.4 menyebutkan tujuan uraian rancangan asli, dan UART serta I2C diberi keterangan sebagai modul yang dirancang pada penelitian ini. Setiap modifikasi RTL diawali alasan teknisnya, dan rujukan ke subbab berikutnya kini disertai ringkasan singkat. &
+	Hal 27--29 Sub Bab 3.3, Hal 30, 46, 51 Sub Bab 3.4, Mulai Hal 54 Sub Bab 3.5 \\ \hline
+
+	15 & Bab IV: Gambar 4.26 diperbesar dan \textit{portrait}; Gambar 4.28(c) tidak terlihat. &
+	Gambar 4.26 (kini Gambar 4.36) sudah diperbesar menjadi selebar halaman, dengan foto diputar sehingga \textit{board} tampil tegak. Gambar 4.28(c) (kini Gambar 4.38(c)) sudah diganti dengan foto pengujian \textit{rotary encoder} yang nilai \textit{counter}-nya ditampilkan pada OLED. &
+	Hal 82 Sub Bab 4.1, Hal 88 Sub Bab 4.4 \\ \hline
+
+	16 & Tabel 4.8: samakan variabel seperti penelitian William/Muhajir. &
+	Variabel pembanding sudah tersedia pada Tabel 4.15 (kini Tabel 4.16). &
+	Hal 100 Sub Bab 4.6.1 \\ \hline
+
+	17 & Tabel 4.13: kolom penelitian ini diletakkan di kanan mriscv\_vivado. &
+	Urutan kolom sudah ditukar (kini Tabel 4.14). &
+	Hal 98 Sub Bab 4.6 \\ \hline
+
+	18 & Kesimpulan sudah baik. & Tidak ada perubahan isi, hanya penyesuaian dengan penghapusan tujuan keempat. & Hal 102 Sub Bab 5.1 \\ \hline
+\end{longtable}
+
+\end{document}

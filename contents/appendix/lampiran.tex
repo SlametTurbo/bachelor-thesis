@@ -1,6 +1,6 @@
 \chapter*{LAMPIRAN}
 
-% Kode pada lampiran ini disalin dari ~/mriscv-spi commit e4883e0 ke contents/appendix/kode/.
+% Kode pada lampiran ini disalin dari ~/mriscv-spi commit 597c578 (isi berkas identik 2026-11-23, kecuali komentar CLAUDE.md di mriscv.h dan oled_i2c_stress.c yang diubah 2026-11-26) ke contents/appendix/kode/.
 % Jika firmware di repository berubah, salin ulang berkasnya ke folder tersebut.
 % literate: deretan "=" pada komentar pembatas dapat dipenggal di akhir baris.
 \lstset{literate={=}{{=}}1, basicstyle=\footnotesize\ttfamily}
@@ -14,7 +14,7 @@ Seluruh kode sumber yang dipakai pada penelitian ini, yaitu RTL, \textit{firmwar
 	\url{https://github.com/SlametTurbo/mriscv-spi}
 \end{center}
 
-Kode pada lampiran ini diambil dari \textit{commit} \texttt{e4883e0}. Lampiran hanya memuat \textit{header} \texttt{mriscv.h} dan \textit{firmware} yang disebut pada Bab III dan Bab IV. Berkas pendukung lain, seperti \texttt{ssd1306.h}, \texttt{font5x7\_data.h}, \textit{startup code} \texttt{crt0.S}, dan \textit{linker script} \texttt{link\_c.ld}, dapat dilihat pada \textit{repository} tersebut.
+Kode pada lampiran ini diambil dari \textit{commit} \texttt{597c578}, dengan sedikit penyesuaian pada komentar kode. Lampiran hanya memuat \textit{header} \texttt{mriscv.h} dan \textit{firmware} yang disebut pada Bab III dan Bab IV. Berkas pendukung lain, seperti \texttt{ssd1306.h}, \texttt{font5x7\_data.h}, \textit{startup code} \texttt{crt0.S}, dan \textit{linker script} \texttt{link\_c.ld}, dapat dilihat pada \textit{repository} tersebut.
 
 \section{\textit{Header} \texttt{mriscv.h}}
 \label{lamp:mriscv-h}
@@ -115,12 +115,6 @@ Hasil pengujian dengan \textit{firmware} berikut dibahas pada Subbab \ref{sec:ha
 
 \lstinputlisting[language=C]{contents/appendix/kode/encoder_7seg.c}
 
-\subsection{\texttt{encoder\_test.c} (U7)}
-
-\textit{Firmware} diagnostik ini menampilkan keadaan pin CLK, DT, dan SW dari \textit{rotary encoder} secara langsung pada \textit{seven-segment display}.
-
-\lstinputlisting[language=C]{contents/appendix/kode/encoder_test.c}
-
 \subsection{\texttt{oled\_test.c} (U8)}
 
 \textit{Firmware} ini menginisialisasi OLED SSD1306 128 $\times$ 64 melalui I2C \textit{bit-bang} pada GPIO \textit{bank} 2, lalu menyalakan seluruh piksel.
@@ -133,9 +127,9 @@ Hasil pengujian dengan \textit{firmware} berikut dibahas pada Subbab \ref{sec:ha
 
 \lstinputlisting[language=C]{contents/appendix/kode/oled_stress.c}
 
-\subsection{\texttt{encoder\_oled.c}}
+\subsection{\texttt{encoder\_oled.c} (U7)}
 
-\textit{Firmware} ini menampilkan nilai \textit{rotary encoder} dalam heksadesimal pada OLED melalui I2C \textit{bit-bang}. Sesuai Subbab \ref{subsec:uji-i2c}, \textit{firmware} ini belum diuji ulang di \textit{board} setelah \textit{line} I2C diubah.
+\textit{Firmware} ini menampilkan nilai \textit{rotary encoder} dalam heksadesimal pada OLED melalui I2C \textit{bit-bang}. Hasilnya pada \textit{bitstream} final ditunjukkan pada Gambar \ref{fig:foto-fungsional}(c).
 
 \lstinputlisting[language=C]{contents/appendix/kode/encoder_oled.c}
 

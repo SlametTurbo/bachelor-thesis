@@ -1,0 +1,644 @@
+\chapter{Hasil dan Pembahasan}
+
+% Foto dan screenshot pengujian board (F23). Salin berkas ke contents/chapter-4/img/foto/<nama>.jpg
+% atau <nama>.png. Selama berkas belum ada, yang tampil adalah kotak placeholder berwarna merah.
+% #1 lebar, #2 tinggi maksimum, #3 nama berkas tanpa ekstensi, #4 keterangan placeholder.
+\newcommand{\fotouji}[4]{%
+	\IfFileExists{contents/chapter-4/img/foto/#3.jpg}{%
+		\includegraphics[width=#1,height=#2,keepaspectratio]{contents/chapter-4/img/foto/#3.jpg}}{%
+	\IfFileExists{contents/chapter-4/img/foto/#3.png}{%
+		\includegraphics[width=#1,height=#2,keepaspectratio]{contents/chapter-4/img/foto/#3.png}}{%
+	\fbox{\parbox[c][#2][c]{\dimexpr#1-2\fboxsep-2\fboxrule\relax}{\centering\footnotesize
+		\textcolor{red}{\textbf{PLACEHOLDER}}\\[3pt] #4\\[3pt] {\scriptsize\texttt{img/foto/\detokenize{#3}.jpg}}}}}}}
+% STRUKTUR HIBRIDA (2026-11-05): subbab per tujuan penelitian, isi hanya pengujian U1-U12
+%   dari Tabel Skenario Pengujian (Bab III, subsec:skenario-pengujian). Hasil simulasi dipindah ke Bab III (sec:verifikasi-simulasi), 2026-11-10.
+%   Cadangan sebelum restruktur: backup/2026-11-05/chapter-4.before-restruktur-hibrida.tex
+
+Bab ini membahas hasil pengujian \textit{soft-core} RISC-V (\textit{Reduced Instruction Set Computer Five}) mriscv yang diimplementasikan pada \textit{board} FPGA Digilent Basys3 dengan \textit{open-source toolchain} (Yosys, nextpnr-xilinx, openXC7). Untuk setiap pengujian, rancangan yang diuji telah diuraikan pada Bab III dan skenarionya tercantum pada Tabel \ref{Tab: Skenario Pengujian}. Pembahasan disusun per tujuan penelitian pada Subbab \ref{sec:tujuan-penelitian}, dengan pengujian U1 untuk tujuan pertama pada Subbab \ref{sec:verifikasi-rtl}, pengujian U2 untuk tujuan kedua pada Subbab \ref{sec:firmware-spi}, serta pengujian U3 dan U4 untuk tujuan ketiga pada Subbab \ref{sec:uart-i2c}. Evaluasi hasil implementasi, yang juga termasuk dalam tujuan pertama, dibahas melalui pengujian fungsional U5 sampai U9 pada Subbab \ref{sec:hasil-fungsional} serta pengujian U10 sampai U12 pada Subbab \ref{sec:fmax}. Sebagai pelengkap, hasil simulasi disajikan pada Subbab \ref{sec:verifikasi-simulasi} Bab III. Perbandingan hasil penelitian ini dengan penelitian terdahulu dibahas pada Subbab \ref{sec:perbandingan}. Ringkasan hasil seluruh pengujian ditunjukkan pada Tabel \ref{Tab: Ringkasan Hasil Uji}.
+
+% TODO E21: kolom Hasil U1, U3-U8 perlu dikonfirmasi ulang pada bitstream final (RAM 64 KB, seed 15).
+% TODO E20: baris U11 masih memakai konfigurasi sebelum UART/I2C.
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\needspace{0.65\textheight}
+\begin{longtable}{|c|p{3.2cm}|c|p{2.0cm}|p{5.2cm}|}
+	\caption{Ringkasan Hasil Pengujian U1 sampai U12}
+	\label{Tab: Ringkasan Hasil Uji} \\
+	\hline
+	\textbf{ID} & \raggedright \textbf{Pengujian} & \textbf{Tujuan} & \raggedright \textbf{\textit{Level}} & \raggedright \textbf{Hasil} \tabularnewline
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{ID} & \raggedright \textbf{Pengujian} & \textbf{Tujuan} & \raggedright \textbf{\textit{Level}} & \raggedright \textbf{Hasil} \tabularnewline
+	\hline
+	\endhead
+		U1 & \raggedright Implementasi RTL termodifikasi & 1 & \raggedright \textit{Board} & \raggedright \textit{Bitstream} di-\textit{flash} ke Basys3 dan \textit{firmware} berjalan \tabularnewline \hline
+		U2 & \raggedright \textit{Program loading} melalui SPI & 2 & \raggedright \textit{Board} & \raggedright \textit{Firmware} pada U3 sampai U9 diganti melalui SPI tanpa sintesis ulang \tabularnewline \hline
+		U3 & \raggedright UART & 3 & \raggedright \textit{Board} & \raggedright 3428 baris dalam 20 detik tanpa baris \textit{corrupt}, teks dan \textit{echo} benar pada empat \textit{baud rate} \tabularnewline \hline
+		U4 & \raggedright I2C \textit{controller} & 3 & \raggedright \textit{Board} & \raggedright Teks tampil pada OLED, \textit{error counter} N, A, S, dan T tetap nol pada DIV 31, 62, dan 125 \tabularnewline \hline
+		U5 & \raggedright LED dan \textit{switch} & 1 & \raggedright \textit{Board} & \raggedright Berhasil \tabularnewline \hline
+		U6 & \raggedright \textit{Seven-segment display} & 1 & \raggedright \textit{Board} & \raggedright Berhasil, terbatas pada 2 dari 4 digit \tabularnewline \hline
+		U7 & \raggedright \textit{Rotary encoder} KY-040 & 1 & \raggedright \textit{Board} & \raggedright Berhasil \tabularnewline \hline
+		U8 & \raggedright OLED melalui I2C \textit{bit-bang} & 1 & \raggedright \textit{Board} & \raggedright Berhasil \tabularnewline \hline
+		U9 & \raggedright Instruksi perkalian (\texttt{MULT.v}) & 1 & \raggedright \textit{Board} & \raggedright 200 dari 200 operasi lulus \tabularnewline \hline
+		U10 & \raggedright \textit{Resource utilization} & 1 & \raggedright Sintesis & \raggedright 2730 LUT (13,1\%), 1655 FF (4,0\%), 16 RAMB36E1 (32,0\%), 0 DSP48E1 \tabularnewline \hline
+		U11 & \raggedright \textit{Repeatability} & 1 & \raggedright Sintesis, \textit{place-and-route} & \raggedright Standar deviasi \textit{Fmax} 0,00 MHz ($n=5$) \tabularnewline \hline
+		U12 & \raggedright Sensitivitas \textit{seed} & 1 & \raggedright \textit{Place-and-route} & \raggedright 20 dari 20 \textit{seed} memenuhi 50 MHz (59,55 sampai 69,44 MHz) \tabularnewline \hline
+\end{longtable}
+}
+
+\section{Pengujian Implementasi RTL pada \textit{Board}}
+\label{sec:verifikasi-rtl}
+\label{sec:sintesis-berhasil}
+% Tujuan 1: U1. Uji pembanding tri-state dan simulasinya dihapus 2026-11-05 (tri-state cukup di Subbab 3.5.3 Bab III). ID lama U3 sampai U13 menjadi U2 sampai U12.
+
+Subbab ini membahas pengujian U1 terhadap modifikasi RTL yang dirancang pada Subbab \ref{sec:rancangan-modifikasi-rtl} Bab III, yaitu apakah RTL final dapat diimplementasikan dan dijalankan pada \textit{board}.
+
+Agar dinyatakan berhasil, pengujian U1 harus memenuhi tiga syarat, yaitu sintesis dan \textit{place-and-route} selesai tanpa \textit{error}, \textit{bitstream} dapat di-\textit{flash} ke Basys3, dan \textit{firmware} uji berjalan. Dalam pengujian ini, RTL hasil modifikasi disintesis oleh Yosys menjadi \textit{gate-level netlist} Xilinx Artix-7 (\texttt{synth\_xilinx}), lalu di-\textit{place-and-route} oleh nextpnr-xilinx untuk XC7A35T-1CPG236C dengan \textit{physical constraint} \texttt{basys3\_spi.xdc}. \textit{File} tersebut diturunkan dari \texttt{basys3\_master.xdc} dan berisi penetapan pin serta \textit{I/O standard}. Karena nextpnr-xilinx mengabaikan \texttt{create\_clock} pada XDC, target frekuensi diberikan melalui opsi \texttt{-{}-freq}. Setelah itu, \textit{bitstream} \texttt{spi.bit} dibuat dengan \texttt{fasm2frames} dan \texttt{xc7frames2bit}, lalu di-\textit{flash} ke FPGA dengan openFPGALoader.
+
+% U1 upload: output dari bitstream final 2026-11-11 (ledshow.bin 51 word).
+Pada konfigurasi akhir (RAM 64 KB, \textit{clock core} 50 MHz), RTL final dapat menghasilkan \textit{bitstream} tanpa \textit{error} yang kemudian berhasil di-\textit{flash} ke \textit{board} Digilent Basys3. \textit{Firmware} \texttt{ledshow.c} lalu diunggah dengan \texttt{cheetah\_mriscv.py}, dengan perintah dan \textit{output} sebagai berikut.
+
+{\small
+\begin{verbatim}
+$ python3 tools/cheetah_mriscv.py --bitrate 100 \
+      upload build/fw/ledshow.bin
+Cheetah terbuka (port 0), SCLK = 100 kHz, mode 0, MSB-first.
+Upload 51 kata dari build/fw/ledshow.bin ...
+Selesai. Core dilepas; program berjalan.
+\end{verbatim}
+}
+
+\textit{Firmware} tersebut berukuran 51 \textit{word} (204 \textit{byte}), dan setelah seluruh \textit{word} terkirim, \textit{core} akan dilepas dari \textit{reset} sehingga program langsung berjalan.
+
+Saat \texttt{ledshow.c} berjalan setelah \textit{bitstream} final di-\textit{flash}, kondisi \textit{board} Basys3 terlihat seperti pada Gambar \ref{fig:foto-u1}. Pada foto tersebut LD1, LD2, dan LD4 menyala, yaitu pola \texttt{0x16} dari mode acak \texttt{ledshow.c}. Karena \textit{top module} juga akan menampilkan \textit{byte} \texttt{gpio\_datanw} pada dua digit, \textit{seven-segment display} menampilkan nilai yang sama.
+
+\begin{figure}[H]
+	\centering
+	\fotouji{\linewidth}{13cm}{foto_u1_ledshow}{Foto \textit{board} Basys3, LED menyala sesuai \texttt{ledshow.c}}
+	\caption{\textit{Board} Basys3 Menjalankan \texttt{ledshow.c}}
+	\label{fig:foto-u1}
+\end{figure}
+
+Dengan \textit{power-on reset} pada \textit{top module} (Subbab \ref{subsec:rancangan-top} Bab III), desain akan langsung berjalan setelah FPGA dikonfigurasi, sehingga seluruh pengujian pada bab ini tidak memerlukan penekanan \textit{push button} \textit{reset}.
+
+Dari pengujian U1, terlihat bahwa RTL mriscv hasil modifikasi dapat disintesis dan di-\textit{place-and-route} dengan Yosys dan nextpnr-xilinx tanpa \textit{error}. \textit{Bitstream} yang dihasilkan dengan openXC7 dapat di-\textit{flash} ke Basys3, dan \textit{firmware} uji berjalan pada \textit{board}. Hasil ini menjawab bagian modifikasi RTL dari tujuan pertama pada Subbab \ref{sec:tujuan-penelitian}, sedangkan bagian evaluasinya dibahas pada Subbab \ref{sec:hasil-fungsional} dan Subbab \ref{sec:fmax}.
+
+\section{Pengujian \textit{Program Loading}}
+\label{sec:firmware-spi}
+% Tujuan 2: U2. Ukuran HAL (169 byte) dan -lgcc dipindah ke Bab III (sec:rancangan-firmware), 2026-11-05.
+
+Pada pengujian U2, beberapa \textit{firmware} berbeda harus dapat diunggah berurutan tanpa sintesis ulang, dan setiap program harus berjalan sesuai fungsinya setelah \textit{core} dilepas oleh \textit{frame} NOP. Format \textit{frame} dan mekanisme \textit{reset} yang dipakai telah diuraikan pada Subbab \ref{sec:rancangan-firmware} Bab III.
+
+% U2: waktu upload diukur 2026-11-11 dengan `time` pada bitstream final. Regresi 3 titik: 1,20 ms/frame + 0,41 s, residu < 4 ms.
+Pada \textit{bitstream} yang sama, seluruh \textit{firmware} pada pengujian U3 sampai U9 dimuat melalui SPI \textit{runtime loader}. \textit{Upload} dilakukan pada SCLK 100 kHz, jauh di bawah batas ¼ \textit{clock core}. Setelah \textit{upload} selesai, setiap program akan langsung berjalan, dan program dapat diganti tanpa sintesis maupun \textit{flashing} ulang FPGA. Contoh \textit{output} proses \textit{upload} telah ditunjukkan pada Subbab \ref{sec:sintesis-berhasil}. Untuk sisi simulasi, penerimaan \textit{frame} oleh \texttt{spi\_axi\_master.v} telah diuraikan pada Subbab \ref{subsec:spi-simulasi} Bab III.
+
+Untuk mengukur waktu \textit{upload}, perintah \texttt{time} dijalankan pada komputer \textit{host} terhadap tiga \textit{firmware} dengan ukuran berbeda, termasuk \texttt{oled\_i2c\_stress.c} sebagai \textit{firmware} terbesar. Jumlah \textit{frame} adalah jumlah \textit{word} ditambah dua \textit{frame} NOP, yaitu satu untuk menahan \textit{core} di awal dan satu untuk melepasnya di akhir. Hasil pengukuran waktu tersebut dirangkum pada Tabel \ref{Tab: Waktu Upload}.
+
+\begin{table}[H]
+	\centering
+	\footnotesize
+	\begin{tabular}{|l|c|c|c|}
+		\hline
+		\textbf{\textit{Firmware}} & \textbf{Ukuran} & \textbf{Jumlah \textit{Frame}} & \textbf{Waktu Total} \\
+		\hline
+		\texttt{ledshow.c} & 51 \textit{word} (204 \textit{byte}) & 53 & 0,47 s \\ \hline
+		\texttt{uart\_baud.c} & 212 \textit{word} (848 \textit{byte}) & 214 & 0,67 s \\ \hline
+		\texttt{oled\_i2c\_stress.c} & 783 \textit{word} (3132 \textit{byte}) & 785 & 1,35 s \\ \hline
+	\end{tabular}
+	\normalsize
+	\vspace{0.5em}
+	\caption{Waktu \textit{Upload Firmware} pada SCLK 100 kHz}
+	\label{Tab: Waktu Upload}
+\end{table}
+
+Waktu total tersebut, yang juga mencakup \textit{start-up interpreter} Python dan pembukaan Cheetah, naik secara linear terhadap jumlah \textit{frame}. Dari regresi linear terhadap ketiga titik tersebut, didapatkan sekitar 1,20 ms per \textit{frame} ditambah bagian tetap 0,41 s, dengan selisih setiap titik terhadap garis regresi kurang dari 4 ms. Pada SCLK 100 kHz, pergeseran 72 \textit{bit} hanya memerlukan 0,72 ms, sedangkan sisanya berasal dari \textit{overhead} USB karena \texttt{cheetah\_mriscv.py} mengirim setiap \textit{frame} sebagai satu \textit{batch} terpisah ke Cheetah. Di luar bagian tetap tersebut, laju pengiriman isi \textit{firmware} sekitar 3,3 kB per detik (4 \textit{byte} setiap 1,20 ms). Jika bagian tetap ikut dihitung, \textit{firmware} terbesar, yaitu 3132 \textit{byte}, dimuat dalam 1,35 s, atau rata-rata sekitar 2,3 kB per detik.
+
+Pengujian U2 menunjukkan bahwa program dapat diganti melalui SPI \textit{runtime loader} tanpa sintesis maupun \textit{flashing} ulang FPGA. Seluruh \textit{firmware} pada pengujian U3 sampai U9 adalah program \textit{bare-metal} yang memakai HAL \texttt{mriscv.h} dan dimuat dengan cara ini. Dengan hasil tersebut, tujuan kedua pada Subbab \ref{sec:tujuan-penelitian} telah terjawab.
+
+\section{Pengujian Periferal UART dan I2C \textit{Controller}}
+\label{sec:uart-i2c}
+% Tujuan 3: U3 dan U4.
+
+Subbab ini membahas pengujian \texttt{uart.v} dan \texttt{i2c\_master.v} yang rancangannya diuraikan pada Subbab \ref{subsec:rancangan-uart-i2c} Bab III. Kedua pengujian dilakukan pada \textit{board}, sedangkan hasil \textit{unit testbench} dan simulasi SoC disajikan pada Subbab \ref{subsec:uji-uart-i2c} Bab III. Dampak penambahan periferal terhadap \textit{resource utilization} dan \textit{Fmax} dibahas pada Subbab \ref{subsec:resource-uart-i2c}.
+
+% TODO E21: uart_stress.c (3428 baris, ~/log_uart/uart_stress.log 17:07) dan uart_hello.c (~/log_uart/uart_hello.log)
+%   sudah diulang pada bitstream final 2026-11-11 dan lulus cek_uart_stress.py.
+%   uart_echo.c diuji ulang dengan uji_uart_echo.py (~/log_uart/uart_echo_*.log).
+%   uart_baud.c diuji ulang dengan uji_uart_baud.py (~/log_uart/uart_baud_<baud>.log, 17:44-17:45), keempat baud LULUS.
+\subsection{UART (U3)}
+\label{subsec:uji-uart}
+
+Untuk pengujian U3, teks pada \textit{serial terminal} harus sama dengan \textit{string} yang dikirim, termasuk pada pengiriman terus-menerus, dan karakter yang diketik harus di-\textit{echo} dengan benar pada setiap \textit{baud rate} yang dipilih. Hasilnya ditunjukkan pada Tabel \ref{Tab: Uji Board UART}.
+
+\begin{table}[H]
+	\centering
+	\footnotesize
+	\begin{tabular}{|p{2.8cm}|p{8.6cm}|c|}
+		\hline
+		\textbf{\textit{Firmware}} & \textbf{Hasil yang Diamati} & \textbf{Hasil} \\
+		\hline
+		\texttt{uart\_hello.c} & Teks berulang tampil benar pada \textit{serial terminal} 115200 8N1 & Berhasil \\ \hline
+		\texttt{uart\_stress.c} & 3428 baris dalam 20 detik tanpa baris \textit{corrupt} dan tanpa nilai \textit{counter} yang terlewat & Berhasil \\ \hline
+		\texttt{uart\_echo.c} & 4080 \textit{byte} yang memuat seluruh nilai \textit{byte} kecuali \texttt{?} di-\textit{echo} tanpa perubahan, \texttt{ovr=0 ferr=0} (Tabel \ref{Tab: Uji UART Echo}) & Berhasil \\ \hline
+		\texttt{uart\_baud.c} & \textit{Baud} 115200, 9600, 230400, dan 921600 dipilih melalui SW1:SW0. Baris status memuat nilai BAUDDIV yang benar dan 255 \textit{byte} di-\textit{echo} tanpa perubahan pada setiap \textit{baud} (Tabel \ref{Tab: Uji UART Baud}) & Berhasil \\ \hline
+	\end{tabular}
+	\normalsize
+	\vspace{0.5em}
+	\caption{Hasil Pengujian UART pada \textit{Board}}
+	\label{Tab: Uji Board UART}
+\end{table}
+
+Pada uji \texttt{uart\_stress.c}, \textit{firmware} akan mengirim baris sepanjang 66 \textit{byte}, berisi \textit{counter} heksadesimal 8 digit dan sebuah kalimat tetap, secara terus-menerus. Karena \textit{string} tersebut dibaca dari RAM saat \textit{runtime}, uji ini juga melibatkan \textit{load/store path} pada \textit{core}. Pada \textit{bitstream} final, \textit{output} \textit{serial terminal} direkam sebagai \textit{log} selama 20 detik, lalu setiap baris dicocokkan dengan \textit{string} yang dikirim dan nilai \textit{counter}-nya diperiksa agar selalu bertambah satu. Baris pertama dan terakhir tidak dihitung karena terpotong oleh awal dan akhir perekaman. Cuplikan \textit{log} tersebut adalah sebagai berikut.
+
+{\small
+\begin{verbatim}
+#00000271 The quick brown fox jumps over the lazy dog 0123456789
+#00000272 The quick brown fox jumps over the lazy dog 0123456789
+#00000273 The quick brown fox jumps over the lazy dog 0123456789
+...
+#00000FD3 The quick brown fox jumps over the lazy dog 0123456789
+#00000FD4 The quick brown fox jumps over the lazy dog 0123456789
+\end{verbatim}
+}
+
+Dari 3428 baris yang diperiksa, tidak ada baris yang \textit{corrupt} maupun nilai \textit{counter} yang terlewat, dan \textit{counter} bergerak dari \texttt{0x271} sampai \texttt{0xFD4}. Angka ini setara dengan $3428 \times 66 / 20 \approx 11.312$ \textit{byte}/s, atau sekitar 98,2\% dari \textit{throughput} maksimum teoretis 11.520 \textit{byte}/s pada 115200 \textit{baud} 8N1, sehingga \textit{firmware} sudah dapat mengisi \textit{transmitter} hampir tanpa jeda antarkarakter.
+
+Berbeda dari uji sebelumnya, uji \texttt{uart\_echo.c} dijalankan secara otomatis dari komputer \textit{host}. Skrip pengujian akan mengirim 4080 \textit{byte}, yaitu 16 kali urutan seluruh nilai \textit{byte} \texttt{0x00} sampai \texttt{0xFF} kecuali karakter \texttt{?} (\texttt{0x3F}) yang dipakai sebagai perintah statistik, lalu membandingkan hasil \textit{echo} dengan data yang dikirim. Setelah itu, skrip akan mengirim \texttt{?} untuk membaca jumlah \textit{overrun} (\texttt{ovr}) dan \textit{framing error} (\texttt{ferr}) yang dicatat \textit{firmware} sejak \textit{boot}. Uji dilakukan dengan tiga cara pengiriman, dan hasilnya ditunjukkan pada Tabel \ref{Tab: Uji UART Echo}.
+
+\begin{table}[H]
+	\centering
+	\footnotesize
+	\begin{tabular}{|p{4.6cm}|c|c|c|p{2.2cm}|}
+		\hline
+		\textbf{Cara Pengiriman \textit{Host}} & \textbf{Laju Kirim} & \textbf{\textit{Byte} Kembali} & \textbf{\texttt{ovr}/\texttt{ferr}} & \textbf{Hasil} \\
+		\hline
+		Satu \textit{byte}, menunggu \textit{echo} & -- & 4080/4080 & 0/0 & Berhasil \\ \hline
+		Kontinu, 2 \textit{stop bit} & $\approx$91\% & 4080/4080 & 0/0 & Berhasil \\ \hline
+		Kontinu, 1 \textit{stop bit} & 100\% & 4028/4080 & $\geq$9/0 & 52 \textit{byte} hilang \\ \hline
+	\end{tabular}
+	\normalsize
+	\vspace{0.5em}
+	\caption{Hasil Pengujian \texttt{uart\_echo.c} pada \textit{Board} (115200 \textit{Baud})}
+	\label{Tab: Uji UART Echo}
+\end{table}
+
+Pada dua cara pertama, seluruh 4080 \textit{byte} kembali tanpa perubahan nilai dan tanpa \textit{overrun}, sehingga \textit{receiver}, \textit{firmware}, dan \textit{transmitter} telah meneruskan setiap nilai \textit{byte} dengan benar. Sebaliknya, pada cara ketiga \textit{host} mengirim tanpa jeda pada laju penuh \textit{line} UART, dan sebanyak 52 \textit{byte} hilang meskipun tidak ada \textit{byte} yang berubah nilai dan \texttt{ferr} tetap nol. \textit{Byte} yang hilang muncul secara teratur setiap 76 atau 77 \textit{byte}, sehingga sekitar 98,7\% \textit{byte} kembali. Karena \textit{firmware} hanya menampilkan \texttt{ovr} sampai angka 9, jumlah \textit{overrun} yang sebenarnya tidak dapat terbaca dari statistik tersebut.
+
+Uji \texttt{uart\_baud.c} juga dijalankan dengan skrip dari komputer \textit{host}. Untuk setiap posisi SW1:SW0, skrip akan membuka \textit{port} pada \textit{baud} yang sama lalu melakukan dua pemeriksaan. Pertama, skrip akan membaca baris status berkala selama 3 detik. Setiap baris harus menyebut \textit{baud} yang dipilih, memuat nilai BAUDDIV yang sesuai dengan \texttt{UART\_DIV()}, dan memuat nilai \textit{counter} yang bertambah satu dari baris sebelumnya. Kedua, skrip akan mengirim 255 \textit{byte}, yaitu seluruh nilai \texttt{0x00} sampai \texttt{0xFF} kecuali \texttt{\#} (\texttt{0x23}), satu per satu sambil menunggu \textit{echo} setiap \textit{byte}. Karakter \texttt{\#} tidak dikirim karena menjadi penanda awal baris status, dan pengiriman satu per satu diperlukan karena \textit{firmware} tidak membaca \textit{receiver} selama mengirim baris status. Baris status kemudian akan dipisahkan dari data yang diterima, lalu sisanya dibandingkan dengan data yang dikirim. Data dari kedua pemeriksaan tersebut tercantum pada Tabel \ref{Tab: Uji UART Baud}.
+
+\begin{table}[H]
+	\centering
+	\footnotesize
+	\begin{tabular}{|c|c|c|c|c|c|c|}
+		\hline
+		\textbf{SW1:SW0} & \textbf{\textit{Baud}} & \textbf{BAUDDIV} & \textbf{\textit{Baud} Aktual} & \textbf{Baris Status} & \textbf{\textit{Echo}} & \textbf{Hasil} \\
+		\hline
+		00 & 115200 & 434 (\texttt{0x01B2}) & 115207 (+0,01\%) & 3/3 & 255/255 & Berhasil \\ \hline
+		01 & 9600 & 5208 (\texttt{0x1458}) & 9601 (+0,01\%) & 3/3 & 255/255 & Berhasil \\ \hline
+		10 & 230400 & 217 (\texttt{0x00D9}) & 230415 (+0,01\%) & 3/3 & 255/255 & Berhasil \\ \hline
+		11 & 921600 & 54 (\texttt{0x0036}) & 925926 (+0,47\%) & 4/4 & 255/255 & Berhasil \\ \hline
+	\end{tabular}
+	\normalsize
+	\vspace{0.5em}
+	\caption{Hasil Pengujian \texttt{uart\_baud.c} pada \textit{Board}}
+	\label{Tab: Uji UART Baud}
+\end{table}
+
+Pada keempat \textit{baud}, seluruh baris status sesuai format dan tidak ada \textit{byte} \textit{echo} yang hilang, berubah nilai, atau tersisip. Kolom \textit{baud} aktual dihitung dari \textit{clock} 50 MHz dibagi BAUDDIV. Selisih terbesar terjadi pada 921600 \textit{baud}, yaitu +0,47\%, karena BAUDDIV harus dibulatkan dari 54,25 menjadi 54. Pada akhir \textit{frame}, sekitar 9,5 bit setelah \textit{start bit}, selisih tersebut akan menggeser titik \textit{sampling} sekitar 4,5\% dari lebar satu bit, sehingga titik tersebut masih jauh dari tepi bit. Keempat \textit{baud} diuji berurutan dalam satu sesi tanpa \textit{reset}, dan \textit{counter} pada baris status terus bertambah dari \texttt{0x18} sampai \texttt{0x71}. Urutan nilai \textit{counter} tersebut menunjukkan bahwa BAUDDIV dapat diubah saat \textit{runtime} tanpa mengganggu \textit{firmware} yang sedang berjalan.
+
+\subsection{I2C \textit{Controller} (U4)}
+\label{subsec:uji-i2c}
+
+Pengujian U4 dinyatakan berhasil jika teks tampil pada OLED melalui \texttt{i2c\_master.v}, dan \textit{stress test} berulang tidak menghasilkan NACK, \textit{arbitration lost}, maupun \textit{error} data. Tabel \ref{Tab: Uji Board I2C} merangkum hasil pengujian tersebut.
+
+\begin{table}[H]
+	\centering
+	\footnotesize
+	\begin{tabular}{|p{2.8cm}|p{8.6cm}|c|}
+		\hline
+		\textbf{\textit{Firmware}} & \textbf{Hasil yang Diamati} & \textbf{Hasil} \\
+		\hline
+		\texttt{oled\_hw.c} & Teks ``Hello World'' tampil melalui \textit{hardware} I2C \textit{controller} & Berhasil \\ \hline
+		\texttt{oled\_i2c\_}\allowbreak\texttt{stress.c} & Ronde pola layar berulang pada DIV 31, 62, dan 125. \textit{Error counter} N, A, S, T tetap nol & Berhasil \\ \hline
+	\end{tabular}
+	\normalsize
+	\vspace{0.5em}
+	\caption{Hasil Pengujian I2C \textit{Controller} pada \textit{Board}}
+	\label{Tab: Uji Board I2C}
+\end{table}
+
+Gambar \ref{fig:foto-oled-i2c} menunjukkan tampilan OLED pada uji \texttt{oled\_hw.c} dan layar status \texttt{oled\_i2c\_stress.c}.
+
+\begin{figure}[H]
+	\centering
+	\begin{subfigure}[t]{0.48\linewidth}
+		\centering
+		\fotouji{\linewidth}{5cm}{foto_oled_hw}{OLED menampilkan ``Hello World''}
+		\caption{\texttt{oled\_hw.c}}
+	\end{subfigure}\hfill
+	\begin{subfigure}[t]{0.48\linewidth}
+		\centering
+		\fotouji{\linewidth}{5cm}{foto_oled_i2c_stress}{Layar status dan \textit{error counter}}
+		\caption{\texttt{oled\_i2c\_stress.c}}
+	\end{subfigure}
+	\caption{Tampilan OLED pada Pengujian I2C \textit{Controller}}
+	\label{fig:foto-oled-i2c}
+\end{figure}
+
+% TODO D18: foto (2026-11-11) menunjukkan minimal 22 ronde. Ganti jika ada pengamatan lebih lama (log UART baris R=...).
+Pada uji \texttt{oled\_i2c\_stress.c}, \textit{firmware} memakai mode BUFFER dan menjalankan ronde berulang tanpa henti. Setiap ronde akan mengirim beberapa pola layar penuh (putih, hitam, batang vertikal yang bergeser, \textit{checkerboard}, dan teks status) serta 1.024 transaksi pendek untuk mengubah kontras layar. Nilai DIV akan diganti bergiliran setiap ronde, yaitu 31, 62, dan 125, atau sekitar 400, 200, dan 100 kHz. \textit{Firmware} akan menghitung empat jenis \textit{error} dan melaporkannya melalui UART, yaitu N (\textit{byte} yang dijawab NACK), A (\textit{arbitration lost}), S (\textit{checksum} isi \textit{buffer} yang tidak konsisten), dan T (waktu kirim \textit{frame} di luar \textit{window} teoretis, diukur dengan \texttt{rdcycle}). Keempat \textit{counter} tetap bernilai nol selama pengujian, dan karena laporan dikirim melalui UART, uji ini juga menjalankan kedua periferal baru secara bersamaan.
+
+Layar status pada Gambar \ref{fig:foto-oled-i2c}(b) menampilkan nomor ronde (RND), jumlah NACK (NAK), dan jumlah gabungan \textit{error} A, S, dan T (ERR) dalam heksadesimal. Saat foto diambil, RND bernilai \texttt{0016}, artinya 22 ronde telah selesai dan setiap nilai DIV sudah dipakai sedikitnya lima ronde. Pada saat itu NAK dan ERR masih bernilai \texttt{0000}.
+
+Pada nilai DIV \textit{default} 31, frekuensi SCL adalah 403,2 kHz (Subbab \ref{subsec:rancangan-uart-i2c} Bab III), dan layar SSD1306 bekerja normal pada frekuensi ini.
+
+Keterbatasan pertama dari periferal yang ditambahkan ada pada UART \textit{receiver}, yang hanya memiliki \textit{holding register} satu \textit{byte} tanpa FIFO sehingga \textit{firmware} yang terlambat membaca dapat kehilangan data. Kondisi ini akan ditandai oleh \textit{flag overrun}, dan dampaknya terlihat secara kuantitatif pada uji \texttt{uart\_echo.c} dengan aliran kontinu. \textit{Firmware} mengirim \textit{echo} sedikit lebih lambat daripada laju data yang masuk, sejalan dengan \textit{throughput} 98,2\% pada uji \texttt{uart\_stress.c}, sehingga keterlambatan tersebut akan menumpuk sampai satu \textit{byte} tertimpa sebelum sempat dibaca. Ketika \textit{host} memberi jeda satu bit per \textit{byte} melalui 2 \textit{stop bit}, kehilangan tersebut tidak terjadi. Keterbatasan kedua ada pada \textit{macro} \texttt{UART\_DIV()} pada HAL, yang hanya dapat menghitung \textit{divisor} untuk nilai \textit{baud} konstan, karena pembagian dengan variabel saat \textit{runtime} memerlukan rutin \texttt{\_\_udivsi3} yang tidak disertakan pada konfigurasi \textit{default} (\texttt{-nostdlib}). Setiap \textit{upload firmware} juga akan mengembalikan BAUDDIV ke nilai awal 434 (115200 \textit{baud}) karena seluruh \textit{slave} di-\textit{reset} oleh \texttt{BUS\_RST}. \textit{Firmware} \texttt{encoder\_oled.c}, yang memerlukan \textit{rotary encoder} fisik, juga belum diuji ulang di \textit{board} setelah \textit{line} I2C diubah menjadi \textit{wired-AND}.
+
+Secara singkat, pengujian U3 dan U4 menunjukkan bahwa \texttt{uart.v} dan \texttt{i2c\_master.v} bekerja pada \textit{board} sebagai \textit{slave} AXI4-Lite. UART mengirim 3428 baris dalam 20 detik tanpa baris \textit{corrupt} dan melakukan \textit{echo} dengan benar pada empat \textit{baud rate}. I2C \textit{controller} menampilkan teks pada OLED, dan \textit{error counter} N, A, S, dan T tetap nol pada DIV 31, 62, dan 125. Dengan keterbatasan yang telah diuraikan, hasil ini menjawab tujuan ketiga pada Subbab \ref{sec:tujuan-penelitian}.
+
+\section{Pengujian Fungsional Sistem}
+\label{sec:hasil-fungsional}
+% Tujuan 1 (evaluasi fungsional): U5-U9. Dulu tujuan 4, dihapus 2026-11-23.
+
+Pengujian U5 sampai U9 memeriksa kebenaran fungsional sistem pada \textit{hardware} dengan kriteria pada Tabel \ref{Tab: Skenario Pengujian}. Setiap \textit{firmware} diunggah melalui SPI \textit{runtime loader}, lalu hasilnya diamati langsung pada \textit{board} dan dirangkum pada Tabel \ref{Tab: Uji Fungsional}.
+
+% TODO E21: nyatakan bahwa seluruh uji dijalankan pada bitstream final (RAM 64 KB, seed 15), termasuk encoder_oled.c.
+\begin{table}[H]
+	\centering
+	\footnotesize
+	\begin{tabular}{|c|p{3.3cm}|p{7.7cm}|}
+		\hline
+		\textbf{ID} & \textbf{\textit{Firmware}} & \textbf{Hasil yang Diamati} \\
+		\hline
+		U5 & \texttt{ledshow.c}, \texttt{switch\_led.c} & Pola nyala LED sesuai dengan program yang diunggah \\ \hline
+		U6 & \texttt{sevensegment.c}, \texttt{encoder\_7seg.c} & Digit heksadesimal tampil pada \textit{seven-segment display} \\ \hline
+		U7 & \texttt{encoder\_test.c}, \texttt{encoder\_7seg.c} & Arah putaran (CW/CCW) yang dibaca \textit{firmware} sesuai dengan arah putaran fisik pada \textit{encoder} \\ \hline
+		U8 & \texttt{oled\_test.c}, \texttt{oled\_stress.c} & Layar OLED SSD1306 berhasil diinisialisasi dan menampilkan data melalui I2C \textit{bit-bang}, termasuk setelah \textit{line} I2C diubah menjadi \textit{wired-AND} \\ \hline
+		U9 & \texttt{mul\_test.c} & 200 dari 200 operasi perkalian lulus \\ \hline
+	\end{tabular}
+	\normalsize
+	\vspace{0.5em}
+	\caption{Hasil Pengujian Fungsional pada \textit{Board}}
+	\label{Tab: Uji Fungsional}
+\end{table}
+
+Gambar \ref{fig:foto-fungsional} menunjukkan kondisi \textit{board} pada pengujian U5 sampai U8.
+
+% TODO F23: foto_encoder_7seg belum ada (encoder tidak dibawa saat pemotretan).
+\begin{figure}[H]
+	\centering
+	\begin{subfigure}[t]{0.48\linewidth}
+		\centering
+		\fotouji{\linewidth}{4.5cm}{foto_switch_led}{LED mengikuti \textit{slide switch}}
+		\caption{U5, \texttt{switch\_led.c}}
+	\end{subfigure}\hfill
+	\begin{subfigure}[t]{0.48\linewidth}
+		\centering
+		\fotouji{\linewidth}{4.5cm}{foto_sevensegment}{Digit pada \textit{seven-segment display}}
+		\caption{U6, \texttt{sevensegment.c}}
+	\end{subfigure}
+
+	\vspace{0.8em}
+	\begin{subfigure}[t]{0.48\linewidth}
+		\centering
+		\fotouji{\linewidth}{4.5cm}{foto_encoder_7seg}{\textit{Rotary encoder} dan \textit{seven-segment display}}
+		\caption{U7, \texttt{encoder\_7seg.c}}
+	\end{subfigure}\hfill
+	\begin{subfigure}[t]{0.48\linewidth}
+		\centering
+		\fotouji{\linewidth}{4.5cm}{foto_oled_bitbang}{OLED melalui I2C \textit{bit-bang}}
+		\caption{U8, \texttt{oled\_stress.c}}
+	\end{subfigure}
+	\caption{Kondisi \textit{Board} pada Pengujian U5 sampai U8}
+	\label{fig:foto-fungsional}
+\end{figure}
+
+Pada U6, dua \textit{nibble} dari \textit{byte} \texttt{gpio\_datanw} ditampilkan bergantian (\textit{time-multiplex}) dengan periode sekitar 1,3 ms per digit. Tampilan masih terbatas pada 2 dari 4 digit karena \textit{multiplexing} 4 digit belum diimplementasikan pada \textit{top module}. \textit{Counter} \texttt{sevensegment.c} pada foto U6 bernilai \texttt{0xCF}, sehingga LD0 sampai LD3, LD6, dan LD7 menyala dan dua digit kanan menampilkan ``CF''. Pada U8, kalibrasi \texttt{ihold()} telah dinaikkan 4$\times$ mengikuti kenaikan \textit{clock} I2C \textit{bit-bang} dari 12,5 MHz ke 50 MHz. Layar status \texttt{oled\_stress.c} menampilkan nomor ronde (RND), jumlah \textit{frame} yang telah dikirim (FRM), dan jumlah \textit{error} \textit{checksum} \textit{framebuffer} (ERR) dalam heksadesimal, dengan setiap ronde mengirim 20 \textit{frame}. Nilai RND \texttt{0001} dan FRM \texttt{0027} (39 \textit{frame}) pada foto menunjukkan bahwa satu ronde telah selesai dan ronde kedua sudah mengirim 19 \textit{frame} sebelum layar status, dengan ERR tetap \texttt{0000}.
+
+Pengujian U9 memakai \texttt{mul\_test.c}, yang menjalankan instruksi \texttt{mul}, \texttt{mulh}, \texttt{mulhsu}, dan \texttt{mulhu} melalui \textit{inline assembly} pada 50 pasang \textit{operand}, termasuk \textit{edge case} \texttt{0x80000000}, \texttt{0x7FFFFFFF}, dan \texttt{0xFFFFFFFF}. Nilai harapan untuk setiap operasi dihitung di komputer \textit{host}, dan hasilnya akan dilaporkan melalui UART. \textit{Firmware} akan mengulang seluruh vektor uji tanpa henti dan mengirim satu baris ringkasan pada setiap putaran. Selama 20 detik perekaman pada \textit{bitstream} final, \textit{output} UART memuat enam baris ringkasan yang identik, tanpa satu pun baris \texttt{FAIL}. Isi setiap baris ringkasan tersebut adalah sebagai berikut.
+
+{\small
+\begin{verbatim}
+MUL TEST: 000000C8/000000C8 operasi LULUS
+\end{verbatim}
+}
+
+Nilai \texttt{0xC8} sama dengan 200, sehingga seluruh 200 operasi lulus pada setiap putaran dengan \textit{clock core} 50 MHz.
+
+Jalur data yang dilalui setiap pengujian dirangkum pada Tabel \ref{Tab: Jalur Data Fungsional}. Pada seluruh pengujian, instruksi \textit{firmware} diambil oleh \texttt{MEMORY\_INTERFACE.v} dari \textit{slave} 0 (RAM 64 KB) melalui \texttt{axi4\_interconnect.v}. Akses ke periferal terjadi ketika \textit{firmware} menjalankan \texttt{lw} atau \texttt{sw} pada \textit{address} periferal. Untuk \texttt{lw}, \texttt{MEMORY\_INTERFACE.v} mengirim \textit{address} melalui \textit{channel} AR, \textit{interconnect} memilih \textit{slave} berdasarkan \textit{address} tersebut, lalu \textit{slave} mengembalikan data melalui \textit{channel} R. Untuk \texttt{sw}, \textit{address} dan data dikirim melalui \textit{channel} AW dan W, lalu \textit{slave} menjawab melalui \textit{channel} B.
+
+\begin{table}[H]
+	\centering
+	\footnotesize
+	\setlength{\tabcolsep}{4pt}
+	\begin{tabular}{|c|p{2.6cm}|p{2.3cm}|p{1.7cm}|p{4.2cm}|p{1.5cm}|}
+		\hline
+		\textbf{ID} & \textbf{Akses \textit{firmware}} & \textbf{\textit{Address}} & \textbf{\textit{Slave}} & \textbf{Blok \textit{hardware} yang aktif} & \textbf{\textit{Output}} \\ \hline
+		U5 & \raggedright \texttt{lw} SW$i$, \texttt{sw} LD$i$ & \raggedright \texttt{0x30000}--\texttt{0x3001C} & \raggedright 3 (GPIO \textit{bank} 1) & \raggedright \textit{Synchronizer} \textit{switch}, \textit{read path} dan \textit{write path} GPIO & LED \tabularnewline \hline
+		U6 & \raggedright \texttt{sw} LD$i$ & \raggedright \texttt{0x30000}--\texttt{0x3001C} & \raggedright 3 (GPIO \textit{bank} 1) & \raggedright \textit{Write path} GPIO, dekoder dan \textit{multiplexing seven-segment} pada \texttt{basys3\_top.v} & \raggedright \textit{Seven-segment}, LED \tabularnewline \hline
+		U7 & \raggedright \texttt{lw} CLK dan DT, \texttt{sw} LD$i$ & \raggedright \texttt{0x60000}, \texttt{0x60004}, \texttt{0x30000}--\texttt{0x3001C} & \raggedright 6 dan 3 & \raggedright \textit{Synchronizer} \textit{encoder}, \textit{read path} GPIO \textit{bank} 2, \textit{write path} GPIO \textit{bank} 1 & \raggedright \textit{Seven-segment}, LED \tabularnewline \hline
+		U8 & \raggedright \texttt{sw} SCL dan SDA & \raggedright \texttt{0x60000}, \texttt{0x60004} & \raggedright 6 (GPIO \textit{bank} 2) & \raggedright \textit{Write path} GPIO, \textit{open-drain} \textit{wired-AND} dengan \texttt{i2c\_master.v} & OLED \tabularnewline \hline
+		U9 & \raggedright \texttt{mul}, \texttt{mulh}, \texttt{mulhsu}, \texttt{mulhu}, lalu \texttt{sw} ke UART & \raggedright \texttt{0x50000} (hanya untuk laporan) & \raggedright 5 (UART) & \raggedright \texttt{DECO\_INSTR.v}, \texttt{MULT.v}, \textit{write-back} ke \texttt{REG\_FILE.v}, \texttt{uart.v} & UART \tabularnewline \hline
+	\end{tabular}
+	\normalsize
+	\vspace{0.5em}
+	\caption{Jalur Data pada Pengujian U5 sampai U9}
+	\label{Tab: Jalur Data Fungsional}
+\end{table}
+
+Pada U5, \texttt{switch\_led.c} membaca SW$i$ dari \textit{address} \texttt{0x30000} $+\,4i$, lalu menuliskan nilainya ke LD$i$ pada \textit{address} yang sama. LED yang mengikuti \textit{switch} menunjukkan bahwa transaksi baca dan tulis ke \textit{slave} 3 berjalan pada kedelapan \textit{offset}, termasuk \textit{synchronizer} pada \textit{input switch}. U6 memakai \textit{write path} yang sama, tetapi nilai \texttt{gpio\_datanw} juga diteruskan ke dekoder \textit{seven-segment} pada \texttt{basys3\_top.v}. Pada U7, \texttt{encoder\_7seg.c} membaca CLK dan DT dari \textit{slave} 6, menentukan arah putaran di \textit{firmware}, lalu menuliskan nilai \textit{counter} ke \textit{slave} 3. Arah putaran yang terbaca benar menunjukkan bahwa dua \textit{slave} GPIO dapat diakses bergantian dalam satu program. U8 hanya memakai \textit{write path} ke \textit{slave} 6, karena SCL dan SDA dibangkitkan dengan menulis nilai 0 atau 1 secara berurutan dari \textit{firmware}. \textit{Bit acknowledge} dari OLED tidak dibaca, sehingga keberhasilan U8 dinilai dari tampilan layar dan nilai ERR. Berbeda dari keempat pengujian tersebut, perhitungan pada U9 tidak melibatkan periferal. Instruksi perkalian didekode oleh \texttt{DECO\_INSTR.v}, dikerjakan oleh \texttt{MULT.v}, lalu hasilnya ditulis ke \texttt{REG\_FILE.v} melalui \textit{bus} \texttt{rd}, dan UART hanya dipakai untuk mengirim hasilnya ke komputer \textit{host}.
+
+Hasil U5 sampai U9 memenuhi kriteria analisis fungsional pada Subbab \ref{subsec:analisis-fungsional} Bab III. LED, \textit{switch}, \textit{seven-segment display}, \textit{rotary encoder} KY-040, dan layar OLED bekerja sesuai dengan \textit{firmware} uji, dan seluruh 200 operasi perkalian lulus. Keterbatasan yang tersisa adalah \textit{seven-segment display} yang baru memakai 2 dari 4 digit. Dengan hasil tersebut, bagian kebenaran fungsional dari evaluasi pada tujuan pertama di Subbab \ref{sec:tujuan-penelitian} telah terjawab.
+
+\section{Pengujian \textit{Resource Utilization} dan \textit{Fmax}}
+\label{sec:fmax}
+% Tujuan 1 (evaluasi kuantitatif): U10-U12. Dulu tujuan 4, dihapus 2026-11-23.
+
+Kecuali pengujian U11, seluruh angka pada subbab ini diambil dari desain akhir, yaitu RAM 64 KB, delapan \textit{slave} AXI4-Lite termasuk UART dan I2C \textit{controller}, serta \textit{clock core} 50 MHz.
+
+\subsection{\textit{Resource Utilization} (U10)}
+\label{subsec:uji-resource}
+
+\subsubsection{Desain Akhir}
+\label{subsec:resource-akhir}
+
+\textit{Resource utilization} desain akhir diambil dari laporan \texttt{stat} Yosys 0.38 (\texttt{synth\_xilinx}) dan ditunjukkan pada Tabel \ref{Tab: Utilisasi Resource}. Jumlah LUT adalah total \textit{cell} LUT2--LUT6 ditambah 175 \textit{cell} INV, yang pada Artix-7 juga diimplementasikan sebagai LUT. Untuk desain yang sama, laporan \textit{place-and-route} nextpnr-xilinx mencatat 4353 LUT karena cara penghitungannya berbeda, sehingga angka dari nextpnr-xilinx tersebut tidak dipakai pada perbandingan di bab ini.
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{|l|r|r|r|}
+		\hline
+		\textbf{\textit{Resource}} & \textbf{Terpakai} & \textbf{Tersedia} & \textbf{Persentase} \\
+		\hline
+		LUT & 2730 & 20.800 & 13,1\% \\ \hline
+		FF & 1655 & 41.600 & 4,0\% \\ \hline
+		RAMB36E1 & 16 & 50 & 32,0\% \\ \hline
+		DSP48E1 & 0 & 90 & 0,0\% \\ \hline
+	\end{tabular}
+	\vspace{0.5em}
+	\caption{\textit{Resource Utilization} Desain Akhir pada Xilinx Artix-7 XC7A35T (RAM 64 KB, 50 MHz)}
+	\label{Tab: Utilisasi Resource}
+\end{table}
+
+Selain \textit{resource} pada Tabel \ref{Tab: Utilisasi Resource}, desain akhir memakai 252 CARRY4 dan 9 \textit{cell} LUTRAM (8 RAM32M dan 1 SRL16E). Dari 1655 FF, sebanyak 48 FF (46 \texttt{FDRE\_1} dan 2 \texttt{FDSE\_1}) bekerja pada \textit{falling edge} karena berasal dari konstruksi \texttt{always @(negedge CLK)} pada \texttt{AXI\_SP32B1024.v}. Memori 64 KB tersebut dipetakan ke 16 RAMB36E1, masing-masing dikonfigurasi sebagai 16.384 \textit{word} $\times$ 2 \textit{bit}. Keenam belas \textit{block} tersebut bersama-sama membentuk lebar data 32 \textit{bit}, sehingga tidak diperlukan \textit{multiplexer} pada \textit{output} memori. Dengan pemakaian sekitar 13\% LUT dan 32\% BRAM pada XC7A35T, ruang untuk periferal tambahan pada desain akhir masih besar.
+
+Jumlah DSP48 bernilai nol karena \texttt{MULT.v} diimplementasikan sebagai \textit{multiplier} Karatsuba dengan tiga \textit{Booth multiplier} iteratif yang hanya memakai penjumlahan dan \textit{shift}, tanpa operator perkalian Verilog, sehingga Yosys akan memetakannya ke LUT, FF, dan CARRY4. Modul tersebut tetap ada pada desain akhir, terlihat dari \textit{cell} milik \texttt{MULT\_inst} pada log sintesis. Pada rincian per submodul di Tabel \ref{Tab: Resource Submodul Core}, \texttt{MULT.v} memakai 779 LUT, 248 FF, 103 CARRY4, dan 0 DSP48. Verifikasi fungsional \texttt{MULT.v} dibahas pada pengujian U9 (Subbab \ref{sec:hasil-fungsional}).
+
+\subsubsection{Rincian Submodul \textit{Core}}
+\label{subsec:resource-core}
+
+Untuk melihat sebaran \textit{resource} di dalam \textit{core}, \texttt{mriscvcore.v} disintesis secara \textit{standalone} menggunakan Yosys 0.38 (\texttt{synth\_xilinx -flatten -abc9 -noiopad -arch xc7}). Setiap modul fungsional diberi atribut \texttt{keep\_hierarchy} agar batas modulnya tidak dilebur saat \textit{flattening}, sehingga \textit{cell} hasil sintesis dapat dihitung per modul. Jumlah LUT dihitung dengan cara yang sama seperti Tabel \ref{Tab: Utilisasi Resource}. Hasilnya ditunjukkan pada Tabel \ref{Tab: Resource Submodul Core} dan diurutkan dari pemakaian LUT terbesar.
+
+\begin{table}[H]
+	\centering
+	\setlength{\tabcolsep}{5pt}
+	\begin{tabular}{|p{4.6cm}|c|c|c|c|c|}
+		\hline
+		\textbf{Modul} & \textbf{LUT} & \textbf{FF} & \textbf{CARRY4} & \textbf{LUTRAM} & \textbf{Proporsi LUT} \\
+		\hline
+		\texttt{MULT.v} & 779 & 248 & 103 & 0 & 32,0\% \\ \hline
+		\texttt{ALU.v} & 505 & 302 & 25 & 0 & 20,7\% \\ \hline
+		\texttt{UTILITY.v} & 385 & 256 & 80 & 0 & 15,8\% \\ \hline
+		\texttt{IRQ.v} & 312 & 425 & 32 & 0 & 12,8\% \\ \hline
+		\texttt{DECO\_INSTR.v} & 191 & 44 & 0 & 0 & 7,8\% \\ \hline
+		\texttt{MEMORY\_INTERFACE.v} & 187 & 75 & 8 & 0 & 7,7\% \\ \hline
+		\raggedright Logika lain pada \texttt{mriscvcore.v} & 38 & 0 & 0 & 0 & 1,6\% \\ \hline
+		\texttt{FSM.v} & 32 & 14 & 0 & 0 & 1,3\% \\ \hline
+		\texttt{REG\_FILE.v} & 8 & 64 & 0 & 8 & 0,3\% \\ \hline
+		\textbf{Total} & \textbf{2437} & \textbf{1428} & \textbf{248} & \textbf{8} & \textbf{100\%} \\ \hline
+	\end{tabular}
+	\vspace{0.5em}
+	\caption{\textit{Resource Utilization} per Submodul \texttt{mriscvcore.v} (Sintesis \textit{Standalone} dengan \texttt{keep\_hierarchy})}
+	\label{Tab: Resource Submodul Core}
+\end{table}
+
+Total pada Tabel \ref{Tab: Resource Submodul Core} adalah 2437 LUT dan 1428 FF. Angka ini lebih besar daripada hasil sintesis \textit{core} tanpa \texttt{keep\_hierarchy} pada Tabel \ref{Tab: Perbandingan Kuantitatif}, yaitu 1983 LUT dan 1002 FF, dengan selisih 454 LUT (22,9\%) dan 426 FF (42,5\%). Selisih tersebut muncul karena \texttt{keep\_hierarchy} akan mencegah Yosys untuk mengoptimasi logika melewati batas modul. Logika yang bergantung pada \textit{input} bernilai konstan, misalnya, akan tetap dipertahankan di dalam modulnya, begitu pula logika yang \textit{output}-nya tidak dipakai oleh modul lain. Karena itu, angka per modul pada tabel ini lebih tepat dibaca sebagai proporsi antarmodul daripada sebagai pemakaian absolut pada desain akhir.
+
+\texttt{MULT.v} adalah submodul terbesar dengan 32,0\% LUT dan 103 dari 248 CARRY4. Pemakaian ini sejalan dengan tiga \textit{Booth multiplier} dan penjumlahan Karatsuba yang seluruh logikanya dipetakan ke LUT dan rantai CARRY4 tanpa DSP48. \texttt{ALU.v} berada di urutan kedua dengan 20,7\% LUT. Sebaliknya, \texttt{REG\_FILE.v} hanya memakai 8 LUT karena isi 32 register 32-\textit{bit} disimpan pada 8 \textit{cell} LUTRAM (RAM32M), bukan pada 1024 FF.
+
+\subsubsection{Periferal UART dan I2C}
+\label{subsec:resource-uart-i2c}
+
+Sama seperti pada \textit{core}, biaya \textit{resource} kedua periferal baru diukur dengan sintesis \textit{standalone} setiap modul menggunakan Yosys 0.38 (\texttt{synth\_xilinx -flatten -abc9 -noiopad -arch xc7}) dengan nilai parameter yang sama seperti pada instansiasi di \texttt{impl\_axi.v}, dan jumlah LUT-nya juga dihitung dengan cara yang sama seperti Tabel \ref{Tab: Utilisasi Resource}. Tabel \ref{Tab: Resource Modul UART I2C} memuat hasil sintesis kedua modul tersebut.
+
+\begin{table}[H]
+	\centering
+	\begin{tabular}{|l|c|c|c|c|}
+		\hline
+		\textbf{Modul} & \textbf{LUT} & \textbf{FF} & \textbf{CARRY4} & \textbf{BRAM} \\
+		\hline
+		\texttt{uart.v} & 161 & 161 & 19 & 0 \\ \hline
+		\texttt{i2c\_master.v} & 122 & 100 & 10 & 0 \\ \hline
+		\textbf{Total} & \textbf{283} & \textbf{261} & \textbf{29} & \textbf{0} \\ \hline
+		Proporsi terhadap desain akhir & 10,4\% & 15,8\% & 11,5\% & 0\% \\ \hline
+	\end{tabular}
+	\vspace{0.5em}
+	\caption{\textit{Resource Utilization} Modul UART dan I2C (Sintesis \textit{Standalone})}
+	\label{Tab: Resource Modul UART I2C}
+\end{table}
+
+Kedua periferal bersama-sama memakai 283 LUT dan 261 FF, atau sekitar 10,4\% LUT dan 15,8\% FF dari desain akhir, tanpa BRAM maupun DSP48. Proporsi FF lebih besar daripada proporsi LUT karena kedua modul tersebut banyak memakai register. Pada \texttt{uart.v}, misalnya, terdapat register \textit{shift} data, \textit{counter} untuk \textit{baud divider}, register BAUDDIV beserta nilai turunannya, dan register \textit{handshake} AXI. Angka ini tidak mencakup logika integrasi lain, seperti perluasan \textit{decoder} dan \textit{multiplexer} pada \texttt{axi4\_interconnect.v}, instansiasi \texttt{completogpio.v} untuk GPIO \textit{bank} 2, dan logika \textit{bus reset}.
+
+\subsection{\textit{Repeatability} (U11)}
+\label{subsec:eksperimen-a}
+
+% TODO E20: jalankan ulang pada desain akhir (RAM 64 KB, --freq 50, n=5) lalu ganti tabel dan paragraf ini.
+Sebelum UART dan I2C ditambahkan, pengujian ini dijalankan pada dua konfigurasi, yaitu RAM 4 KB dengan \textit{clock} 1,5625 MHz dan RAM 32 KB dengan \textit{clock} 50 MHz, menggunakan target frekuensi \textit{default} nextpnr-xilinx. Proses \texttt{make synth} dijalankan lima kali per konfigurasi tanpa mengubah RTL, dengan \texttt{make clean} sebelum setiap \textit{run} agar Yosys dan nextpnr-xilinx benar-benar dijalankan ulang. Hasilnya ditunjukkan pada Tabel \ref{Tab: Repeatability Fmax}.
+
+\begin{table}[h]
+	\centering
+	\begin{tabular}{|l|c|c|c|}
+		\hline
+		\textbf{Konfigurasi} & \textbf{\textit{n}} & \textbf{\textit{Fmax} Rata-rata (MHz)} & \textbf{Std. Dev. (MHz)} \\
+		\hline
+		RAM 4 KB, \textit{clock} 1,5625 MHz & 5 & 66,16 & 0,00 \\ \hline
+		RAM 32 KB, \textit{clock} 50 MHz & 5 & 67,57 & 0,00 \\ \hline
+	\end{tabular}
+	\vspace{0.5em}
+	\caption{Hasil Pengujian \textit{Repeatability} Sintesis ($n=5$ per konfigurasi)}
+	\label{Tab: Repeatability Fmax}
+\end{table}
+
+Standar deviasi bernilai nol karena kelima \textit{run} pada setiap konfigurasi menghasilkan \textit{Fmax} yang identik. Dengan RTL, \textit{constraint}, dan \textit{seed default} yang sama, \texttt{nextpnr-xilinx} bersifat deterministik dan akan selalu menghasilkan \textit{place-and-route} yang sama. \textit{Resource utilization} juga identik pada kelima \textit{run}.
+
+\subsection{Sensitivitas \textit{Seed} (U12)}
+\label{subsec:eksperimen-b}
+
+Berbeda dari U11, pengujian ini dijalankan pada desain akhir dengan \textit{netlist} Yosys yang hanya dihasilkan satu kali, lalu dipakai ulang untuk 20 \textit{run} \texttt{nextpnr-xilinx} dengan target \texttt{-{}-freq 50} dan nilai \texttt{-{}-seed} eksplisit 1 sampai 20. Dengan cara tersebut, perbedaan hasil hanya akan berasal dari proses \textit{placement} dan \textit{routing}. Nilai \textit{Fmax} untuk setiap \textit{seed} tercantum pada Tabel \ref{Tab: Sensitivitas Seed}.
+
+\begin{table}[h]
+	\centering
+	\begin{tabular}{|c|c||c|c|}
+		\hline
+		\textbf{\textit{Seed}} & \textbf{\textit{Fmax} (MHz)} & \textbf{\textit{Seed}} & \textbf{\textit{Fmax} (MHz)} \\
+		\hline
+		1 & 65,74 & 11 & 67,83 \\ \hline
+		2 & 67,33 & 12 & 66,27 \\ \hline
+		3 & 66,82 & 13 & 64,86 \\ \hline
+		4 & 64,83 & 14 & 63,35 \\ \hline
+		5 & 62,58 & 15 & 69,44 \\ \hline
+		6 & 67,68 & 16 & 59,55 \\ \hline
+		7 & 64,20 & 17 & 61,50 \\ \hline
+		8 & 64,32 & 18 & 59,62 \\ \hline
+		9 & 63,05 & 19 & 64,72 \\ \hline
+		10 & 68,09 & 20 & 66,53 \\ \hline
+	\end{tabular}
+	\vspace{0.5em}
+	\caption{Sensitivitas \textit{Fmax} terhadap Nilai \textit{Seed} \texttt{nextpnr-xilinx} (Desain Akhir, Target 50 MHz)}
+	\label{Tab: Sensitivitas Seed}
+\end{table}
+
+\begin{figure}[H]
+	\centering
+	\begin{tikzpicture}
+		\begin{axis}[
+			width=\textwidth, height=6.5cm,
+			ybar, bar width=9pt,
+			xmin=0.3, xmax=20.7, ymin=0, ymax=80,
+			xtick={1,...,20}, ytick={0,10,...,80},
+			xlabel={\textit{Seed}}, ylabel={\textit{Fmax} (MHz)},
+			ticklabel style={font=\footnotesize}, label style={font=\small},
+			ymajorgrids, grid style={gray!30},
+			/pgf/number format/use comma,
+			legend style={font=\footnotesize, at={(0.5,1.03)}, anchor=south, legend columns=3, draw=none, /tikz/every even column/.append style={column sep=0.6cm}},
+			legend cell align=left,
+		]
+			\addplot[fill=gray!50, draw=black] coordinates {
+				(1,65.74) (2,67.33) (3,66.82) (4,64.83) (5,62.58)
+				(6,67.68) (7,64.20) (8,64.32) (9,63.05) (10,68.09)
+				(11,67.83) (12,66.27) (13,64.86) (14,63.35) (15,69.44)
+				(16,59.55) (17,61.50) (18,59.62) (19,64.72) (20,66.53)};
+			\addlegendentry{\textit{Fmax} per \textit{seed}}
+			\addplot[sharp plot, red, thick, dashed, forget plot] coordinates {(0.3,50) (20.7,50)};
+			\addplot[sharp plot, black, thin, densely dotted, forget plot] coordinates {(0.3,64.92) (20.7,64.92)};
+			\addlegendimage{line legend, red, thick, dashed}
+			\addlegendentry{Target 50 MHz}
+			\addlegendimage{line legend, black, thin, densely dotted}
+			\addlegendentry{Rata-rata 64,92 MHz}
+		\end{axis}
+	\end{tikzpicture}
+	\caption{\textit{Fmax} Desain Akhir untuk 20 Nilai \textit{Seed} \texttt{nextpnr-xilinx} terhadap Target 50 MHz}
+	\label{fig:fmax-seed}
+\end{figure}
+
+Gambar \ref{fig:fmax-seed} menyajikan data yang sama dalam bentuk grafik batang. Rata-rata \textit{Fmax} dari 20 \textit{seed} tersebut adalah 64,92 MHz dengan standar deviasi sampel 2,73 MHz ($\approx$4,2\% dari rata-rata) dan median 64,85 MHz. Nilainya berkisar dari 59,55 MHz (\textit{seed} 16) sampai 69,44 MHz (\textit{seed} 15), dengan selisih 9,89 MHz atau $\approx$15,2\% dari rata-rata. Variasi ini menunjukkan bahwa algoritma \textit{placer} (\textit{simulated annealing}) pada \texttt{nextpnr-xilinx} bersifat stokastik terhadap nilai \textit{seed} eksplisit \cite{darvishi2026pipeline}, sedangkan pengujian U11 memakai \textit{seed default} yang tetap.
+
+Dari 20 \textit{seed} yang diuji, tidak ada satu pun yang gagal memenuhi target 50 MHz (\texttt{PASS at 50.00 MHz}). Pada \textit{seed} terburuk, \textit{Fmax} masih 1,19$\times$ \textit{clock core}, sedangkan \textit{seed} terbaik mencapai 1,39$\times$. Jumlah 20 \textit{seed} memang belum dapat mewakili seluruh kemungkinan nilai \textit{seed}, tetapi dari hasil tersebut terlihat bahwa margin terhadap 50 MHz tidak hanya bergantung pada satu \textit{seed} tertentu. Desain akhir sudah memuat UART dan I2C \textit{controller}, sehingga hasil ini juga menunjukkan bahwa \textit{operating frequency} 50 MHz tetap terpenuhi setelah kedua periferal tersebut ditambahkan.
+
+Untuk menghasilkan \textit{bitstream} final, \textit{seed} 15 kemudian dikunci pada Makefile. Saat \textit{place-and-route} diulang, \textit{seed} 15 menghasilkan 69,44 MHz dan \textit{seed} 17 melalui \texttt{make synth} menghasilkan 61,50 MHz. Keduanya identik dengan hasil \textit{sweep}, sesuai dengan sifat deterministik pada pengujian U11. Pada \textit{run} \textit{seed} 15, laporan pertama nextpnr-xilinx mencatat 48,20 MHz (\texttt{FAIL}), tetapi angka tersebut adalah estimasi sebelum \textit{routing}. Sesuai Subbab \ref{subsec:analisis-kuantitatif} Bab III, nilai yang dipakai adalah laporan kedua.
+
+Pada \textit{seed} 15, \textit{critical path} yang dilaporkan nextpnr-xilinx berada di dalam \texttt{MULT.v} dengan total \textit{delay} 14,4 ns, sesuai dengan \textit{Fmax} 69,44 MHz. Seperti diuraikan pada Subbab \ref{subsec:struktur-internal-mriscvcore} Bab III, \texttt{MULT.v} menggabungkan tiga hasil parsial dari tiga \textit{Booth multiplier} iteratif dengan metode Karatsuba. \textit{Path} tersebut berawal dari register \textit{state} pada salah satu FSM \textit{Booth multiplier} (\textit{instance} \texttt{u3}). Dari register tersebut, sinyal melewati beberapa \textit{carry chain} CARRY4 yang dibentuk Yosys dari penjumlahan hasil parsial Karatsuba, lalu melewati negasi \textit{two's complement} (\texttt{\textasciitilde Out+1}) untuk hasil bertanda, sebelum berakhir pada register hasil \texttt{rdu}. Seluruh penjumlahan tersebut dikerjakan dalam satu \textit{clock cycle} setelah ketiga \textit{Booth multiplier} selesai, sehingga \textit{path}-nya menjadi panjang. Dari 14,4 ns tersebut, 4,3 ns berasal dari \textit{logic delay} dan 10,1 ns dari \textit{routing delay}, karena sel-sel pada \textit{path} ini tersebar pada beberapa \textit{tile} yang berjauhan. \textit{Path} ini tetap ada walaupun \textit{firmware default} dikompilasi tanpa instruksi perkalian, karena \texttt{MULT.v} selalu ikut disintesis. Hasil ini juga sejalan dengan pemakaian 103 dari 248 CARRY4 oleh \texttt{MULT.v} pada Tabel \ref{Tab: Resource Submodul Core}. Jika \textit{Fmax} perlu dinaikkan, \textit{pipeline register} dapat ditambahkan di antara penjumlahan hasil parsial dan negasi tersebut.
+
+\textit{Seed} 13 memberi \textit{Fmax} tertinggi (66,28 MHz) pada konfigurasi sebelum I2C \textit{controller} ditambahkan, tetapi pada desain akhir hanya menghasilkan 64,86 MHz, hampir sama dengan rata-rata \textit{sweep}. Karena \textit{seed} terbaik dapat berubah ketika RTL berubah, \textit{sweep seed} perlu diulang setiap kali RTL diubah.
+
+\subsection{Batasan Analisis \textit{Timing}}
+\label{subsec:batasan-timing}
+
+Setidaknya pada \textit{seed} 15, target frekuensi pada \textit{place-and-route} tidak memengaruhi \textit{Fmax} yang dilaporkan. Saat \textit{place-and-route} diulang dengan \textit{seed} 15 dan target 100 MHz (\texttt{-{}-freq 100}), \textit{placement}, \textit{routing}, dan \textit{critical path} yang dihasilkan sama dengan target 50 MHz, sehingga \textit{Fmax}-nya juga sama, yaitu 69,44 MHz. Perbedaannya hanya pada status akhir: nextpnr-xilinx melaporkan \texttt{FAIL at 100.00 MHz} dan proses \textit{build} berhenti dengan \textit{error}, sehingga \textit{bitstream} tidak akan dihasilkan.
+
+Nilai \textit{Fmax} pada subbab ini belum dapat dianggap sebagai hasil \textit{timing sign-off} karena dua hal. Pertama, analisis \textit{timing} pada nextpnr-xilinx tidak mencakup \textit{port} BRAM dan \textit{write port} LUTRAM, sehingga \textit{path} menuju dan dari 16 RAMB36E1 tidak akan tercermin pada angka \textit{Fmax}. Kedua, nextpnr-xilinx memodelkan seluruh \textit{flip-flop} sebagai \textit{rising edge}. Sebanyak 48 \textit{flip-flop negedge} pada \texttt{AXI\_SP32B1024.v} dianalisis dengan batas waktu satu periode penuh, padahal sinyal \texttt{A}, \texttt{CEN}, dan \texttt{WEN} yang dihasilkannya hanya memiliki waktu setengah periode, sekitar 10 ns pada 50 MHz, untuk mencapai BRAM.
+
+Pada RAM 64 KB, sinyal \texttt{A}, \texttt{CEN}, dan \texttt{WEN} menuju 16 RAMB36E1, dua kali lipat dibanding konfigurasi RAM 32 KB. \textit{Path} tersebut paling terdampak oleh kenaikan kapasitas memori, tetapi tidak tercermin pada laporan \textit{timing} nextpnr-xilinx.
+
+Untuk melihat pengaruh kedua batasan tersebut, desain akhir yang sama juga diimplementasikan dengan Vivado 2025.1, yang memodelkan BRAM dan \textit{flip-flop negedge} (Subbab \ref{subsec:analisis-kuantitatif} Bab III). Seluruh \textit{timing constraint} pada \textit{clock core} 50 MHz terpenuhi dengan WNS +1,382 ns. \textit{Critical path}-nya merupakan \textit{path} setengah periode, yaitu dari \texttt{counter\_wrequests\_reg} pada \texttt{axi4\_interconnect.v} menuju \textit{enable} register \textit{negedge} \texttt{DP\_reg} pada \texttt{AXI\_SP32B1024.v}, dengan batas waktu 10 ns. Berdasarkan Persamaan \ref{eq:fmax-vivado} Bab III, \textit{Fmax} desain akhir pada Vivado adalah 58,02 MHz. Jika hanya \textit{path} satu periode yang dihitung, \textit{Fmax}-nya menjadi 72,26 MHz, sehingga pada analisis Vivado \textit{Fmax} dibatasi oleh \textit{path} menuju \textit{flip-flop negedge}. Nilai 58,02 MHz ini lebih rendah daripada seluruh hasil 20 \textit{seed} nextpnr-xilinx pada pengujian U12, yaitu 59,55 sampai 69,44 MHz. Hasil Vivado berasal dari \textit{placement} dan \textit{routing} yang berbeda dengan \textit{bitstream} openXC7, sehingga angka ini tidak dapat dipakai langsung sebagai \textit{Fmax} \textit{bitstream} final, tetapi menunjukkan bahwa \textit{Fmax} dari nextpnr-xilinx cenderung lebih tinggi daripada batas sebenarnya. Karena itu, kebenaran desain pada 50 MHz perlu dikonfirmasi dengan pengujian fungsional di \textit{board} menggunakan \textit{bitstream} final (Subbab \ref{sec:hasil-fungsional}).
+% TODO E21: setelah uji board bitstream final selesai, tambahkan hasilnya di sini (uart_stress, mul_test, firmware besar).
+
+Secara singkat, pengujian U10 sampai U12 menunjukkan bahwa desain akhir memakai 2730 LUT (13,1\%), 1655 FF (4,0\%), 16 RAMB36E1 (32,0\%), dan 0 DSP48E1 pada XC7A35T. Seluruh 20 \textit{seed} memenuhi target 50 MHz dengan \textit{Fmax} 59,55 sampai 69,44 MHz, walaupun nilai ini memiliki batasan yang diuraikan pada Subbab \ref{subsec:batasan-timing}. Jika \textit{path} menuju \textit{flip-flop negedge} ikut dianalisis, seperti pada Vivado, \textit{Fmax} desain akhir adalah 58,02 MHz dan target 50 MHz tetap terpenuhi. Bersama hasil pengujian fungsional pada Subbab \ref{sec:hasil-fungsional}, data ini melengkapi jawaban atas tujuan pertama pada Subbab \ref{sec:tujuan-penelitian}.
+
+\section{Perbandingan dengan Penelitian Terdahulu}
+\label{sec:perbandingan}
+
+Tim pengembang mriscv (\texttt{onchipuis}) telah mengimplementasikan \textit{soft-core} ini pada FPGA melalui \textit{repository} \texttt{mriscv\_vivado}, dengan \textit{board} Nexys 4 DDR berbasis Xilinx Artix-7 XC7A100T dan \textit{toolchain} Vivado 2016.4 yang bersifat \textit{proprietary}. Tabel \ref{Tab: Perbandingan mriscv_vivado} membandingkan karakteristik implementasi tersebut dengan penelitian ini.
+
+\begin{table}[h]
+	\centering
+	\begin{tabular}{|l|p{5cm}|p{5cm}|}
+		\hline
+		\textbf{Aspek} & \textbf{\texttt{mriscv\_vivado}} & \textbf{Penelitian Ini} \\
+		\hline
+		FPGA & Nexys 4 DDR, XC7A100T (3$\times$ lebih besar) & Basys3, XC7A35T \\ \hline
+		\textit{Toolchain} & Vivado \textit{proprietary} & Sepenuhnya \textit{open-source} (Yosys, nextpnr-xilinx, openXC7) \\ \hline
+		Memori & BRAM + DDR2 eksternal & BRAM 64 KB \\ \hline
+		\textit{Program loading} & \texttt{write\_cfgmem} (digabung dalam satu \textit{file} \texttt{.mcs}) & SPI \textit{runtime loader} (independen dari \textit{bitstream}) \\ \hline
+		Periferal & +UART, xADC, DAC fungsional, DDR2 & GPIO (2 \textit{bank}), UART dengan \textit{baud rate} yang dapat diubah saat \textit{runtime}, \textit{hardware} I2C \textit{controller}, OLED, \textit{rotary encoder} \\ \hline
+		\textit{Linker} & \texttt{-nostdlib -lgcc} & \texttt{-nostdlib} (\textit{default}). \texttt{-lgcc} terverifikasi dapat ditambahkan untuk operasi pembagian \\ \hline
+	\end{tabular}
+	\vspace{0.5em}
+	\caption{Perbandingan Karakteristik Implementasi dengan \texttt{mriscv\_vivado}}
+	\label{Tab: Perbandingan mriscv_vivado}
+\end{table}
+
+Perbedaan utama kedua implementasi ada pada mekanisme \textit{program loading}. \texttt{mriscv\_vivado} menggabungkan \textit{bitstream} dan \textit{firmware} ke dalam satu \textit{file} \texttt{.mcs} melalui \texttt{write\_cfgmem}, sehingga setiap perubahan \textit{firmware} menuntut pembuatan ulang seluruh \textit{configuration file}. Pada penelitian ini, SPI \textit{runtime loader} (Subbab \ref{sec:firmware-spi}) memisahkan kedua proses tersebut. Program dapat diganti tanpa sintesis maupun \textit{flashing} ulang FPGA, sehingga \textit{iteration cycle} pengembangan \textit{firmware} akan lebih singkat.
+
+Tim \texttt{onchipuis} juga menulis ulang modul RAM untuk \textit{port} Vivado dengan \textit{template} Xilinx \texttt{xilinx\_single\_port\_ram\_write\_first} (mode \textit{write-first}), sedangkan \texttt{SP32B1024.v} pada penelitian ini (Subbab \ref{subsec:sp32b1024} Bab III) memakai mode \textit{read-old-data}. Kedua implementasi sama-sama harus menyediakan modul memori sendiri, yang menunjukkan bahwa modul memori memang tidak tersedia pada rilis \textit{open-source} mriscv untuk target FPGA mana pun. Kekurangan tersebut tidak berkaitan dengan \textit{open-source toolchain} yang dipakai pada penelitian ini.
+
+% Data pembanding diperiksa ke PDF sumber di References/ (2026-11-10). Skripsi teman tidak dipakai sesuai keputusan penulis.
+% Baris core: synth_tristate_20261031_161539/lokal_stat.txt (LUT2-6 + INV, tanpa LUT1), RTL core tidak berubah sampai HEAD.
+Perbandingan kuantitatif dengan \textit{soft-core} RISC-V lain pada FPGA ditunjukkan pada Tabel \ref{Tab: Perbandingan Kuantitatif}. Data pembanding diambil dari publikasi yang diuraikan pada Bab II. Penelitian ini ditampilkan dalam dua baris, yaitu desain akhir pada Tabel \ref{Tab: Utilisasi Resource} dan \texttt{mriscvcore} yang disintesis secara \textit{standalone} dengan Yosys.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{|p{2.6cm}|p{2.9cm}|p{1.8cm}|p{2.4cm}|c|c|p{1.9cm}|}
+	\caption{Perbandingan Kuantitatif dengan \textit{Soft-core} RISC-V Lain pada FPGA}
+	\label{Tab: Perbandingan Kuantitatif} \\
+	\hline
+	\textbf{Penelitian} & \raggedright \textbf{Arsitektur} & \raggedright \textbf{Cakupan} & \raggedright \textbf{FPGA} & \textbf{LUT} & \textbf{FF} & \raggedright \textbf{Frekuensi (MHz)} \tabularnewline
+	\hline
+	\endfirsthead
+	\hline
+	\textbf{Penelitian} & \raggedright \textbf{Arsitektur} & \raggedright \textbf{Cakupan} & \raggedright \textbf{FPGA} & \textbf{LUT} & \textbf{FF} & \raggedright \textbf{Frekuensi (MHz)} \tabularnewline
+	\hline
+	\endhead
+		\raggedright Phangestu dkk. \cite{phangestu2022five} & \raggedright RV32I, \textit{five-stage pipeline} & \raggedright \textit{Core} & \raggedright Cyclone IV EP4CE6E22C & 2115 & 558 & \raggedright 62,95 (\textit{Fmax}) \tabularnewline \hline
+		\raggedright Nair dan Lalu \cite{pankaj2024design} & \raggedright RV32IM, \textit{five-stage pipeline} & \raggedright SoC & \raggedright Basys3 (XC7A35T) & 1994 & 3638 & \raggedright 65 (\textit{Fmax}) \tabularnewline \hline
+		\raggedright Kumar dan Ray \cite{kumar2026micro} & \raggedright RV32I, \textit{five-stage pipeline} & \raggedright \textit{Core} & \raggedright Nexys 4 DDR (XC7A100T) & 1271 & 641 & \raggedright 126 (maksimum) \tabularnewline \hline
+		\raggedright K{\i}rali dan Fidan \cite{kirali2025implementation} & \raggedright RV32IM, \textit{four-stage pipeline}, \textit{cache} & \raggedright SoC & \raggedright Zybo Z7-20 & 7534 & 3967 & \raggedright 40 (operasi) \tabularnewline \hline
+		\raggedright Abhinav dan Jayan \cite{abhinav2026design} & \raggedright RV32I dengan perkalian dan pembagian, \textit{pipeline} & \raggedright SoC & \raggedright Nexys 4 DDR & 7415 & 3401 & \raggedright 100 (operasi) \tabularnewline \hline
+		\raggedright \textbf{Penelitian ini} & \raggedright RV32I dan Zmmul, \textit{multi-cycle} & \raggedright SoC, 8 \textit{slave} & \raggedright Basys3 (XC7A35T) & 2730 & 1655 & \raggedright 59,55 sampai 69,44 (\textit{Fmax}), 50 (operasi) \tabularnewline \hline
+		\raggedright \textbf{Penelitian ini} & \raggedright RV32I dan Zmmul, \textit{multi-cycle} & \raggedright \textit{Core}, \textit{standalone} & \raggedright XC7A35T (sintesis) & 1983 & 1002 & \raggedright -- \tabularnewline \hline
+\end{longtable}
+}
+
+Angka pada Tabel \ref{Tab: Perbandingan Kuantitatif} tidak dapat dibaca sebagai peringkat, karena hasil antarpenelitian berasal dari teknologi dan konfigurasi yang berbeda \cite{doerflinger2021survey}. Cakupan desainnya juga tidak sama, karena sebagian pembanding hanya melaporkan \textit{core} sedangkan yang lain melaporkan SoC dengan periferal atau \textit{cache}. Dari sisi arsitektur FPGA, LUT pada Cyclone IV memiliki 4 \textit{input}, sedangkan LUT pada Artix-7 dan Zynq-7000 memiliki 6 \textit{input}. Nair dan Lalu \cite{pankaj2024design}, K{\i}rali dan Fidan \cite{kirali2025implementation}, serta Abhinav dan Jayan \cite{abhinav2026design} menyatakan implementasinya dengan Vivado, sedangkan penelitian ini memakai Yosys dan nextpnr-xilinx dengan batasan analisis \textit{timing} pada Subbab \ref{subsec:batasan-timing}.
+
+Karena memakai \textit{board} yang sama, pembanding terdekat adalah SoC RV32IM dari Nair dan Lalu \cite{pankaj2024design}. Desain akhir penelitian ini memakai lebih banyak LUT (2730 dibanding 1994), tetapi lebih sedikit FF (1655 dibanding 3638) dan tidak memakai DSP48, sedangkan desain tersebut memakai 12 DSP. Desain akhir juga memuat delapan \textit{slave} AXI4-Lite, termasuk UART dan I2C \textit{controller}. \textit{Fmax} desain akhir berada pada kisaran yang sama dengan \textit{five-stage pipeline} milik Phangestu dkk. \cite{phangestu2022five} serta Nair dan Lalu, yaitu 62,95 MHz dan 65 MHz. Meskipun begitu, kinerjanya belum tentu setara, karena mriscv bersifat \textit{multi-cycle} sehingga setiap instruksi memerlukan beberapa \textit{clock cycle}, dan \textit{execution performance} tidak diukur pada penelitian ini.
+
+\subsection{Perbandingan Hasil Implementasi Vivado dengan SoC RISC-V Lain}
+\label{subsec:perbandingan-vivado}
+
+Seperti diuraikan pada Bab I, setiap IP RISC-V perlu dievaluasi secara langsung sebelum dipilih. Karena itu, desain akhir juga dibandingkan dengan tiga SoC RISC-V lain yang diimplementasikan pada kelompok riset yang sama, yaitu SoC berbasis PicoRV32, Zero-Riscy, dan RI5CY. Seluruh data pada Tabel \ref{Tab: Perbandingan Vivado} diperoleh dari hasil implementasi dengan Vivado. Data mriscv diambil dari laporan Vivado setelah \textit{routing} sesuai metode pada Subbab \ref{subsec:analisis-kuantitatif} Bab III.
+
+\begin{table}[H]
+	\centering
+	\small
+	\setlength{\tabcolsep}{4pt}
+	\begin{tabular}{|p{2.9cm}|p{2.45cm}|p{2.45cm}|p{2.45cm}|p{2.45cm}|}
+		\hline
+		\textbf{Parameter} & \textbf{mriscv} & \textbf{PicoRV32} & \textbf{Zero-Riscy} & \textbf{RI5CY} \\
+		\hline
+		Arsitektur \textit{core} & \textit{Multi-cycle} & \textit{Multi-cycle} & \textit{Pipeline} 2 tahap & \textit{Pipeline} 4 tahap \\ \hline
+		FPGA & \raggedright XC7A35T (Basys3) & \raggedright XC7A35T (Basys3) & \raggedright XC7Z010 (Zybo Z7-10) & \raggedright XC7Z010 (Zybo Z7-10) \tabularnewline \hline
+		Target \textit{clock} & 50 MHz & 100 MHz & 20 MHz & 20 MHz \\ \hline
+		LUT & 2378 (11,43\%) & 1629 (7,83\%) & 10320 (58,64\%) & 13398 (76,13\%) \\ \hline
+		\textit{Flip-flop} & 1559 (3,75\%) & 1529 (3,68\%) & 9280 (26,36\%) & 9924 (28,19\%) \\ \hline
+		DSP & 0 & 0 & 1 & 11 \\ \hline
+		BRAM36 & 17 & 8 & 16 & 16 \\ \hline
+		WNS & +1,382 ns & +2,031 ns & +31,236 ns & +26,587 ns \\ \hline
+		\textit{Fmax} & $\sim$58,02 MHz & $\sim$125,49 MHz & $\sim$53,29 MHz & $\sim$42,71 MHz \\ \hline
+		\textit{Total on-chip power} & 0,082 W & 0,087 W & 0,107 W & 0,109 W \\ \hline
+		\textit{Dynamic power} & 0,009 W & 0,015 W & 0,015 W & 0,017 W \\ \hline
+	\end{tabular}
+	\normalsize
+	\vspace{0.5em}
+	\caption{Perbandingan Hasil Implementasi Vivado dengan SoC RISC-V Lain}
+	\label{Tab: Perbandingan Vivado}
+\end{table}
+
+Walaupun seluruh angka pada Tabel \ref{Tab: Perbandingan Vivado} berasal dari Vivado, angka tersebut tetap tidak dapat dibaca sebagai peringkat. mriscv dan PicoRV32 diimplementasikan pada XC7A35T, sedangkan Zero-Riscy dan RI5CY diimplementasikan pada XC7Z010 yang hanya memiliki 17.600 LUT, sehingga persentase utilisasinya dihitung terhadap kapasitas yang berbeda. Target \textit{clock} keempat desain juga berbeda, sehingga WNS hanya menyatakan \textit{margin} terhadap target masing-masing. \textit{Fmax} ketiga pembanding dihitung dengan $1/(T - \mathrm{WNS})$, sedangkan \textit{critical path} mriscv merupakan \textit{path} setengah periode sehingga \textit{Fmax}-nya dihitung dengan Persamaan \ref{eq:fmax-vivado} Bab III. Jika dihitung dengan cara yang sama dengan ketiga pembanding, \textit{Fmax} mriscv menjadi 53,71 MHz.
+
+Pada FPGA yang sama, mriscv memakai 749 LUT lebih banyak daripada PicoRV32, sedangkan jumlah FF keduanya hampir sama. Sebagian besar selisih ini berasal dari \textit{core}. Pada Vivado, \texttt{mriscvcore} memakai 1666 LUT, dan 486 LUT di antaranya dipakai oleh \texttt{MULT.v} karena tiga \textit{Booth multiplier} dan penjumlahan Karatsuba-nya dipetakan ke LUT dan CARRY4. Desain akhir juga memuat UART dan I2C \textit{controller} yang bersama-sama memakai 153 LUT. Perkalian pada mriscv tidak memakai DSP, sedangkan RI5CY memakai 11 DSP untuk \textit{hardware multiplier}-nya.
+
+mriscv memakai 17 RAMB36. Enam belas di antaranya dipakai oleh RAM 64 KB, dan satu lagi dipakai oleh \textit{register file} \texttt{mriscvcore}. Pada openXC7, \textit{register file} tersebut dipetakan ke LUTRAM, sehingga jumlah RAMB36 pada Tabel \ref{Tab: Utilisasi Resource} hanya 16. Zero-Riscy dan RI5CY juga memakai 16 RAMB36 untuk memori 64 KB, sedangkan PicoRV32 memakai 8 RAMB36 untuk ROM dan RAM yang masing-masing berkapasitas 16 KB.
+
+\textit{Total on-chip power} keempat desain didominasi oleh \textit{static power}. Pada mriscv, \textit{static power}-nya 0,073 W dari total 0,082 W, dan nilai ini lebih ditentukan oleh \textit{device} daripada oleh desain. \textit{Dynamic power} mriscv paling kecil, yaitu 0,009 W, sebagian karena \textit{clock core}-nya 50 MHz. Seluruh estimasi \textit{power consumption} tersebut bersifat \textit{vectorless} dengan \textit{confidence level} rendah, sehingga hanya dapat dipakai sebagai perkiraan. Seperti pada Tabel \ref{Tab: Perbandingan Kuantitatif}, \textit{Fmax} juga belum menggambarkan kinerja eksekusi, karena mriscv dan PicoRV32 bersifat \textit{multi-cycle}, sedangkan Zero-Riscy dan RI5CY memakai \textit{pipeline}.

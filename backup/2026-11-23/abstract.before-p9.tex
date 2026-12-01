@@ -1,0 +1,18 @@
+% DRAF 2026-11-11, ditulis ulang 2026-11-23 mengikuti intisari baru. Ditulis ulang dalam bahasa Inggris dari intisari, bukan terjemahan mesin.
+% Template: italic, 1 spasi, maksimal 1 halaman, baris pertama paragraf menjorok sekitar 1 cm.
+% Cadangan teks template: backup/2026-11-11/abstract.before-isi.tex
+
+{\itshape\setlength{\parindent}{1cm}
+
+RISC-V is an open instruction set architecture (ISA), which makes it an alternative for System-on-Chip (SoC) designs that have so far depended on proprietary processors. Many open-source RISC-V cores are now available, including mriscv, but the existing FPGA implementation of mriscv still relies on the proprietary Vivado tool. That implementation also embeds the firmware in the configuration file and reports neither the maximum operating frequency (Fmax) nor the resource utilization.
+
+This research designs an SoC based on a modified mriscv core, using a flow built entirely on an open-source toolchain, namely Yosys, nextpnr-xilinx, and openXC7. The RTL modifications include a rewritten memory module, flip-flops in place of latches, an AND-OR multiplexer in place of the tri-state write-back bus, and a single clock domain rewrite of \texttt{spi\_axi\_master.v}. The main contribution of this research is an mriscv RTL that can be implemented on a Xilinx Artix-7 FPGA without proprietary tools. The RTL also includes an SPI runtime loader that replaces programs without resynthesis, as well as UART and I2C controllers that are connected without modifying the core.
+
+The SoC consists of the mriscv core, an AXI4-Lite interconnect with two masters and eight slaves, 64 KB of RAM, the SPI runtime loader, two GPIO banks, a UART controller, and an I2C master controller. The design was verified in simulation, implemented on a Digilent Basys3 board (Xilinx Artix-7 XC7A35T), and tested with bare-metal firmware that drives LEDs, switches, a seven-segment display, a rotary encoder, and an OLED display. Fmax was measured over 20 place-and-route seeds, and the power estimate was obtained from Vivado.
+
+Simulation and board tests show that the SoC operates correctly at a 50 MHz core clock. Programs can be replaced over SPI, and the largest firmware, 3132 bytes, loads in 1.35 s. The UART transmitted 3428 lines in 20 seconds without corruption, and the I2C controller operated without errors at approximately 100 to 400 kHz. The final design uses 2730 LUTs (13.1\%), 1655 FFs (4.0\%), and 16 RAMB36E1 blocks (32.0\%), with an Fmax of 59.55 to 69.44 MHz in nextpnr-xilinx. When the paths to negative-edge flip-flops are also analyzed in Vivado, the Fmax becomes 58.02 MHz. Vivado estimates a total on-chip power of 0.082 W, of which 0.009 W is dynamic power.
+
+}
+
+\vspace{0.5em}
+\noindent\textbf{Keywords} : RISC-V, System-on-Chip, FPGA, open-source toolchain, AXI4-Lite

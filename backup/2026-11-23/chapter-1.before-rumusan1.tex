@@ -1,0 +1,86 @@
+\chapter{Pendahuluan}
+
+\section{Latar Belakang}
+
+Semikonduktor menjadi komponen dasar pada industri elektronika, otomotif, alat kesehatan, pertahanan, dan teknologi digital \cite{kemenko2026kinerja}. \textit{Supply chain}-nya terpusat pada sedikit wilayah, misalnya 92\% kapasitas \textit{logic} di bawah 10 nm berada di Taiwan \cite{varas2021strengthening}. Laporan Boston Consulting Group dan Semiconductor Industry Association tahun 2021 mencatat lebih dari 50 titik pada \textit{supply chain} tersebut yang \textit{global share}-nya sekitar 65\% atau lebih berada pada satu wilayah, termasuk pada \textit{electronic design automation} (EDA) dan \textit{core} IP \cite{varas2021strengthening}. Ketika \textit{supply chain} global terputus, sektor otomotif di Indonesia ikut terdampak, dan harga semikonduktor yang semula sekitar USD 0,1 dilaporkan melonjak hingga USD 9 sampai USD 25 \cite{kemenperin2022ekosistem}.
+
+Ketergantungan Indonesia pada impor semikonduktor juga masih tinggi, dengan nilai impor yang menurut data Badan Pusat Statistik naik dari USD 2,33 miliar pada 2020 menjadi USD 4,87 miliar pada periode Januari sampai November 2025 \cite{kemenperin2026kemandirian}. Kementerian Perindustrian menilai ketergantungan impor ini sebagai tantangan strategis bagi ketahanan industri nasional \cite{kemenperin2026kemandirian}. Pemerintah kemudian menerbitkan Instruksi Presiden Nomor 1 Tahun 2026 tentang pengembangan industri semikonduktor dan menugaskan Kementerian Perindustrian untuk menyusun \textit{roadmap}-nya \cite{kemenko2026kinerja}. Arah pengembangan yang disampaikan kementerian tersebut memuat empat pilar, yaitu material, desain, fabrikasi, serta \textit{assembly}, \textit{testing}, dan \textit{packaging}. Pengembangan talenta dan desain \textit{chip} ditempatkan sebagai langkah utama pada tahap awal \cite{kemenperin2026kemandirian}, sejalan dengan keterbatasan sumber daya manusia berpengalaman yang dicatat pemerintah sebagai salah satu hambatan \cite{kemenko2026kinerja}. Perguruan tinggi ikut terlibat melalui Indonesia Chip Design Collaborative Center (ICDEC), yang dibentuk Kementerian Perindustrian bersama industri dan pakar desain \textit{chip} dari 13 universitas \cite{kemenperin2026kemandirian}.
+
+\textit{Chip} pada produk elektronik saat ini umumnya berupa \textit{System-on-Chip} (SoC) atau mikrokontroler yang di dalamnya terdapat prosesor. Asanovi\'c dan Patterson mencatat bahwa produk elektronik yang tidak memuat prosesor di dalam \textit{chip}-nya sudah jarang ditemukan, sehingga makin banyak perusahaan yang merancang \textit{chip} berprosesor \cite{asanovic2014instruction}. Prosesor tersebut bertumpu pada \textit{instruction set architecture} (ISA), yang merupakan \textit{interface} antara \textit{software} dan \textit{hardware}. ISA komersial umumnya dilindungi paten dan hanya dapat dipakai dengan lisensi. Menurut catatan mereka pada 2014, negosiasi lisensi tersebut memakan waktu 6 sampai 24 bulan dengan biaya USD 1 juta sampai USD 10 juta, sehingga tidak terjangkau oleh kalangan akademik dan pengguna bervolume kecil \cite{asanovic2014instruction}. Biaya lisensi ini menjadi salah satu hambatan untuk merancang SoC berbasis prosesor \textit{proprietary}, sehingga ISA yang \textit{open} dapat menjadi alternatif. RISC-V (\textit{Reduced Instruction Set Computer Five}) menyediakan ISA dengan spesifikasi yang \textit{open} \cite{waterman2016riscv}, dan sejak versi awalnya sudah banyak \textit{tool} serta desain \textit{open-source} yang tersedia untuk publik \cite{kirali2025implementation}. Pada 2022 India meluncurkan Digital India RISC-V Microprocessor Program, yang mempertemukan industri dan akademisi untuk mengembangkan \textit{system on chip}. Negara tersebut sudah memiliki desain RISC-V sendiri, yaitu Shakti dan Vega \cite{sharwood2022india}. Laboratorium IC Design DTETI UGM saat ini menjalankan riset yang membandingkan performa sejumlah IP RISC-V \textit{open-source} sebagai dasar untuk \textit{tapeout} dan pengembangan prosesor sendiri.
+
+Saat ini sudah tersedia banyak implementasi RISC-V, tetapi kelompok riset umumnya hanya melaporkan hasilnya pada satu teknologi ASIC atau satu implementasi FPGA tertentu. Hasil antarimplementasi tersebut sulit dibandingkan karena teknologi dan konfigurasi yang dipakai berbeda-beda \cite{doerflinger2021survey}, sehingga setiap IP perlu dievaluasi secara langsung sebelum dipilih. Evaluasi semacam ini cocok dilakukan pada FPGA karena FPGA dapat dikonfigurasi ulang \cite{bavcic2026video} dan sudah lazim dipakai sebagai sarana \textit{ASIC prototyping} \cite{mashimo2019open}. Dengan begitu, setiap perubahan desain akan langsung diuji pada \textit{hardware} tanpa harus menunggu proses fabrikasi.
+
+Salah satu IP pada riset tersebut adalah mriscv, yang merupakan mikrokontroler RISC-V 32-\textit{bit} yang dikembangkan oleh kelompok CIDIC Universidad Industrial de Santander. mriscv dirancang dan disintesis pada teknologi CMOS 130 nm dengan bus AXI4-Lite dan APB, dan \textit{area} akhirnya 798 $\mu$m $\times$ 484 $\mu$m \cite{duran202232bit}. Publikasi tersebut hanya melaporkan hasil pada teknologi ASIC. Implementasi FPGA yang tersedia secara \textit{open-source}, yaitu \texttt{mriscv\_vivado}, berjalan pada \textit{board} Nexys 4 DDR dengan Vivado 2016.4 tetapi tidak melaporkan \textit{maximum operating frequency} (\textit{Fmax}) maupun \textit{resource utilization}. Karena itu, data implementasi FPGA mriscv belum tersedia untuk riset perbandingan tersebut.
+
+Implementasi \texttt{mriscv\_vivado} juga menggabungkan \textit{firmware} dan \textit{bitstream} ke dalam satu \textit{file} \texttt{.mcs}, sehingga setiap perubahan \textit{firmware} akan menuntut pembuatan ulang \textit{configuration file} dan menghambat evaluasi yang memerlukan banyak program uji. Desain asli mriscv sebenarnya sudah memiliki SPI \textit{master} untuk memprogram memori \cite{duran202232bit}, tetapi modul tersebut perlu ditulis ulang agar dapat dipakai pada FPGA, dan modul memorinya tidak tersedia pada \textit{repository} mriscv.
+
+Pengujian pada \textit{board} juga memerlukan \textit{communication channel} dan \textit{external device}. Periferal bawaan mriscv berupa GPIO, DAC, ADC, dan SPI, tanpa UART dan I2C \textit{controller}. Dengan UART, \textit{soft-core} dapat berkomunikasi dengan \textit{device} lain, dan UART juga dapat dipakai untuk \textit{debugging firmware} melalui \textit{serial terminal}. I2C adalah protokol yang umum dipakai pada sensor dan layar, dan hanya memerlukan dua \textit{line} untuk menghubungkan beberapa \textit{device} \cite{nxp2021um10204}, sehingga jumlah kabel ke \textit{external device} tetap sedikit.
+
+Desain pada FPGA Xilinx umumnya diimplementasikan dengan \textit{closed-source tool} yang disediakan oleh vendornya \cite{shah2019yosys}. Instalasi Vivado memerlukan \textit{storage} sekitar 64 GB pada komputer yang digunakan dalam penelitian ini, sedangkan \textit{open-source toolchain} openXC7, yang memuat Yosys dan nextpnr-xilinx, hanya memerlukan sekitar 1,2 GB. Karena perbedaan ukuran tersebut, dan karena alur ini sudah pernah dipakai pada FPGA Xilinx \cite{bavcic2026video}, penelitian ini memakai openXC7 pada \textit{board} Digilent Basys3. Akibatnya, RTL mriscv perlu dimodifikasi lebih dahulu, antara lain pada bagian \textit{write-back path} yang memakai \textit{tri-state} dan struktur \textit{latch} yang tidak dapat ditempatkan oleh nextpnr-xilinx.
+
+mriscv sudah tersedia sebagai \textit{core} RISC-V \textit{open-source}, tetapi implementasi FPGA yang ada, yaitu \texttt{mriscv\_vivado}, masih bergantung pada \textit{tool proprietary} Vivado dan tidak melaporkan \textit{Fmax} maupun \textit{resource utilization}. Pada implementasi tersebut, setiap perubahan \textit{firmware} akan menuntut pembuatan ulang \textit{configuration file}, sedangkan periferal bawaan mriscv tidak memuat UART maupun I2C \textit{controller}. Karena itu, penelitian ini memodifikasi RTL mriscv agar dapat berjalan pada FPGA Artix-7 dengan \textit{open-source toolchain}. Pada implementasi tersebut disediakan mekanisme \textit{program loading} tanpa sintesis ulang, kemudian UART dan I2C \textit{controller} ditambahkan melalui bus AXI4-Lite. Hasil implementasinya dievaluasi dari sisi kebenaran fungsional, \textit{Fmax}, dan \textit{resource utilization}, yang selanjutnya dapat menjadi data mriscv pada riset perbandingan di laboratorium.
+
+\section{Rumusan Masalah}
+% DRAF 2026-11-02. Rumusan dan tujuan dipetakan 1:1 dan menjadi dasar struktur Bab IV
+% (lihat action-items-bab4.md). Latar belakang (Subbab 1.1) perlu ditulis agar mendukung ketiga poin ini. 2026-11-23: rumusan dan tujuan 4 dihapus atas arahan dosen, evaluasi digabung ke tujuan 1.
+
+Berdasarkan latar belakang yang telah diuraikan, rumusan masalah pada penelitian ini adalah sebagai berikut.
+
+\begin{enumerate}
+	\item Bagaimana memodifikasi RTL \textit{soft-core} RISC-V mriscv agar dapat disintesis dan berjalan dengan benar pada FPGA Xilinx Artix-7 menggunakan \textit{open-source toolchain}?
+	\item Bagaimana memuat program ke memori \textit{soft-core} mriscv tanpa harus melakukan sintesis ulang \textit{hardware} setiap kali program diubah?
+	\item Bagaimana menambahkan periferal komunikasi serial UART dan I2C pada \textit{soft-core} mriscv melalui bus AXI4-Lite tanpa mengubah \textit{core}?
+\end{enumerate}
+
+\section{Tujuan Penelitian}
+\label{sec:tujuan-penelitian}
+
+Berdasarkan rumusan masalah tersebut, tujuan penelitian ini adalah sebagai berikut.
+
+\begin{enumerate}
+	\item Memodifikasi RTL \textit{soft-core} RISC-V mriscv agar dapat disintesis dan dijalankan dengan benar pada \textit{board} FPGA Digilent Basys3 (Xilinx Artix-7 XC7A35T) menggunakan \textit{open-source toolchain} Yosys 0.38, nextpnr-xilinx 0.8.2, dan openXC7 0.8.2, serta mengevaluasi hasil implementasinya dari sisi kebenaran fungsional pada \textit{hardware}, \textit{maximum operating frequency} (\textit{Fmax}), dan \textit{resource utilization} FPGA.
+	\item Mengimplementasikan mekanisme \textit{program loading} melalui SPI \textit{runtime loader}, beserta \textit{firmware bare-metal} dan \textit{hardware abstraction layer}, sehingga program dapat diganti tanpa sintesis ulang \textit{hardware}.
+	\item Merancang dan mengintegrasikan UART \textit{controller} dan I2C \textit{master controller} sebagai \textit{slave} AXI4-Lite pada \textit{soft-core} mriscv.
+\end{enumerate}
+
+\section{Batasan Penelitian}
+
+Agar penelitian ini tetap terarah, ruang lingkupnya dibatasi sebagai berikut:
+
+\begin{enumerate}
+	\item Implementasi dan pengujian \textit{hardware} hanya dilakukan pada \textit{board} FPGA Digilent Basys3 (Xilinx Artix-7 XC7A35T) dengan \textit{clock core} 50 MHz dan RAM 64 KB. Proses \textit{tapeout} dan implementasi ASIC berada di luar lingkup penelitian.
+	\item Sintesis dan \textit{place-and-route} dijalankan dengan \textit{open-source toolchain} Yosys, nextpnr-xilinx, dan openXC7.
+	\item \textit{Core} mriscv yang diuji mendukung \textit{instruction set} RV32I ditambah ekstensi Zmmul dengan arsitektur \textit{multi-cycle} bawaannya. Instruksi pembagian tidak tersedia pada \textit{core} ini, dan \textit{interrupt} tidak digunakan.
+	\item \textit{Firmware} yang dijalankan bersifat \textit{bare-metal} tanpa \textit{operating system}, dan program dimuat dari komputer \textit{host} melalui Total Phase Cheetah SPI Adapter.
+	\item Periferal yang diuji adalah GPIO, UART, dan I2C \textit{controller}, dengan \textit{rotary encoder} KY-040 dan layar OLED SSD1306 sebagai \textit{external device}. Periferal bawaan DAC, ADC, dan SPI \textit{interface} tidak digunakan.
+	\item Evaluasi kuantitatif terbatas pada \textit{Fmax} dan \textit{resource utilization} (LUT, FF, dan BRAM). \textit{Power consumption} dan \textit{execution performance} program tidak diukur.
+	\item Nilai \textit{Fmax} berasal dari \textit{timing analysis} nextpnr-xilinx dan tidak setara dengan \textit{timing sign-off}.
+\end{enumerate}
+
+\section{Manfaat Penelitian}
+
+Penelitian ini diharapkan dapat memberikan manfaat sebagai berikut:
+
+\begin{enumerate}
+	\item \textbf{Manfaat Akademis}: Menyediakan data \textit{Fmax} dan \textit{resource utilization} mriscv pada FPGA untuk riset perbandingan IP RISC-V \textit{open-source} di Laboratorium IC Design DTETI UGM. Penelitian ini juga dapat menjadi rujukan modifikasi RTL \textit{soft-core} agar dapat diimplementasikan pada FPGA Artix-7 dengan \textit{open-source toolchain}. Hasil penelitian ini pun dapat mendukung pembelajaran desain prosesor sesuai kebutuhan talenta desain \textit{chip} yang diuraikan pada latar belakang.
+	\item \textbf{Manfaat Praktis}: Menghasilkan \textit{platform} mriscv pada \textit{board} Basys3 yang programnya dapat diganti tanpa sintesis ulang, sehingga dapat dipakai untuk mengembangkan dan menguji \textit{firmware}. UART dan I2C \textit{controller} yang dirancang sebagai \textit{slave} AXI4-Lite juga dapat dipakai ulang pada SoC lain dengan bus yang sama.
+\end{enumerate}
+
+\section{Sistematika Penulisan}
+
+Skripsi ini disusun dengan sistematika penulisan sebagai berikut:
+
+\noindent\textbf{Bab I Pendahuluan}\\
+Bab ini berisi latar belakang, rumusan masalah, tujuan, batasan, manfaat, dan sistematika penulisan.
+
+\noindent\textbf{Bab II Tinjauan Pustaka dan Landasan Teori}\\
+Bab ini berisi tinjauan pustaka mengenai implementasi prosesor RISC-V pada FPGA serta landasan teori yang mendukung penelitian, antara lain ISA RISC-V, \textit{core} mriscv, bus AXI4-Lite, protokol komunikasi serial, \textit{board} Basys3, modul periferal eksternal, dan setiap \textit{tool} pada \textit{open-source toolchain}.
+
+\noindent\textbf{Bab III Metode Penelitian}\\
+Bab ini menjelaskan alat dan bahan, metode yang digunakan, alur tugas akhir, struktur hierarki RTL \textit{soft-core} mriscv, rancangan modifikasi RTL, tahapan implementasi pada \textit{board}, rancangan \textit{program loading} dan \textit{firmware}, verifikasi simulasi, metode analisis hasil akhir, serta penggunaan kecerdasan buatan.
+
+\noindent\textbf{Bab IV Hasil dan Pembahasan}\\
+Bab ini menyajikan hasil pengujian sesuai urutan tujuan penelitian, yaitu implementasi RTL pada \textit{board}, \textit{program loading}, periferal UART dan I2C \textit{controller}, pengujian fungsional sistem, serta \textit{resource utilization} dan \textit{Fmax}. Bab ini ditutup dengan perbandingan terhadap penelitian terdahulu.
+
+\noindent\textbf{Bab V Kesimpulan dan Saran}\\
+Bab ini berisi kesimpulan yang menjawab setiap rumusan masalah dan saran untuk pengembangan penelitian berikutnya.

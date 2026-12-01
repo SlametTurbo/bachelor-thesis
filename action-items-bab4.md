@@ -195,8 +195,8 @@ Status bukti per uji: U1 perlu E21 (bitstream final). U2, U13 lengkap. U3 kurang
 
 Saya bisa menyiapkan *script*-nya.
 
-- [ ] **E20.** *Repeatability* n=5 pada desain 64 KB dengan `--freq 50`, dimulai dari `make clean` setiap *run*.
-- [ ] **E21. Uji ulang di *board* dengan *bitstream* final** (`bitstreams/basys_50mhz_ram64_seed15.bit`). `seed_summary_ram64.md` mewajibkan uji *board* karena jalur *negedge* ke BRAM tidak masuk analisis *timing*. *Firmware* yang diuji: `uart_stress`, `mul_test`, `oled_i2c_stress`, *firmware* besar, dan `encoder_oled.c` (belum diuji ulang sejak jalur I2C diubah menjadi *wired-AND*).
+- [x] **E20.** *Repeatability* n=5 pada desain 64 KB dengan `--freq 50`, dimulai dari `make clean` setiap *run*. Selesai 2026-11-26 pada salinan `git archive` HEAD 597c578: 5/5 run = 69,44 MHz, 2730 LUT, 1655 FF, 16 BRAM; json/fasm/frames identik byte demi byte (.bit beda hanya timestamp header). Working tree dengan header komentar uart.v/i2c_master.v memberi 2758 LUT / 63,47 MHz, jadi header jangan di-commit. Naskah: Tabel 4.12 hlm. 92.
+- [x] **E21. Uji ulang di *board* dengan *bitstream* final** (`bitstreams/basys_50mhz_ram64_seed15.bit`). `seed_summary_ram64.md` mewajibkan uji *board* karena jalur *negedge* ke BRAM tidak masuk analisis *timing*. *Firmware* yang diuji: `uart_stress`, `mul_test`, `oled_i2c_stress`, *firmware* besar, dan `encoder_oled.c` (belum diuji ulang sejak jalur I2C diubah menjadi *wired-AND*).
 - [x] **E22.** Diganti `synth_resource_per_modul.sh` (dijalankan user, hasil `synth_resource_20261110_234717/`): `mriscvcore` standalone `-noiopad` dengan `keep_hierarchy` per submodul. Total 2437 LUT/1428 FF, lebih besar 454 LUT/426 FF dari core flat 1983/1002, jadi dibaca sebagai proporsi. Baris flat skrip (2739 LUT) beda 9 LUT dari `make synth` (2730, dicek ulang 2026-11-11, `~/mriscv-spi/synth_log.txt`), pegangan tetap 2730. Tabel blok SoC tidak dipakai karena `axi4_interconnect` 1386 LUT tidak masuk akal (seluruh logika di luar core pada desain flat sekitar 756 LUT).
 - [ ] (Opsional) Ukur ulang klaim HAL *header-only* "hemat 169 *byte*" (4.2) pada *toolchain* dan *firmware* sekarang.
 
@@ -261,3 +261,5 @@ Saya bisa menyiapkan *script*-nya.
 - 2026-11-11: kalimat "kebenaran desain pada 50 MHz dikonfirmasi ... bitstream final" dihapus dari butir 4d Kesimpulan (permintaan penulis).
   Intisari dan Abstract ditulis (3 paragraf, masing-masing 1 halaman, kata kunci: RISC-V, System-on-Chip, FPGA,
   open-source toolchain, AXI4-Lite). Backup: backup/2026-11-11/{intisari,abstract}.before-isi.tex. F25 selesai (draf).
+
+- 2026-11-23: E21 ditutup. Uji board pada bitstream final dilakukan 2026-11-11 (log ~/log_uart, foto F23); penulis menyatakan aman. Komentar TODO E21 di chapter-4.tex dibersihkan.

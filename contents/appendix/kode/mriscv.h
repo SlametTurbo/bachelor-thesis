@@ -100,7 +100,7 @@ static inline void delay(volatile unsigned n){ while (n--) __asm__ volatile("");
  * loop). Dugaan itu TERBANTAH: penyebab hang sebenarnya adalah .bss
  * misaligned di link_c.ld (crt0.S melakukan sw misaligned -> trap sebelum
  * main()). Setelah linker diperbaiki, pola biasa di bawah terbukti jalan
- * di board -- lihat CLAUDE.md bagian "UART hardware". */
+ * di board. */
 #define UART_TXD  (*(volatile unsigned *)(UART_BASE + 0x0u))
 #define UART_RXR  (*(volatile unsigned *)(UART_BASE + 0x4u))
 #define UART_STAT (*(volatile unsigned *)(UART_BASE + 0x8u))

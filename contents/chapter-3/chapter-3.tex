@@ -1,60 +1,45 @@
 \chapter{Metode Penelitian}
 
-Bab ini membahas metode implementasi dan verifikasi \textit{System-on-Chip} (SoC) berbasis \textit{soft-core} mriscv pada \textit{board} FPGA Digilent Basys3 (Xilinx Artix-7) dengan \textit{open-source synthesis toolchain}. Pembahasan meliputi alat dan bahan, metode penelitian, alur tugas akhir, struktur hierarki RTL \textit{soft-core} mriscv, rancangan modifikasi RTL, tahapan implementasi pada \textit{board}, rancangan \textit{program loading} dan \textit{firmware}, verifikasi simulasi, metode analisis hasil akhir, serta penggunaan kecerdasan buatan.
+Bab ini membahas metode implementasi dan verifikasi \textit{System-on-Chip} (SoC) berbasis \textit{soft-core} RISC-V (\textit{Reduced Instruction Set Computer Five}) mriscv pada \textit{board} FPGA Digilent Basys3 (Xilinx Artix-7) dengan \textit{open-source synthesis toolchain}. Pembahasan meliputi alat dan bahan, metode penelitian, alur tugas akhir, struktur hierarki RTL \textit{soft-core} mriscv, rancangan modifikasi RTL, tahapan implementasi pada \textit{board}, rancangan \textit{program loading} dan \textit{firmware}, verifikasi simulasi, serta metode analisis hasil akhir.
 
 
 \section{Alat dan Bahan Tugas Akhir}
 \label{sec:alat-bahan}
 
-Penelitian ini menggunakan \textit{hardware} fisik sebagai tempat \textit{soft-core} diimplementasikan dan diuji, serta sejumlah \textit{software} yang dipakai sejak tahap sintesis sampai pemrograman \textit{board}. \textit{Hardware} yang dipakai beserta spesifikasi dan fungsinya dirangkum pada Tabel \ref{Tab: Alat Tugas Akhir}, sedangkan daftar \textit{software} tercantum pada Tabel \ref{Tab: Bahan Tugas Akhir}.
+Penelitian ini menggunakan \textit{hardware} fisik sebagai tempat \textit{soft-core} diimplementasikan dan diuji, serta sejumlah \textit{software} yang dipakai sejak tahap sintesis sampai pemrograman \textit{board}.
 
-{\small
-\begin{longtable}{|c|p{2.6cm}|p{5.6cm}|p{4.3cm}|}
-	\caption{Alat Tugas Akhir (\textit{Hardware})}
-	\label{Tab: Alat Tugas Akhir} \\
-	\hline
-	\textbf{No} & \textbf{Alat} & \textbf{Spesifikasi} & \textbf{Fungsi} \\
-	\hline
-	\endfirsthead
-	\hline
-	\textbf{No} & \textbf{Alat} & \textbf{Spesifikasi} & \textbf{Fungsi} \\
-	\hline
-	\endhead
-		1 & \raggedright \textit{Board} FPGA Digilent Basys3 & \raggedright Chip Xilinx Artix-7 XC7A35T-1CPG236C (33.280 \textit{logic cell}, 1.800 Kbits \textit{Block RAM} internal, 106 \textit{user I/O}). 16 \textit{switch}, 5 \textit{push button}, \textit{seven-segment display} 4 digit, 16 LED, dan 4 konektor Pmod. Koneksi USB FTDI via FT2232HQ & \raggedright Tempat \textit{soft-core} mriscv diimplementasikan. Konektor USB digunakan sebagai media pemrograman dan komunikasi serial. \tabularnewline \hline
-		2 & \raggedright Total Phase Cheetah SPI Adapter & \raggedright SPI Master \textit{Full-Duplex}, \textit{Data transfer rate} hingga 40 MHz, terhubung ke komputer melalui \textit{USB interface} & \raggedright SPI \textit{master} yang mengirim \textit{firmware binary} dari PC ke memori mriscv saat \textit{runtime} \tabularnewline \hline
-		3 & \raggedright Komputer & \raggedright Lenovo Legion 5 15IRX10, Intel Core i7-13650HX, RAM 16 GB, SSD NVMe, \textit{operating system} Linux Ubuntu 26.04 LTS & \raggedright Menjalankan \textit{software} pada Tabel \ref{Tab: Bahan Tugas Akhir} \tabularnewline \hline
-		4 & \raggedright \textit{Rotary encoder} KY-040 & \raggedright 30 posisi per putaran dengan \textit{output} CLK dan DT & \raggedright \textit{Input device} pengujian GPIO, terhubung ke Pmod JB \tabularnewline \hline
-		5 & \raggedright Layar OLED SSD1306 & \raggedright Resolusi 128 $\times$ 64 dengan \textit{interface} I2C & \raggedright \textit{Output device} pengujian I2C, terhubung ke Pmod JC \tabularnewline \hline
-		6 & \raggedright Kabel micro-USB & \raggedright Kabel data USB & \raggedright Menghubungkan \textit{board} ke komputer untuk JTAG dan USB-UART \tabularnewline \hline
-		7 & \raggedright Kabel \textit{jumper} & \raggedright Kabel penghubung pin & \raggedright Menghubungkan Cheetah SPI Adapter, KY-040, dan SSD1306 ke konektor Pmod \tabularnewline \hline
-\end{longtable}
-}
+\subsection{Alat (\textit{Hardware})}
+\label{subsec:alat}
 
-\begin{table}[H]
-	\centering
-	\small
-	\begin{tabular}{|c|p{3.5cm}|p{9.2cm}|}
-		\hline
-		\textbf{No} & \textbf{Bahan} & \textbf{Fungsi} \\
-		\hline
-		1 & \raggedright Yosys Open SYnthesis Suite 0.38 & \raggedright \textit{Synthesis software} yang mengubah deskripsi \textit{Register Transfer Level} (RTL) Verilog menjadi \textit{gate-level netlist} berbasis \textit{primitive} FPGA Xilinx \tabularnewline \hline
-		2 & \raggedright nextpnr-xilinx 0.8.2 & \raggedright \textit{Place-and-route tool} (PnR) yang memetakan \textit{gate-level netlist} ke \textit{physical resource} chip FPGA Xilinx Artix-7 \tabularnewline \hline
-		3 & \raggedright openXC7 Toolchain 0.8.2 & \raggedright Paket \textit{toolchain open-source} untuk FPGA Xilinx 7-series. Selain Yosys dan nextpnr-xilinx, paket ini berisi fasm2frames dan xc7frames2bit untuk mengonversi hasil \textit{place-and-route} menjadi \textit{bitstream file} \tabularnewline \hline
-		4 & \raggedright mriscv \cite{mriscvgithub} & \raggedright \textit{Core} mikroprosesor RISC-V yang dipakai sebagai \textit{processing core} utama pada desain SoC \tabularnewline \hline
-		5 & \raggedright openFPGALoader 0.13.1 & \raggedright Melakukan \textit{flashing bitstream} dari PC ke \textit{configuration memory} SRAM FPGA melalui \textit{JTAG interface} \tabularnewline \hline
-		6 & \raggedright riscv64-unknown-elf-gcc Toolchain 14.2.0 & \raggedright \textit{Cross-compiler toolchain} untuk mengompilasi \textit{source code} C/C++ menjadi kode \textit{binary} dengan target \textit{instruction set architecture} RISC-V RV32I \tabularnewline \hline
-		7 & \raggedright Icarus Verilog (\texttt{iverilog}) 12.0 & \raggedright Menjalankan simulasi \textit{testbench} fungsional sebelum desain disintesis, baik pada level modul maupun pada SoC lengkap yang mengeksekusi \textit{firmware} hasil kompilasi \tabularnewline \hline
-		8 & \raggedright GTKWave 3.3.126 & \raggedright Menampilkan \textit{file} \textit{Value Change Dump} (VCD) hasil simulasi sebagai \textit{waveform} \tabularnewline \hline
-		9 & \raggedright GNU Screen 4.9.1 & \raggedright \textit{Serial terminal} untuk mengirim dan menerima data UART melalui \textit{virtual COM port} pada \textit{baud rate} 115200 \tabularnewline \hline
-		10 & \raggedright Python 3.14.4 & \raggedright Menjalankan \texttt{cheetah\_mriscv.py} yang mengirim \textit{firmware} melalui Total Phase Cheetah SPI Adapter \tabularnewline \hline
-		11 & \raggedright PyPy 7.3.20 & \raggedright Menjalankan \texttt{bbaexport.py} untuk membangkitkan \textit{chip database} nextpnr-xilinx \tabularnewline \hline
-		12 & \raggedright AMD Vivado 2025.1 & \raggedright Mengimplementasikan desain akhir sebagai pembanding untuk \textit{resource utilization}, \textit{timing analysis} yang mencakup BRAM dan \textit{flip-flop negedge}, serta estimasi daya \tabularnewline \hline
-	\end{tabular}
-	\normalsize
-	\vspace{0.5em}
-	\caption{Bahan Tugas Akhir (\textit{Software})}
-	\label{Tab: Bahan Tugas Akhir}
-\end{table}
+\textit{Hardware} yang dipakai beserta spesifikasi dan fungsinya adalah sebagai berikut.
+\begin{enumerate}
+	\item \textbf{\textit{Board} FPGA Digilent Basys3}: \textit{chip} Xilinx Artix-7 XC7A35T-1CPG236C (33.280 \textit{logic cell}, 1800 Kbit \textit{Block RAM} internal, 106 \textit{user I/O}), 16 \textit{switch}, 5 \textit{push button}, \textit{seven-segment display} 4 digit, 16 LED, 4 konektor Pmod, dan koneksi USB FTDI melalui FT2232HQ. \textit{Board} ini menjadi tempat \textit{soft-core} mriscv diimplementasikan, sedangkan konektor USB-nya dipakai sebagai media pemrograman dan komunikasi serial.
+	\item \textbf{Total Phase Cheetah SPI Adapter}: SPI \textit{master full-duplex} dengan \textit{data transfer rate} hingga 40 MHz yang terhubung ke komputer melalui USB. Adapter ini dipakai untuk mengirim \textit{firmware binary} dari komputer ke memori mriscv saat \textit{runtime}.
+	\item \textbf{Komputer}: prosesor Intel Core i7-13650HX, RAM 16 GB, dan \textit{operating system} Linux Ubuntu 26.04 LTS. Komputer ini menjalankan seluruh \textit{software} pada Subbab \ref{subsec:bahan}.
+	\item \textbf{\textit{Rotary encoder} KY-040}: 30 posisi per putaran dengan \textit{output} CLK dan DT. Modul ini menjadi \textit{input device} pada pengujian GPIO dan terhubung ke Pmod JB.
+	\item \textbf{Layar OLED SSD1306}: resolusi 128 $\times$ 64 dengan \textit{interface} I2C. Layar ini menjadi \textit{output device} pada pengujian I2C dan terhubung ke Pmod JC.
+	\item \textbf{Kabel micro-USB}: menghubungkan \textit{board} ke komputer untuk JTAG dan USB-UART.
+	\item \textbf{Kabel \textit{jumper}}: menghubungkan Cheetah SPI Adapter, KY-040, dan SSD1306 ke konektor Pmod.
+\end{enumerate}
+
+\subsection{Bahan (\textit{Software})}
+\label{subsec:bahan}
+
+\textit{Software} yang dipakai beserta versi dan fungsinya adalah sebagai berikut.
+\begin{enumerate}
+	\item \textbf{Yosys Open SYnthesis Suite 0.38}: \textit{synthesis software} yang mengubah deskripsi \textit{Register Transfer Level} (RTL) Verilog menjadi \textit{gate-level netlist} berbasis \textit{primitive} FPGA Xilinx.
+	\item \textbf{nextpnr-xilinx 0.8.2}: \textit{place-and-route tool} (PnR) yang memetakan \textit{gate-level netlist} ke \textit{physical resource} \textit{chip} FPGA Xilinx Artix-7.
+	\item \textbf{openXC7 Toolchain 0.8.2}: paket \textit{toolchain open-source} untuk FPGA Xilinx 7-\textit{series}. Selain Yosys dan nextpnr-xilinx, paket ini berisi fasm2frames dan xc7frames2bit untuk mengonversi hasil \textit{place-and-route} menjadi \textit{bitstream file}.
+	\item \textbf{mriscv} \cite{mriscvgithub}: \textit{core} mikroprosesor RISC-V yang dipakai sebagai \textit{processing core} utama pada desain SoC.
+	\item \textbf{openFPGALoader 0.13.1}: melakukan \textit{flashing bitstream} dari komputer ke \textit{configuration memory} SRAM FPGA melalui \textit{JTAG interface}.
+	\item \textbf{riscv64-unknown-elf-gcc Toolchain 14.2.0}: \textit{cross-compiler toolchain} untuk mengompilasi \textit{source code} C/C++ menjadi kode \textit{binary} dengan target \textit{instruction set architecture} RISC-V RV32I.
+	\item \textbf{Icarus Verilog (\texttt{iverilog}) 12.0}: menjalankan simulasi \textit{testbench} fungsional sebelum desain disintesis, baik pada level modul maupun pada SoC lengkap yang mengeksekusi \textit{firmware} hasil kompilasi.
+	\item \textbf{GTKWave 3.3.126}: menampilkan \textit{file} \textit{Value Change Dump} (VCD) hasil simulasi sebagai \textit{waveform}.
+	\item \textbf{GNU Screen 4.9.1}: \textit{serial terminal} untuk mengirim dan menerima data UART melalui \textit{virtual COM port} pada \textit{baud rate} 115200.
+	\item \textbf{Python 3.14.4}: menjalankan \texttt{cheetah\_mriscv.py} yang mengirim \textit{firmware} melalui Total Phase Cheetah SPI Adapter.
+	\item \textbf{PyPy 7.3.20}: menjalankan \texttt{bbaexport.py} untuk membangkitkan \textit{chip database} nextpnr-xilinx.
+	\item \textbf{AMD Vivado 2025.1}: mengimplementasikan desain akhir sebagai pembanding untuk \textit{resource utilization}, \textit{timing analysis} yang mencakup BRAM dan \textit{flip-flop negedge}, serta estimasi \textit{power consumption}.
+\end{enumerate}
 
 
 \section{Metode yang Digunakan}
@@ -67,7 +52,7 @@ Analisis dilakukan dengan dua pendekatan, yaitu analisis fungsional dan analisis
 \section{Alur Tugas Akhir}
 \label{sec:alur-tugas-akhir}
 
-Tugas akhir ini dikerjakan dalam tahap berurutan seperti yang ditunjukkan pada Gambar \ref{fig:alur-tugas-akhir}, dengan setiap tahap menjadi prasyarat bagi tahap berikutnya. Jika hasil pengujian fungsional sistem belum memenuhi kriteria, pekerjaan akan kembali ke tahap modifikasi \textit{hardware} atau pengembangan \textit{firmware}.
+Tugas akhir ini dikerjakan dalam beberapa tahap seperti yang ditunjukkan pada Gambar \ref{fig:alur-tugas-akhir}. Tahap-tahap tersebut tidak selalu dikerjakan secara berurutan, karena beberapa tahap dapat berjalan bersamaan dan diulang sesuai hasil pengujian. Jika hasil pengujian fungsional sistem belum memenuhi kriteria, pekerjaan akan kembali ke tahap modifikasi \textit{hardware} atau pengembangan \textit{firmware}.
 
 \begin{figure}[H]
 	\centering
@@ -101,38 +86,38 @@ Tugas akhir ini dikerjakan dalam tahap berurutan seperti yang ditunjukkan pada G
 \begin{enumerate}
 	\item \textbf{Studi Literatur dan Analisis RTL \textit{Repository} mriscv}
 
-	Tahap ini diawali dengan studi literatur tentang arsitektur \textit{soft-core} RISC-V mriscv, yang mencakup \textit{instruction set} RV32I \cite{waterman2016riscv}, hierarki modul penyusun \textit{core} (antara lain \textit{control unit} berbasis \textit{multi-cycle finite state machine}, \textit{arithmetic logic unit}, \textit{register file}, dan \textit{memory interface}), beserta bus AXI4-Lite yang menghubungkan \textit{core} dengan periferalnya. Kode RTL \textit{repository} mriscv \cite{mriscvgithub} kemudian dianalisis untuk menemukan bagian desain yang berpotensi tidak kompatibel dengan FPGA target maupun \textit{toolchain}, misalnya bus \textit{tri-state} dan struktur \textit{latch}. Hasil analisis ini menentukan bagian RTL yang perlu dimodifikasi pada tahap berikutnya.
+	Tahap ini diawali dengan studi literatur tentang arsitektur \textit{soft-core} RISC-V mriscv, yang mencakup \textit{instruction set} RV32I \cite{waterman2016riscv}, hierarki modul penyusun \textit{core} (antara lain \textit{control unit} berbasis \textit{multi-cycle finite state machine}, \textit{arithmetic logic unit}, \textit{register file}, dan \textit{memory interface}), beserta bus AXI4-Lite yang menghubungkan \textit{core} dengan periferalnya. Kode RTL \textit{repository} mriscv \cite{mriscvgithub} kemudian dianalisis untuk menemukan bagian desain yang berpotensi tidak kompatibel dengan FPGA target maupun \textit{toolchain}, misalnya bus \textit{tri-state} dan struktur \textit{latch}. Hasil analisis ini menentukan bagian RTL yang perlu dimodifikasi pada tahap berikutnya. Struktur RTL yang dianalisis pada tahap ini diuraikan pada Subbab \ref{sec:struktur-hierarki}, sedangkan teori yang mendasarinya sudah dibahas pada Bab II.
 
 	\item \textbf{Modifikasi dan Implementasi \textit{Hardware}}
 
-	Bagian RTL yang memiliki masalah kompatibilitas tersebut kemudian dimodifikasi melalui tiga perubahan utama, yaitu penulisan ulang modul memori SRAM sebagai \textit{Block RAM} (BRAM) dengan blok inisialisasi nilai awal, penggantian \textit{latch} pada modul \textit{interconnect} dengan \textit{flip-flop}, dan penggantian bus \textit{tri-state} pada \textit{write-back path} register di dalam \texttt{mriscvcore} dan ALU dengan \textit{multiplexer} AND-OR. RTL hasil modifikasi disintesis dengan Yosys menjadi \textit{gate-level netlist}, yang selanjutnya akan diproses oleh nextpnr-xilinx untuk \textit{place-and-route} pada \textit{board} FPGA Digilent Basys3. Hasil \textit{place-and-route} tersebut akan dikonversi menjadi \textit{bitstream file} lalu di-\textit{flash} ke FPGA dengan openFPGALoader.
+	Bagian RTL yang memiliki masalah kompatibilitas tersebut kemudian dimodifikasi melalui tiga perubahan utama, yaitu penulisan ulang modul memori SRAM sebagai \textit{Block RAM} (BRAM) dengan blok inisialisasi nilai awal, penggantian \textit{latch} pada modul \textit{interconnect} dengan \textit{flip-flop}, dan penggantian bus \textit{tri-state} pada \textit{write-back path} register di dalam \texttt{mriscvcore} dan ALU dengan \textit{multiplexer} AND-OR. RTL hasil modifikasi disintesis dengan Yosys menjadi \textit{gate-level netlist}, yang selanjutnya akan diproses oleh nextpnr-xilinx untuk \textit{place-and-route} pada \textit{board} FPGA Digilent Basys3. Hasil \textit{place-and-route} tersebut akan dikonversi menjadi \textit{bitstream file} lalu di-\textit{flash} ke FPGA dengan openFPGALoader. Alasan dan rancangan setiap modifikasi diuraikan pada Subbab \ref{sec:rancangan-modifikasi-rtl}, sedangkan \textit{command} yang dijalankan pada setiap tahap implementasi tercantum pada Subbab \ref{sec:tahapan-implementasi}.
 
-	Setelah \textit{soft-core} berjalan stabil, rancangan diperluas dengan dua modul periferal baru yang tidak tersedia pada \textit{repository} mriscv. Kedua modul tersebut adalah UART \textit{controller} (\texttt{uart.v}) yang menggabungkan \textit{transmitter} dan \textit{receiver}, serta I2C \textit{master controller} (\texttt{i2c\_master.v}). Keduanya dirancang sebagai \textit{slave} AXI4-Lite agar dapat dihubungkan ke \textit{interconnect bus} tanpa mengubah \textit{core}, dan masing-masing diverifikasi dengan \textit{testbench} pada \texttt{iverilog} sebelum disintesis dan diuji pada \textit{hardware}.
+	Setelah \textit{soft-core} berjalan stabil, rancangan diperluas dengan dua modul periferal baru yang tidak tersedia pada \textit{repository} mriscv. Kedua modul tersebut adalah UART \textit{controller} (\texttt{uart.v}) yang menggabungkan \textit{transmitter} dan \textit{receiver}, serta I2C \textit{master controller} (\texttt{i2c\_master.v}). Keduanya dirancang sebagai \textit{slave} AXI4-Lite agar dapat dihubungkan ke \textit{interconnect bus} tanpa mengubah \textit{core}, dan masing-masing diverifikasi dengan \textit{testbench} pada \texttt{iverilog} sebelum disintesis dan diuji pada \textit{hardware}. Register dan struktur internal kedua modul tersebut diuraikan pada Subbab \ref{subsec:rancangan-uart-i2c}.
 
 	\item \textbf{Pengembangan \textit{Firmware}}
 
-	Tahap ini mencakup pengembangan \textit{bare-metal firmware} yang berjalan pada \textit{soft-core} mriscv tanpa \textit{operating system}. Pengembangan diawali dengan \textit{startup code} yang menyiapkan kondisi awal prosesor sebelum program utama dijalankan, lalu \textit{linker script} yang mengatur \textit{memory map} program sesuai kapasitas BRAM. Selanjutnya dibuat \textit{header} C sebagai \textit{hardware abstraction layer} yang berisi fungsi dasar untuk mengakses register periferal GPIO, UART, dan I2C \textit{controller}. Seluruh program dikompilasi dengan \textit{toolchain} riscv64-unknown-elf-gcc untuk arsitektur RV32I.
+	Tahap ini mencakup pengembangan \textit{bare-metal firmware} yang berjalan pada \textit{soft-core} mriscv tanpa \textit{operating system}. Pengembangan diawali dengan \textit{startup code} yang menyiapkan kondisi awal prosesor sebelum program utama dijalankan, lalu \textit{linker script} yang mengatur \textit{memory map} program sesuai kapasitas BRAM. Selanjutnya dibuat \textit{header} C sebagai \textit{hardware abstraction layer} yang berisi fungsi dasar untuk mengakses register periferal GPIO, UART, dan I2C \textit{controller}. Seluruh program dikompilasi dengan \textit{toolchain} riscv64-unknown-elf-gcc untuk arsitektur RV32I. Rincian \textit{firmware} ini, termasuk \textit{linker script} dan fungsi pada \textit{header} tersebut, ada pada Subbab \ref{sec:rancangan-firmware}.
 
 	\item \textbf{Integrasi, Verifikasi Simulasi, dan Pengujian Sistem}
 
 	Pada tahap ini, \textit{firmware} yang telah dikompilasi dimuat ke memori \textit{soft-core} mriscv dan diuji secara fungsional. Pada pengembangan awal, \textit{firmware} dimuat dengan menyisipkan kode \textit{binary} ke parameter inisialisasi (\texttt{INIT\_FILE}) modul BRAM saat sintesis, sehingga setiap perubahan program akan memerlukan sintesis ulang secara menyeluruh.
 
-	Setelah \textit{hardware} dan \textit{software} berjalan dengan baik, ditambahkan \textit{runtime loader} berbasis \textit{Serial Peripheral Interface} (SPI) dengan Total Phase Cheetah SPI Adapter. Dengan mekanisme ini, \textit{firmware} dapat dimuat ke memori \textit{soft-core} mriscv tanpa sintesis ulang setiap kali program diubah.
+	Setelah \textit{hardware} dan \textit{software} berjalan dengan baik, ditambahkan \textit{runtime loader} berbasis \textit{Serial Peripheral Interface} (SPI) dengan Total Phase Cheetah SPI Adapter. Dengan mekanisme ini, \textit{firmware} dapat dimuat ke memori \textit{soft-core} mriscv tanpa sintesis ulang setiap kali program diubah. Format \textit{frame} SPI dan program pengirimnya pada komputer \textit{host} dijelaskan pada Subbab \ref{sec:rancangan-firmware}.
 
-	Pengujian fungsional selanjutnya memakai \textit{rotary encoder} KY-040 sebagai \textit{input device} dan layar OLED SSD1306 sebagai \textit{output device} yang berkomunikasi melalui protokol I2C. Komunikasi I2C dengan layar OLED diuji dengan dua cara, yaitu \textit{bit-bang} melalui GPIO dan \textit{hardware} I2C \textit{controller}. UART \textit{interface} diuji dengan mengirim teks dari \textit{soft-core} ke \textit{serial terminal} pada komputer dan melakukan \textit{echo} terhadap karakter yang diterima dari terminal. Pengujian ini mencakup \textit{firmware loading}, eksekusi instruksi RV32I, pembacaan arah putaran \textit{rotary encoder}, tampilan pada layar OLED, dan pertukaran data melalui UART. Simulasi dengan \texttt{iverilog} melengkapi pengujian pada \textit{board} untuk memeriksa sinyal internal, dan hasilnya disajikan pada Subbab \ref{sec:verifikasi-simulasi}.
+	Pengujian fungsional selanjutnya memakai \textit{rotary encoder} KY-040 sebagai \textit{input device} dan layar OLED SSD1306 sebagai \textit{output device} yang berkomunikasi melalui protokol I2C. Komunikasi I2C dengan layar OLED diuji dengan dua cara, yaitu \textit{bit-bang} melalui GPIO dan \textit{hardware} I2C \textit{controller}. UART \textit{interface} diuji dengan mengirim teks dari \textit{soft-core} ke \textit{serial terminal} pada komputer dan melakukan \textit{echo} terhadap karakter yang diterima dari terminal. Pengujian ini mencakup \textit{firmware loading}, eksekusi instruksi RV32I, pembacaan arah putaran \textit{rotary encoder}, tampilan pada layar OLED, dan pertukaran data melalui UART. Simulasi dengan \texttt{iverilog} melengkapi pengujian pada \textit{board} untuk memeriksa sinyal internal, dan hasilnya disajikan pada Subbab \ref{sec:verifikasi-simulasi}. Daftar lengkap skenario pengujian tersebut tercantum pada Tabel \ref{Tab: Skenario Pengujian} di Subbab \ref{subsec:skenario-pengujian}.
 
 	\item \textbf{Pengumpulan Data dan Analisis}
 
-	Tahap terakhir adalah pengumpulan data dan analisis hasil implementasi, yang diawali dengan validasi fungsional terhadap seluruh skenario pengujian pada tahap sebelumnya. Selanjutnya dilakukan \textit{benchmarking} hasil sintesis terhadap \textit{resource utilization} FPGA, yaitu \textit{Look-Up Table} (LUT), \textit{Flip-Flop} (FF), dan \textit{Block RAM} (BRAM), beserta \textit{timing analysis} untuk memperoleh \textit{maximum frequency} (\textit{Fmax}). Data dari kedua proses tersebut dianalisis dan dibahas pada Bab IV.
+	Tahap terakhir adalah pengumpulan data dan analisis hasil implementasi, yang diawali dengan validasi fungsional terhadap seluruh skenario pengujian pada tahap sebelumnya. Selanjutnya dilakukan \textit{benchmarking} hasil sintesis terhadap \textit{resource utilization} FPGA, yaitu \textit{Look-Up Table} (LUT), \textit{Flip-Flop} (FF), dan \textit{Block RAM} (BRAM), beserta \textit{timing analysis} untuk memperoleh \textit{maximum frequency} (\textit{Fmax}). Data dari kedua proses tersebut akan dianalisis dengan metode yang diuraikan pada Subbab \ref{subsec:analisis-fungsional} dan \ref{subsec:analisis-kuantitatif}, lalu hasilnya dibahas pada Bab IV.
 
-Penelitian dan penyusunan naskah ini dibantu oleh Claude Code (Anthropic), yaitu asisten pemrograman berbasis \textit{large language model} (LLM) yang bekerja secara \textit{agentic}. Selain menghasilkan teks, \textit{tool} ini dapat membaca dan mengubah \textit{file} serta menjalankan perintah pada komputer. Bantuan tersebut dipakai untuk modifikasi RTL, penyusunan dan penjalanan \textit{testbench} simulasi, penyusunan skrip pengolahan \textit{log} pengujian, serta penyusunan draf dan penyuntingan naskah. Penulis menjalankan sintesis dan pengujian pada \textit{board}, meninjau seluruh \textit{output} AI, dan bertanggung jawab penuh atas isi naskah ini.
-	
 \end{enumerate}
+
+Penelitian dan penyusunan naskah ini dibantu oleh Claude Code (Anthropic), yaitu asisten pemrograman berbasis \textit{large language model} (LLM) yang bekerja secara \textit{agentic}. Selain menghasilkan teks, \textit{tool} ini dapat membaca dan mengubah \textit{file} serta menjalankan perintah pada komputer. Bantuan tersebut dipakai untuk modifikasi RTL, penyusunan \textit{testbench} dan pelaksanaan simulasi, penyusunan skrip pengolahan \textit{log} pengujian, serta penyusunan draf dan penyuntingan naskah. Penulis menjalankan sintesis dan pengujian pada \textit{board}, meninjau seluruh \textit{output} AI, dan bertanggung jawab penuh atas isi naskah ini.
 
 \section{Struktur Hierarki \textit{Soft-core} mriscv}
 \label{sec:struktur-hierarki}
 
-Subbab ini membahas struktur hierarki RTL (\textit{Register Transfer Level}) \textit{soft-core} mriscv, dimulai dari \textit{central processing unit} (CPU \texttt{mriscvcore}) beserta komponennya, seperti \textit{Arithmetic Logic Unit} (ALU) dan \textit{register file}, lalu \textit{interconnect bus} dan modul periferal yang dipakai pada penelitian ini.
+Subbab ini membahas struktur hierarki RTL (\textit{Register Transfer Level}) \textit{soft-core} mriscv, dimulai dari \textit{central processing unit} (CPU \texttt{mriscvcore}) beserta komponennya, seperti \textit{Arithmetic Logic Unit} (ALU) dan \textit{register file}, lalu \textit{interconnect bus} dan modul periferal yang dipakai pada penelitian ini. Rancangan asli tersebut perlu dipahami lebih dulu karena bagian yang dimodifikasi pada Subbab \ref{sec:rancangan-modifikasi-rtl} ditentukan dari uraian ini. Asal setiap modul, yaitu dari \textit{repository} mriscv atau ditambahkan pada penelitian ini, ditandai pada Gambar \ref{fig:hierarki-rtl} dan Tabel \ref{Tab: Peta Alamat AXI}.
 
 % Uraian pada subbab ini bersifat struktural untuk memberikan gambaran menyeluruh mengenai rancangan yang dijadikan basis pengembangan. Rincian teknis modifikasi pada tiap modul ada pada Subbab Rancangan Modifikasi RTL.
 
@@ -173,7 +158,7 @@ Modul RTL pada \textit{repository} mriscv tersusun dalam tiga \textit{layer} hie
 \par\vspace{0.3\baselineskip}
 \endgroup
 
-% Gambar \ref{fig:hierarki-rtl} menggambarkan hierarki yang sama dalam bentuk diagram blok, lengkap dengan hubungan antar modul melalui bus AXI4-Lite. Notasi S0 sampai S7 menyatakan \textit{slave} ke-0 sampai ke-7, sedangkan nama setiap blok mengikuti nama modul Verilog tanpa ekstensi \texttt{.v}.
+Gambar \ref{fig:hierarki-rtl} menggambarkan hierarki yang sama dalam bentuk diagram blok, lengkap dengan hubungan antarmodul melalui bus AXI4-Lite. Notasi S0 sampai S7 menyatakan \textit{slave} ke-0 sampai ke-7, sedangkan nama setiap blok mengikuti nama modul Verilog tanpa ekstensi \texttt{.v}.
 
 \begin{figure}[H]
 	\centering
@@ -349,7 +334,7 @@ Gambar \ref{fig:fsm-mriscv} menunjukkan diagram \textit{state} \texttt{FSM.v}. L
 
 Instruksi hasil tahap \textit{fetch} didekode oleh \texttt{DECO\_INSTR.v} untuk menentukan jenis operasi dan \textit{operand}-nya. Nilai \textit{operand} diambil dari \texttt{REG\_FILE.v} yang merupakan \textit{register file} berisi 32 register 32-\textit{bit} sesuai spesifikasi RV32I. \texttt{ALU.v} mengerjakan operasi aritmetika dan logika, sedangkan \texttt{MEMORY\_INTERFACE.v} menangani akses ke memori dan periferal. Hasil dari \texttt{ALU.v}, \texttt{MEMORY\_INTERFACE.v}, \texttt{MULT.v}, \texttt{IRQ.v}, dan \texttt{UTILITY.v} akan digabung pada satu \textit{shared bus}, lalu ditulis kembali ke \texttt{REG\_FILE.v} pada proses \textit{write-back}. \texttt{IRQ.v} disediakan untuk \textit{interrupt timer} dan tetap terpasang pada bus tersebut, tetapi \textit{output interrupt}-nya tidak tersambung pada \texttt{impl\_axi.v} sehingga fungsi \textit{interrupt} tidak dipakai pada penelitian ini.
 
-Instruksi perkalian \texttt{mul}, \texttt{mulh}, \texttt{mulhsu}, dan \texttt{mulhu} dieksekusi oleh \texttt{MULT.v} yang merupakan \textit{Booth multiplier} iteratif. Karena \textit{repository} mriscv tidak menyediakan \textit{divider}, \textit{core} mriscv mendukung RV32I ditambah ekstensi Zmmul, yaitu perkalian tanpa pembagian. Seperti \texttt{ALU.v}, \texttt{MULT.v} diaktifkan oleh sinyal \texttt{enable\_exec} dari \texttt{FSM.v} pada tahap \textit{execute}. Perkalian memerlukan beberapa \textit{clock cycle}, sehingga \texttt{mriscvcore.v} baru mengaktifkan \texttt{done\_exec} setelah \texttt{MULT.v} mengeluarkan sinyal \textit{done}. Pada konfigurasi \textit{default}, \textit{firmware} dikompilasi dengan \texttt{-march=rv32i}, sehingga operator perkalian pada kode C dikerjakan oleh rutin \textit{software} \texttt{\_\_mulsi3}. \texttt{MULT.v} baru akan dipakai jika \textit{firmware} dikompilasi dengan \texttt{-march=rv32i\_zmmul}.
+Instruksi perkalian \texttt{mul}, \texttt{mulh}, \texttt{mulhsu}, dan \texttt{mulhu} dieksekusi oleh \texttt{MULT.v}. Modul ini membagi setiap \textit{operand} 32-\textit{bit} menjadi dua bagian 16-\textit{bit}, menghitung tiga hasil parsial dengan tiga \textit{Booth multiplier} iteratif yang bekerja paralel, lalu menggabungkan ketiganya dengan metode Karatsuba. Karena \textit{repository} mriscv tidak menyediakan \textit{divider}, \textit{core} mriscv mendukung RV32I ditambah ekstensi Zmmul, yaitu perkalian tanpa pembagian. Seperti \texttt{ALU.v}, \texttt{MULT.v} diaktifkan oleh sinyal \texttt{enable\_exec} dari \texttt{FSM.v} pada tahap \textit{execute}. Perkalian memerlukan beberapa \textit{clock cycle}, sehingga \texttt{mriscvcore.v} baru mengaktifkan \texttt{done\_exec} setelah \texttt{MULT.v} mengeluarkan sinyal \textit{done}. Pada konfigurasi \textit{default}, \textit{firmware} dikompilasi dengan \texttt{-march=rv32i}, sehingga operator perkalian pada kode C dikerjakan oleh rutin \textit{software} \texttt{\_\_mulsi3}. \texttt{MULT.v} baru akan dipakai jika \textit{firmware} dikompilasi dengan \texttt{-march=rv32i\_zmmul}.
 
 Hubungan antarmodul fungsional di dalam \texttt{mriscvcore.v} digambarkan pada Gambar \ref{fig:struktur-mriscvcore}. Garis tebal horizontal adalah bus \textit{operand} (\texttt{rs1}, \texttt{rs2}, \texttt{imm}, dan \texttt{code}) yang dibagikan ke semua \textit{execution unit} dan ke \texttt{MEMORY\_INTERFACE.v}. \textit{OR gate} menggabungkan \textit{output} unit-unit tersebut menjadi sinyal \texttt{rd} yang akan ditulis kembali ke \texttt{REG\_FILE.v}. Nama sinyal pada gambar sama dengan nama \textit{wire} pada \texttt{mriscvcore.v}.
 
@@ -433,6 +418,37 @@ Hubungan antarmodul fungsional di dalam \texttt{mriscvcore.v} digambarkan pada G
 	\label{fig:struktur-mriscvcore}
 \end{figure}
 
+Deklarasi \textit{port} \texttt{mriscvcore.v} ditunjukkan pada potongan kode berikut. Sinyal AXI4-Lite pada \textit{port} ini dipakai oleh \texttt{MEMORY\_INTERFACE.v} untuk \textit{fetch} instruksi serta \textit{load} dan \textit{store}. \textit{Port} \texttt{inirr} diberi nilai nol dan \texttt{outirr} tidak tersambung pada \texttt{impl\_axi.v}, sedangkan \texttt{trap} diteruskan ke LED LD15.
+
+\needspace{27\baselineskip}
+\begin{lstlisting}[language=Verilog]
+module mriscvcore(
+    input clk,
+    input rstn,
+    // AXI-4 LITE INTERFACE
+    input [31:0] Rdata,
+    input ARready,
+    input Rvalid,
+    input AWready,
+    input Wready,
+    input Bvalid,
+    output [31:0] AWdata,
+    output [31:0] ARdata,
+    output [31:0] Wdata,
+    output ARvalid,
+    output RReady,
+    output AWvalid,
+    output Wvalid,
+    output [2:0] ARprot,AWprot,
+    output Bready,
+    output [3:0] Wstrb,
+    // IRQ interface
+    input [31:0] inirr,
+    output [31:0] outirr,
+    output trap
+    );
+\end{lstlisting}
+
 \subsection{Bus AXI4-Lite dan Modul Periferal}
 \label{subsec:bus-axi4-periferal}
 \label{subsec:rancangan-uart-i2c}
@@ -466,9 +482,52 @@ Modul-modul pada \textit{chip layer} terhubung melalui \texttt{axi4\_interconnec
 
 Bagian berikut membahas lima \textit{slave} yang digunakan, yaitu memori, GPIO \textit{bank} 1, UART, GPIO \textit{bank} 2, dan I2C \textit{master}. Tiga \textit{slave} lainnya tetap diinstansiasi meskipun tidak dipakai, yaitu DAC \textit{interface} (\textit{slave} ke-1) dan ADC \textit{interface} (\textit{slave} ke-2), yang tidak diperlukan karena penelitian ini tidak melibatkan \textit{analog signal processing}, serta \textit{slave} ke-4. \textit{Slave} ke-4, \texttt{spi\_axi\_slave.v}, adalah SPI \textit{master interface} untuk mengirim data dari \textit{core} ke \textit{device} SPI eksternal, tetapi \textit{output}-nya tidak dihubungkan ke pin \textit{board}. Modul ini berbeda dari \textit{SPI runtime loader} (\texttt{spi\_axi\_master.v}), yang berkedudukan sebagai \textit{master} ke-1 dan menulis \textit{firmware} langsung ke memori tanpa melalui \texttt{mriscvcore.v}.
 
-\texttt{uart.v} dan \texttt{i2c\_master.v} ditulis dari awal sebagai \textit{slave} AXI4-Lite dengan pola \textit{interface} yang sama. Pada kedua modul, \textit{write channel} dan \textit{read channel} dikendalikan oleh FSM tersendiri dengan pola \textit{non-blocking}, yaitu setiap transaksi bus akan diselesaikan dalam beberapa \textit{clock cycle} tanpa menunggu operasi periferal selesai. Sebagai gambaran, pengiriman satu \textit{byte} UART pada 115200 \textit{baud} berlangsung sekitar 4.340 \textit{clock cycle} \textit{core}, sedangkan transaksi AXI ke modul tetap selesai dalam beberapa \textit{cycle}. Dengan pola ini, periferal yang lambat tidak menahan \textit{interconnect bus} yang juga dipakai oleh \textit{SPI runtime loader}. \textit{Firmware} bertugas melakukan \textit{polling} terhadap \textit{bit} status \textit{busy} sebelum menulis data berikutnya, karena data yang ditulis saat modul masih \textit{busy} akan diabaikan. Kedua modul juga menerima parameter \texttt{CLK\_HZ} yang harus sama dengan frekuensi \textit{clock core} (50 MHz), karena nilai awal \textit{baud rate divisor} UART dan frekuensi SCL I2C dihitung dari parameter tersebut.
+\texttt{uart.v} dan \texttt{i2c\_master.v} ditulis dari awal sebagai \textit{slave} AXI4-Lite dengan pola \textit{interface} yang sama. Pada kedua modul, \textit{write channel} dan \textit{read channel} dikendalikan oleh FSM tersendiri dengan pola \textit{non-blocking}, yaitu setiap transaksi bus akan diselesaikan dalam beberapa \textit{clock cycle} tanpa menunggu operasi periferal selesai. Sebagai gambaran, pengiriman satu \textit{byte} UART pada 115200 \textit{baud} berlangsung sekitar 4340 \textit{clock cycle} \textit{core}, sedangkan transaksi AXI ke modul tetap selesai dalam beberapa \textit{cycle}. Dengan pola ini, periferal yang lambat tidak menahan \textit{interconnect bus} yang juga dipakai oleh \textit{SPI runtime loader}. \textit{Firmware} bertugas melakukan \textit{polling} terhadap \textit{bit} status \textit{busy} sebelum menulis data berikutnya, karena data yang ditulis saat modul masih \textit{busy} akan diabaikan. Kedua modul juga menerima parameter \texttt{CLK\_HZ} yang harus sama dengan frekuensi \textit{clock core} (50 MHz), karena nilai awal \textit{baud rate divisor} UART dan frekuensi SCL I2C dihitung dari parameter tersebut.
 
 Kedua modul diverifikasi dalam tiga \textit{level}, dengan \textit{level} pertama berupa \textit{unit testbench} pada \texttt{iverilog} untuk setiap modul, baik untuk kondisi normal maupun kondisi \textit{error} berupa \textit{overrun}, \textit{framing error}, \textit{glitch}, NACK, \textit{clock stretching}, dan \textit{arbitration lost}. \textit{Level} kedua berupa simulasi SoC lengkap, dengan \textit{testbench} yang memuat \textit{firmware} hasil kompilasi melalui \textit{frame} SPI lalu menjalankannya pada \textit{core} mriscv. Pada \textit{level} ketiga, \textit{firmware} uji dijalankan pada \textit{board}, dan hasilnya diamati melalui \textit{serial terminal}, LED, layar OLED, serta LED indikator \textit{trap} (LD15). Hasil dua \textit{level} pertama dirangkum pada Subbab \ref{subsec:uji-uart-i2c}, dan hasil \textit{level} ketiga disajikan pada Bab IV.
+
+Seluruh \textit{master} dan \textit{slave} tersebut dibungkus oleh \texttt{impl\_axi.v}. \textit{Port} modul ini ditunjukkan pada potongan kode berikut, dan setiap kelompok \textit{port} sesuai dengan satu \textit{master} atau \textit{slave} pada Tabel \ref{Tab: Peta Alamat AXI}. \textit{Port} DAC, ADC, dan \texttt{spi\_axi\_slave} tetap dideklarasikan, tetapi tidak dihubungkan ke pin Basys3 pada \texttt{basys3\_top.v}.
+
+\needspace{39\baselineskip}
+\begin{lstlisting}[language=Verilog]
+module impl_axi(
+    input             CLK,
+    input             RST,
+    // Master 0 (mriscvcore)
+    output            trap,
+    // Master 1 (spi_axi_master), SPI loader
+    input             spi_axi_master_CEB,
+    input             spi_axi_master_SCLK,
+    input             spi_axi_master_DATA,
+    output            spi_axi_master_DOUT,
+    // Slave 1 (DAC_interface_AXI)
+    output [11:0]     DAC_interface_AXI_DATA,
+    // Slave 2 (ADC_interface_AXI)
+    input             ADC_interface_AXI_BUSY,
+    input  [9:0]      ADC_interface_AXI_DATA,
+    // Slave 3 (completogpio), GPIO bank 1
+    input  [7:0]      completogpio_pindata,
+    output [7:0]      completogpio_Rx,
+    output [7:0]      completogpio_Tx,
+    output [7:0]      completogpio_datanw,
+    output [7:0]      completogpio_DSE,
+    // Slave 4 (spi_axi_slave)
+    output            spi_axi_slave_CEB,
+    output            spi_axi_slave_SCLK,
+    output            spi_axi_slave_DATA,
+    // Slave 5 (uart)
+    output            uart_tx_TXD,
+    input             uart_rx_RXD,
+    // Slave 6 (completogpio #2), GPIO bank 2
+    input  [7:0]      completogpio2_pindata,
+    output [7:0]      completogpio2_datanw,
+    // Slave 7 (i2c_master)
+    input             i2c_SCL_I,
+    input             i2c_SDA_I,
+    output            i2c_SCL_O,
+    output            i2c_SDA_O
+    );
+\end{lstlisting}
 
 \subsubsection{Memori}
 
@@ -519,6 +578,40 @@ Memori yang menyimpan program \textit{firmware} dan data selama eksekusi terdiri
 
 
 Memori ini diakses oleh kedua \textit{master}, yaitu \textit{SPI runtime loader} yang akan menulis program mulai \textit{byte address} \texttt{0x00000}, kemudian \textit{core} yang memakai memori yang sama untuk mengambil instruksi serta membaca dan menulis data. Sesuai \textit{linker script}, kode program ditempatkan mulai \textit{address} \texttt{0x00000}, sedangkan \textit{stack pointer} awal berada pada \texttt{0x10000}, yaitu batas atas memori.
+
+Deklarasi \textit{port} \texttt{AXI\_SP32B1024.v} ditunjukkan pada potongan kode berikut. Bagian pertama adalah AXI4-Lite \textit{slave interface}, sedangkan bagian kedua adalah \textit{memory interface} ke \texttt{SP32B1024.v}, yaitu \textit{chip enable} \texttt{CEN}, \textit{write enable} \texttt{WEN}, \textit{word address} \texttt{A}, data tulis \texttt{D}, dan data baca \texttt{Q}.
+
+\needspace{30\baselineskip}
+\begin{lstlisting}[language=Verilog]
+module AXI_SP32B1024(
+    input           CLK,
+    input           RST,
+    // AXI-4 SLAVE Interface
+    input           axi_awvalid,
+    output          axi_awready,
+    input  [32-1:0] axi_awaddr,
+    input  [3-1:0]  axi_awprot,
+    input           axi_wvalid,
+    output          axi_wready,
+    input  [32-1:0] axi_wdata,
+    input  [4-1:0]  axi_wstrb,
+    output          axi_bvalid,
+    input           axi_bready,
+    input           axi_arvalid,
+    output          axi_arready,
+    input  [32-1:0] axi_araddr,
+    input  [3-1:0]  axi_arprot,
+    output          axi_rvalid,
+    input           axi_rready,
+    output [32-1:0] axi_rdata,
+    // Memory Interface
+    input  [31:0]   Q,
+    output reg      CEN,
+    output reg      WEN,
+    output reg [13:0] A,
+    output [31:0]   D
+    );
+\end{lstlisting}
 
 \subsubsection{GPIO \textit{Bank}}
 
@@ -599,9 +692,31 @@ Tabel \ref{Tab: Register GPIO} merangkum \textit{offset} setiap pin pada kedua \
 \end{table}
 
 
+Deklarasi \textit{port} \texttt{completogpio.v}, yang dipakai oleh kedua GPIO \textit{bank}, ditunjukkan pada potongan kode berikut. Data dari pin masuk melalui \texttt{pindata}, sedangkan nilai yang ditulis \textit{firmware} keluar melalui \texttt{datanw}. \textit{Port} \texttt{Rx}, \texttt{Tx}, dan \texttt{DSE} tidak dipakai pada \texttt{basys3\_top.v}.
+
+\needspace{18\baselineskip}
+\begin{lstlisting}[language=Verilog]
+module completogpio(
+    input [31:0] WAddress,Wdata,
+    input AWvalid,
+    input [7:0] pindata,
+    input [31:0] RAddress,
+    input Wvalid,
+    input clock,
+    input ARvalid,
+    input reset,
+    input Rready,
+    input Bready,
+    output reg ARready,Rvalid,AWready,Wready,Bvalid,
+    output reg [7:0] Rx,datanw,
+    output reg [7:0] Tx,DSE,
+    output reg [31:0] Rdata
+    );
+\end{lstlisting}
+
 \subsubsection{UART}
 
-\texttt{uart.v} menggabungkan \textit{transmitter} dan \textit{receiver} UART dalam satu \textit{slave} AXI4-Lite dengan empat register, yaitu TXDATA, RXDATA, STATUS, dan BAUDDIV. \textit{Offset} setiap register terhadap \textit{base address} UART \texttt{0x50000} tercantum pada Tabel \ref{Tab: Register UART}. Pada \textit{board}, modul ini tersambung ke \textit{channel} USB-UART FTDI melalui pin A18 (TXD) dan B18 (RXD). \textit{Channel} tersebut berbagi kabel USB dengan JTAG dan muncul sebagai \textit{virtual COM port} di komputer, sehingga \textit{firmware} dapat bertukar data dengan \textit{serial terminal} tanpa \textit{hardware} tambahan.
+Berbeda dari memori dan GPIO \textit{bank}, UART \textit{controller} tidak tersedia pada \textit{repository} mriscv, sehingga \texttt{uart.v} dirancang pada penelitian ini untuk menjawab tujuan ketiga (Subbab \ref{sec:tujuan-penelitian}). Modul ini menggabungkan \textit{transmitter} dan \textit{receiver} UART dalam satu \textit{slave} AXI4-Lite dengan empat register, yaitu TXDATA, RXDATA, STATUS, dan BAUDDIV. \textit{Offset} setiap register terhadap \textit{base address} UART \texttt{0x50000} tercantum pada Tabel \ref{Tab: Register UART}. Pada \textit{board}, modul ini tersambung ke \textit{channel} USB-UART FTDI melalui pin A18 (TXD) dan B18 (RXD). \textit{Channel} tersebut berbagi kabel USB dengan JTAG dan muncul sebagai \textit{virtual COM port} di komputer, sehingga \textit{firmware} dapat bertukar data dengan \textit{serial terminal} tanpa \textit{hardware} tambahan.
 
 Rancangan register \texttt{uart.v} mengacu pada UART yang kompatibel dengan 16550 \cite{ti2010sprugp1}, yaitu register pembagi \textit{baud rate} (\textit{divisor latch}) serta \textit{flag data-ready}, \textit{overrun error}, dan \textit{framing error} pada \textit{line status register}. Fitur FIFO, \textit{parity}, dan \textit{interrupt} pada UART tersebut tidak disertakan. Pembaginya juga berbeda, karena \textit{divisor latch} pada 16550 menghasilkan \textit{clock} 16 kali \textit{baud rate}, sedangkan BAUDDIV langsung berisi jumlah \textit{clock cycle} per \textit{bit}. Struktur FSM \textit{transmitter} dan \textit{receiver} serta pembangkit \textit{baud rate} berbasis \textit{counter} mengacu pada rancangan UART oleh Chu \cite[Bab 8]{chu2008fpga}. Rancangan Chu memakai \textit{oversampling} 16 kali \textit{baud rate}, sedangkan \textit{receiver} pada \texttt{uart.v} hanya mengambil satu \textit{sample} di \textit{mid-bit} dengan \textit{counter} yang menghitung langsung dari nilai BAUDDIV.
 
@@ -666,12 +781,14 @@ Sinyal RXD bersifat \textit{asynchronous} terhadap \textit{clock core}, sehingga
 % Dipindah dari Bab IV (dulu 4.3.1 Perbaikan Race Condition pada UART), 2026-11-05.
 Logika \textit{transmitter} dan \textit{receiver} pada \texttt{uart.v} berasal dari dua \textit{slave} yang awalnya dikembangkan terpisah, yaitu \texttt{uart\_tx.v} dan \texttt{uart\_rx.v}. Pengujian kedua modul tersebut dengan \textit{testbench} menemukan dua \textit{race condition}, dan perbaikannya dibawa ke \texttt{uart.v} tanpa perubahan. Pada \textit{transmitter}, terdapat celah satu \textit{clock cycle} antara pulsa \texttt{start\_pulse} dan saat FSM meninggalkan \textit{state} IDLE. Pada celah tersebut, penulisan kedua ke TXDATA masih akan mendapati status \textit{transmitter} tidak \textit{busy}, sehingga \textit{byte} pertama dapat tertimpa sebelum dikirim. Karena itu, \texttt{start\_pulse} dimasukkan ke dalam definisi \textit{busy}:
 
+\needspace{3\baselineskip}
 \begin{lstlisting}[language=Verilog]
 wire tx_busy = (tstate != S_IDLE) || start_pulse;
 \end{lstlisting}
 
 Pada \textit{receiver}, \textit{race} serupa terjadi antara pembacaan register dan penerimaan \textit{byte}. Versi awal meng-\textit{clear} \textit{flag valid} satu \textit{clock cycle} setelah data dibaca, sehingga \textit{byte} yang selesai diterima tepat pada \textit{cycle} tersebut akan hilang tanpa menyalakan \textit{flag overrun}. Pada rancangan akhir, \textit{flag} di-\textit{clear} pada \textit{cycle} yang sama dengan pembacaan RXDATA, dan \textit{byte} baru yang tiba pada \textit{cycle} itu didahulukan:
 
+\needspace{14\baselineskip}
 \begin{lstlisting}[language=Verilog]
 assign rd_pop = RST && (ar_state == AR_IDLE) && ARVALID
                 && (ARADDR[1:0] == 2'd1);  // pop hanya saat RXDATA dibaca
@@ -710,6 +827,7 @@ Perbaikan pada \textit{receiver} diuji dengan \textit{testbench} yang terus memb
 
 Di sisi \textit{firmware}, HAL pada \texttt{mriscv.h} menyediakan fungsi kirim dengan \textit{polling}, fungsi terima \textit{non-blocking} (\texttt{uart\_getc\_nb()}, bernilai $-1$ jika belum ada data) dan \textit{blocking} (\texttt{uart\_getc()}), serta \texttt{uart\_set\_div()} untuk mengubah \textit{baud rate} saat \textit{runtime}. Fungsi \texttt{uart\_set\_div()} akan menunggu \textit{transmitter} selesai, lalu menulis BAUDDIV berulang kali sampai nilainya terbaca kembali, karena \textit{hardware} menolak penulisan BAUDDIV selama \textit{transmitter} atau \textit{receiver} \textit{busy}:
 
+\needspace{24\baselineskip}
 \begin{lstlisting}[language=C]
 #define UART_BASE 0x50000u
 #define UART_TXD  (*(volatile unsigned *)(UART_BASE + 0x0u))
@@ -735,9 +853,32 @@ static inline int uart_set_div(unsigned div){
 }
 \end{lstlisting}
 
+Deklarasi \textit{port} \texttt{uart.v} ditunjukkan pada potongan kode berikut. Parameter \texttt{CLK\_HZ} dan \texttt{BAUD} menentukan nilai awal BAUDDIV setelah \textit{reset}. \texttt{WSTRB} diterima oleh \textit{port}, tetapi penulisan \textit{register} UART selalu memakai satu \textit{word} penuh.
+
+\needspace{19\baselineskip}
+\begin{lstlisting}[language=Verilog]
+module uart #(
+    parameter CLK_HZ = 50_000_000,
+    parameter BAUD   = 115200
+)(
+    input             CLK, RST,
+    input             AWVALID, input WVALID, input BREADY,
+    input      [31:0] AWADDR,
+    input      [31:0] WDATA,
+    input      [3:0]  WSTRB,
+    output reg        AWREADY, output reg WREADY, output reg BVALID,
+    input             ARVALID, input RREADY,
+    input      [31:0] ARADDR,
+    output reg        ARREADY, output reg RVALID,
+    output reg [31:0] RDATA,
+    output            TXD,
+    input             RXD
+);
+\end{lstlisting}
+
 \subsubsection{I2C \textit{Master}}
 
-\texttt{i2c\_master.v} adalah I2C \textit{master controller} \textit{byte-level} dengan empat register, yaitu DATA, CMD, STATUS, dan DIV. \textit{Offset} setiap register terhadap \textit{base address} I2C \textit{master} \texttt{0x70000} tercantum pada Tabel \ref{Tab: Register I2C}. Setiap penulisan ke CMD akan menjalankan satu operasi dengan urutan tetap, yaitu [START atau \textit{repeated} START] $\rightarrow$ [kirim atau terima satu \textit{byte}] $\rightarrow$ [STOP], dan bagian yang dijalankan ditentukan oleh \textit{bit} pada CMD. Pola register CMD dan STATUS mengacu pada I2C \textit{master core} dari OpenCores \cite{herveille2003i2c}, yang juga memakai pendekatan \textit{byte-level} dengan \textit{bit} START, STOP, READ, WRITE, dan ACK dalam satu \textit{command register}. \textit{Core} tersebut terhubung melalui bus Wishbone, memiliki \textit{interrupt}, dan memisahkan \textit{byte controller} dari \textit{bit controller}. \texttt{i2c\_master.v} disederhanakan menjadi satu FSM tanpa \textit{interrupt} dan dirancang langsung sebagai \textit{slave} AXI4-Lite. Satu \textit{bit} I2C terbagi atas empat \textit{phase}, dan panjang setiap \textit{phase} dalam \textit{clock cycle} diatur oleh register DIV. Definisi ini mengikuti parameter \textit{prescale} pada verilog-i2c \cite{forencich2014verilogi2c}, yaitu jumlah \textit{clock cycle} untuk seperempat periode SCL. Dengan nilai \textit{default} 31, frekuensi SCL sekitar 400 kHz (\textit{Fast-mode}) \cite{nxp2021um10204}. Selain membaca ACK/NACK dari \textit{slave}, \textit{controller} ini mendukung \textit{clock stretching}, yaitu menunggu SCL benar-benar \textit{high} sebelum melanjutkan, dan dapat mendeteksi \textit{arbitration lost} \cite{nxp2021um10204}.
+Seperti \texttt{uart.v}, I2C \textit{master controller} juga belum ada pada \textit{repository} mriscv dan dirancang pada penelitian ini. \texttt{i2c\_master.v} adalah I2C \textit{master controller} \textit{byte-level} dengan empat register, yaitu DATA, CMD, STATUS, dan DIV. \textit{Offset} setiap register terhadap \textit{base address} I2C \textit{master} \texttt{0x70000} tercantum pada Tabel \ref{Tab: Register I2C}. Setiap penulisan ke CMD akan menjalankan satu operasi dengan urutan tetap, yaitu [START atau \textit{repeated} START] $\rightarrow$ [kirim atau terima satu \textit{byte}] $\rightarrow$ [STOP], dan bagian yang dijalankan ditentukan oleh \textit{bit} pada CMD. Pola register CMD dan STATUS mengacu pada I2C \textit{master core} dari OpenCores \cite{herveille2003i2c}, yang juga memakai pendekatan \textit{byte-level} dengan \textit{bit} START, STOP, READ, WRITE, dan ACK dalam satu \textit{command register}. \textit{Core} tersebut terhubung melalui bus Wishbone, memiliki \textit{interrupt}, dan memisahkan \textit{byte controller} dari \textit{bit controller}. \texttt{i2c\_master.v} disederhanakan menjadi satu FSM tanpa \textit{interrupt} dan dirancang langsung sebagai \textit{slave} AXI4-Lite. Satu \textit{bit} I2C terbagi atas empat \textit{phase}, dan panjang setiap \textit{phase} dalam \textit{clock cycle} diatur oleh register DIV. Definisi ini mengikuti parameter \textit{prescale} pada verilog-i2c \cite{forencich2014verilogi2c}, yaitu jumlah \textit{clock cycle} untuk seperempat periode SCL. Dengan nilai \textit{default} 31, frekuensi SCL sekitar 400 kHz (\textit{Fast-mode}) \cite{nxp2021um10204}. Selain membaca ACK/NACK dari \textit{slave}, \textit{controller} ini mendukung \textit{clock stretching}, yaitu menunggu SCL benar-benar \textit{high} sebelum melanjutkan, dan dapat mendeteksi \textit{arbitration lost} \cite{nxp2021um10204}.
 
 Struktur internal \texttt{i2c\_master.v} ditunjukkan pada Gambar \ref{fig:slave-i2c}. Penulisan ke CMD akan menyimpan \textit{flag} operasi dan membangkitkan pulsa \texttt{cmd\_go} untuk memulai \textit{engine}. \textit{Engine} membaca SCL dan SDA melalui \textit{two-flip-flop synchronizer}, lalu menyimpan \textit{byte} yang diterima beserta status NACK dan \textit{arbitration lost} agar dapat dibaca melalui \textit{read channel}.
 
@@ -809,6 +950,7 @@ Struktur internal \texttt{i2c\_master.v} ditunjukkan pada Gambar \ref{fig:slave-
 
 Pada \textit{top module} \texttt{basys3\_top.v}, \textit{port} \texttt{oled\_scl} dan \texttt{oled\_sda} dideklarasikan sebagai \texttt{inout} agar level \textit{line} dapat dibaca kembali oleh \textit{controller}. Logika \textit{wired-AND} antara GPIO \textit{bank} 2 dan \texttt{i2c\_master.v} dituliskan sebagai berikut:
 
+\needspace{4\baselineskip}
 \begin{lstlisting}[language=Verilog]
 assign oled_scl = (gpio2_datanw[0] & i2c_scl_o) ? 1'bz : 1'b0;
 assign oled_sda = (gpio2_datanw[1] & i2c_sda_o) ? 1'bz : 1'b0;
@@ -816,6 +958,7 @@ assign oled_sda = (gpio2_datanw[1] & i2c_sda_o) ? 1'bz : 1'b0;
 
 Atribut \texttt{PULLUP true} pada \textit{file} XDC tidak dikenali oleh nextpnr-xilinx, sehingga pada FASM hasil \textit{place-and-route} seluruh pin tetap dikonfigurasi tanpa \textit{pull-up} internal (\texttt{PULLTYPE.NONE}). \textit{Pull-up} pada kedua \textit{line} tersebut berasal dari resistor yang terpasang pada modul OLED SSD1306. Penulisan logika 1 ke kedua pin GPIO \textit{bank} 2 sebelum \textit{hardware controller} dipakai dilakukan oleh fungsi \texttt{i2c\_hw\_init()}. Pengiriman satu \textit{byte} dilakukan oleh fungsi HAL berikut, yang mengembalikan nilai 1 jika \textit{slave} menjawab ACK:
 
+\needspace{7\baselineskip}
 \begin{lstlisting}[language=C]
 static inline int i2c_hw_write(unsigned char b, unsigned flags){
     I2C_DATA = b;
@@ -826,6 +969,29 @@ static inline int i2c_hw_write(unsigned char b, unsigned flags){
 
 Dengan nilai DIV \textit{default} 31, satu periode SCL sama dengan $4 \times 31 = 124$ \textit{clock cycle}, atau 403,2 kHz pada \textit{clock core} 50 MHz. Nilai ini 0,8\% di atas batas 400 kHz \textit{Fast-mode}, karena hasil $50\,000\,000/(4 \times 400\,000) = 31{,}25$ dibulatkan ke bawah menjadi 31. Jika kepatuhan ketat terhadap batas \textit{Fast-mode} diperlukan, \textit{firmware} cukup menulis DIV $= 32$ sehingga SCL menjadi 390,6 kHz.
 
+Deklarasi \textit{port} \texttt{i2c\_master.v} ditunjukkan pada potongan kode berikut, dengan \textit{port} AXI4-Lite yang sama seperti \texttt{uart.v}. \texttt{SCL\_O} dan \texttt{SDA\_O} bernilai satu ketika \textit{line} dilepas, sedangkan \texttt{SCL\_I} dan \texttt{SDA\_I} membaca kondisi \textit{line} yang sebenarnya, termasuk ketika \textit{slave} menahan SCL atau mengirim \textit{acknowledge}.
+
+\needspace{19\baselineskip}
+\begin{lstlisting}[language=Verilog]
+module i2c_master #(
+    parameter CLK_HZ = 50_000_000,
+    parameter I2C_HZ = 400_000
+)(
+    input             CLK, RST,
+    input             AWVALID, input WVALID, input BREADY,
+    input      [31:0] AWADDR,
+    input      [31:0] WDATA,
+    input      [3:0]  WSTRB,
+    output reg        AWREADY, output reg WREADY, output reg BVALID,
+    input             ARVALID, input RREADY,
+    input      [31:0] ARADDR,
+    output reg        ARREADY, output reg RVALID,
+    output reg [31:0] RDATA,
+    input             SCL_I, input SDA_I,
+    output reg        SCL_O, output reg SDA_O
+);
+\end{lstlisting}
+
 \section{Rancangan Modifikasi RTL}
 \label{sec:rancangan-modifikasi-rtl}
 
@@ -834,8 +1000,9 @@ Analisis RTL pada tahap pertama alur tugas akhir menunjukkan bahwa beberapa bagi
 \subsection{Modul Memori \texttt{SP32B1024.v}}
 \label{subsec:sp32b1024}
 
-Modul \texttt{SP32B1024.v} ditulis ulang sebagai RTL \textit{behavioral} yang dipetakan ke \textit{Block RAM} (BRAM) FPGA, karena modul dengan nama tersebut tidak tersedia pada rilis \textit{open-source}. Modul ini menyertakan blok inisialisasi nilai awal berikut:
+Modul memori \texttt{SP32B1024.v} yang dipakai oleh \texttt{AXI\_SP32B1024.v} tidak tersedia pada rilis \textit{open-source} mriscv. Karena itu, modul ini ditulis ulang sebagai RTL \textit{behavioral} yang dipetakan ke \textit{Block RAM} (BRAM) FPGA. Modul ini menyertakan blok inisialisasi nilai awal berikut:
 
+\needspace{7\baselineskip}
 \begin{lstlisting}[language=Verilog]
 integer i;
 initial begin
@@ -895,6 +1062,7 @@ Perbedaan struktur memori sebelum dan sesudah modifikasi ditunjukkan pada Gambar
 
 Pada \texttt{axi4\_interconnect.v}, dua blok kombinasional dengan \textit{sensitivity list} eksplisit tidak memberikan nilai baru ketika \texttt{RST} bernilai 1 dan \texttt{m\_axi\_awvalid} atau \texttt{m\_axi\_arvalid} bernilai 0, sehingga \texttt{m\_axi\_awaddr\_g} dan \texttt{m\_axi\_araddr\_g} harus menahan nilai sebelumnya. Yosys 0.38 menyintesis keduanya sebagai \textit{latch}, yang setelah optimasi menjadi 68 sel \texttt{LDCE}. Sintesis selesai tanpa \textit{error}, tetapi \textit{packer} nextpnr-xilinx 0.8.2 hanya mengonversi \textit{primitive} \texttt{FD*} menjadi sel \texttt{SLICE\_FFX}. Sel \texttt{LDCE} tetap pada tipe aslinya, dan \textit{chip database} nextpnr-xilinx tidak memiliki \textit{bel} dengan tipe tersebut. Proses \textit{place and route} akhirnya berhenti dengan pesan \textit{no Bels remaining of type 'LDCE'}, sehingga \textit{bitstream} tidak dapat dibuat. Karena itu, kedua blok tersebut diubah menjadi blok sekuensial \textit{edge-triggered}:
 
+\needspace{13\baselineskip}
 \begin{lstlisting}[language=Verilog]
 // upstream (latch):
 always @(m_axi_awvalid[unpk_idx] or RST or m_axi_awaddr[...]) begin
@@ -955,6 +1123,7 @@ Gambar \ref{fig:mod-latch} membandingkan elemen penyimpan yang dihasilkan kedua 
 
 Pada RTL \textit{upstream}, \textit{write-back path} register pada \texttt{mriscvcore.v} berupa bus \textit{tri-state} \texttt{rd} yang di-\textit{drive} oleh lima unit, yaitu \texttt{ALU}, \texttt{MEMORY\_INTERFACE}, \texttt{MULT}, \texttt{IRQ}, dan \texttt{UTILITY}, masing-masing melalui \textit{port} modulnya sendiri. Bus ini diganti dengan \textit{multiplexer} AND-OR karena \textit{pass} TRIBUF pada Yosys tidak menangani bus \textit{tri-state} yang di-\textit{drive} dari beberapa modul terpisah melalui \textit{port}. Pada rancangan pengganti, setiap unit akan mengeluarkan nilai nol ketika tidak aktif, lalu \textit{output} kelima unit digabung dengan operasi OR. Sebelum modifikasi, kelima unit akan mengeluarkan nilai \texttt{z} ketika tidak aktif dan seluruhnya terhubung ke \textit{wire} \texttt{rd} yang sama dengan \textit{input} \texttt{REG\_FILE}:
 
+\needspace{22\baselineskip}
 \begin{lstlisting}[language=Verilog]
 // ===== Sebelum modifikasi =====
 // ALU.v
@@ -980,6 +1149,7 @@ REG_FILE REG_FILE_inst(..., .rd(rd), ...);
 
 Setelah modifikasi, nilai \texttt{z} pada kelima unit diganti dengan nol, dan setiap unit dihubungkan ke \textit{wire} tersendiri yang kemudian digabung dengan operasi OR sebelum masuk ke \texttt{REG\_FILE}:
 
+\needspace{24\baselineskip}
 \begin{lstlisting}[language=Verilog]
 // ===== Sesudah modifikasi =====
 // ALU.v
@@ -1188,7 +1358,7 @@ Pada rilis \textit{open-source} mriscv, \texttt{spi\_axi\_master.v} (445 baris) 
 
 Modul ini ditulis ulang menjadi 101 baris dengan tiga blok \texttt{always} yang seluruhnya di-\textit{trigger} oleh \texttt{posedge CLK}. SCLK tidak lagi dipakai sebagai \textit{clock}, tetapi dideteksi dengan teknik \textit{oversampling} pada \textit{clock core}.
 
-Struktur modul sebelum dan sesudah penulisan ulang ditunjukkan pada Gambar \ref{fig:spi-axi-master}. Pada versi hasil penulisan ulang (Gambar \ref{fig:spi-axi-master}b), sinyal SCLK, CEB, dan DATA masing-masing melewati \textit{synchronizer} tiga \textit{flip-flop}, lalu \textit{rising edge} SCLK akan dideteksi dari dua \textit{bit} teratas \textit{synchronizer} tersebut. Setiap \textit{rising edge} selama CEB aktif akan menggeser satu \textit{bit} ke \textit{shift register} 66-\textit{bit}, dan \textit{bit counter} menandai \textit{frame} yang sudah lengkap. CEB yang kembali \textit{high} akan mengosongkan \textit{counter}, sehingga \textit{bit} sisa pada akhir \textit{frame} terbuang.
+Struktur modul sebelum dan sesudah penulisan ulang ditunjukkan pada Gambar \ref{fig:spi-axi-master}. Pada versi hasil penulisan ulang (Gambar \ref{fig:spi-axi-master}b), sinyal SCLK, CEB, dan DATA masing-masing melewati \textit{synchronizer} tiga \textit{flip-flop}, lalu \textit{rising edge} SCLK akan dideteksi dari dua \textit{bit} teratas \textit{synchronizer} tersebut. Setiap \textit{rising edge} selama CEB aktif akan menggeser satu \textit{bit} ke \textit{shift register} 66-\textit{bit}, dan \textit{bit counter} menandai \textit{frame} yang sudah lengkap. Satu \textit{frame} tersebut memuat \textit{field} \texttt{instr} 2 \textit{bit}, \textit{address} 32 \textit{bit}, dan data 32 \textit{bit}, dengan format lengkap yang diuraikan pada Subbab \ref{sec:rancangan-firmware}. CEB yang kembali \textit{high} akan mengosongkan \textit{counter}, sehingga \textit{bit} sisa pada akhir \textit{frame} terbuang.
 
 \textit{Field} \texttt{instr} pada \textit{frame} yang lengkap menentukan tindakan berikutnya. Jika \texttt{instr} bernilai \texttt{10}, modul akan menyimpan \textit{address} dan data lalu membangkitkan pulsa \texttt{do\_write}, sedangkan jika bernilai \texttt{00}, \textit{bit} ke-0 data akan disimpan ke \textit{register} \texttt{PICORV\_RST}. Pulsa \texttt{do\_write} akan menjalankan FSM tiga \textit{state} yang mengendalikan transaksi tulis AXI4-Lite, yaitu \texttt{S\_IDLE} yang mengaktifkan \texttt{AWVALID} dan \texttt{WVALID}, \texttt{S\_AW} yang menunggu kedua \textit{channel} diterima, dan \texttt{S\_B} yang menunggu \texttt{BVALID}. \textit{Read channel} dan \textit{output} MISO tidak dipakai karena modul ini hanya menulis.
 
@@ -1252,11 +1422,33 @@ Struktur modul sebelum dan sesudah penulisan ulang ditunjukkan pada Gambar \ref{
 
 Versi asli modul ini memakai \texttt{bus\_sync\_sf.v} untuk memindahkan data antar-\textit{clock domain}, dan modul tersebut membentuk \textit{clock net} buatan dari sinyal \textit{clock} yang dibalik (\texttt{\textasciitilde CLK}). Pada versi yang ditulis ulang, \texttt{bus\_sync\_sf.v} tidak lagi diinstansiasi oleh modul mana pun, sehingga Yosys akan menghapusnya sebagai modul yang tidak terpakai.
 
+Deklarasi \textit{port} \texttt{spi\_axi\_master.v} setelah ditulis ulang ditunjukkan pada potongan kode berikut. \texttt{CEB}, \texttt{SCLK}, \texttt{DATA}, dan \texttt{DOUT} terhubung ke pin SPI, sedangkan \textit{port} berawalan \texttt{axi\_} adalah AXI4-Lite \textit{master interface} ke \texttt{axi4\_interconnect.v}. Seluruh \textit{port} tersebut memakai satu \textit{clock}, yaitu \texttt{CLK}, karena modul ini sudah ditulis ulang menjadi \textit{single clock domain}. \texttt{PICORV\_RST} diatur melalui \textit{frame} NOP dan dipakai sebagai \texttt{rstn} pada \texttt{mriscvcore.v}, sehingga \textit{core} dapat ditahan dalam kondisi \textit{reset} selama program dimuat.
+
+\needspace{17\baselineskip}
+\begin{lstlisting}[language=Verilog]
+module spi_axi_master #(
+    parameter sword = 32, parameter impl = 0, parameter syncing = 0
+)(
+    input              CEB, input SCLK, input DATA, output DOUT,
+    input              RST, output PICORV_RST,
+    input              CLK,
+    output reg axi_awvalid = 0, input axi_awready,
+    output [sword-1:0] axi_awaddr, output [2:0] axi_awprot,
+    output reg axi_wvalid = 0, input axi_wready,
+    output [sword-1:0] axi_wdata, output [3:0] axi_wstrb,
+    input axi_bvalid, output reg axi_bready = 0,
+    output reg axi_arvalid = 0, input axi_arready,
+    output [sword-1:0] axi_araddr, output [2:0] axi_arprot,
+    input axi_rvalid, output reg axi_rready = 0, input [sword-1:0] axi_rdata
+);
+\end{lstlisting}
+
 \subsection{Konfigurasi Parameter \texttt{axi4\_interconnect.v}}
 \label{subsec:rancangan-param}
 
-Jumlah \textit{master}, jumlah \textit{slave}, dan \textit{address map} pada \texttt{axi4\_interconnect.v} ditentukan oleh parameter \texttt{masters}, \texttt{slaves}, \texttt{addr\_mask}, dan \texttt{addr\_use}. Pada \texttt{impl\_axi.v}, nilai parameter tersebut didefinisikan sebagai \texttt{localparam} untuk delapan \textit{slave}. Elemen paling kiri pada vektor \texttt{addr\_mask} dan \texttt{addr\_use} berhubungan dengan \textit{slave} berindeks tertinggi:
+Jumlah \textit{master}, jumlah \textit{slave}, dan \textit{address map} pada \texttt{axi4\_interconnect.v} ditentukan oleh parameter \texttt{masters}, \texttt{slaves}, \texttt{addr\_mask}, dan \texttt{addr\_use}. Keempat parameter tersebut memiliki nilai \textit{default} pada \texttt{axi4\_interconnect.v}, yaitu dua \textit{master} dan lima \textit{slave}. Jika parameter tersebut tidak di-\textit{override} pada instansiasinya, \textit{interconnect} akan tetap memakai nilai \textit{default} tanpa \textit{error} maupun \textit{warning} dari Yosys, sehingga \textit{slave} tambahan, yaitu UART, GPIO \textit{bank} 2, dan I2C, tidak akan dapat diakses. Karena itu, nilai parameter untuk delapan \textit{slave} didefinisikan sebagai \texttt{localparam} pada \texttt{impl\_axi.v}, lalu di-\textit{override} secara eksplisit pada instansiasi \texttt{axi4\_interconnect.v}. Elemen paling kiri pada vektor \texttt{addr\_mask} dan \texttt{addr\_use} berhubungan dengan \textit{slave} berindeks tertinggi:
 
+\needspace{9\baselineskip}
 \begin{lstlisting}[language=Verilog]
 localparam slaves = 8;
 localparam [slaves*sword-1:0] addr_mask = {32'h00003FFF, 32'h00003FFF,
@@ -1267,8 +1459,9 @@ localparam [slaves*sword-1:0] addr_use  = {32'h0001C000, 32'h00018000,
     32'h00004000, 32'h00000000};
 \end{lstlisting}
 
-Kedua vektor berisi \textit{word address}, dengan \textit{slave} ke-$n$ memakai \textit{base address} $n \times \texttt{0x4000}$ (\textit{word}) atau $n \times \texttt{0x10000}$ (\textit{byte}) dengan \textit{mask} \texttt{0x3FFF} yang sama, sesuai Tabel \ref{Tab: Peta Alamat AXI}. \texttt{axi4\_interconnect.v} juga memiliki parameter bernama sama dengan nilai \textit{default} sendiri. Parameter yang tidak di-\textit{override} akan memakai nilai \textit{default} tersebut tanpa \textit{error} maupun \textit{warning} dari Yosys, sehingga keempat parameter di-\textit{override} secara eksplisit pada instansiasi:
+Kedua vektor berisi \textit{word address}, dengan \textit{slave} ke-$n$ memakai \textit{base address} $n \times \texttt{0x4000}$ (\textit{word}) atau $n \times \texttt{0x10000}$ (\textit{byte}) dengan \textit{mask} \texttt{0x3FFF} yang sama, sesuai Tabel \ref{Tab: Peta Alamat AXI}. Keempat parameter tersebut di-\textit{override} pada instansiasi berikut:
 
+\needspace{8\baselineskip}
 \begin{lstlisting}[language=Verilog]
 axi4_interconnect #(
     .masters(masters),
@@ -1326,10 +1519,10 @@ Kasus kedua muncul saat \texttt{slaves} dinaikkan untuk menambahkan UART. Instan
 \subsection{\textit{Top Module} \texttt{basys3\_top.v}}
 \label{subsec:rancangan-top}
 
-\textit{Top module} \texttt{basys3\_top.v} menghubungkan \texttt{impl\_axi.v} dengan pin \textit{board}. Modul ini dilengkapi \textit{power-on reset} (POR) \textit{circuit} berupa \textit{counter} 16-\textit{bit} yang menahan sinyal \textit{reset} selama sekitar 0,65 ms setelah \textit{clock} 100 MHz mulai berjalan, sehingga desain akan langsung berjalan setelah FPGA dikonfigurasi tanpa perlu menekan \textit{push button} \textit{reset}. Sinyal \textit{switch} (\texttt{sw[7:0]}) melewati dua \textit{flip-flop} berurutan sebelum masuk ke \textit{read path} GPIO untuk mencegah \textit{metastability}, karena sinyal tersebut bersifat \textit{asynchronous} terhadap \textit{clock} desain.
+\textit{Top module} \texttt{basys3\_top.v} menghubungkan \texttt{impl\_axi.v} dengan pin \textit{board}. \textit{Clock core} 50 MHz diperoleh dari osilator 100 MHz pada \textit{board} (\texttt{clk100}) melalui sebuah \textit{flip-flop} yang membalik nilainya pada setiap \textit{rising edge} \texttt{clk100}, sehingga frekuensinya menjadi setengahnya tanpa memakai MMCM maupun PLL. Modul ini juga dilengkapi \textit{power-on reset} (POR) \textit{circuit} berupa \textit{counter} 16-\textit{bit} yang menahan sinyal \textit{reset} selama sekitar 0,65 ms setelah \textit{clock} 100 MHz mulai berjalan, sehingga desain akan langsung berjalan setelah FPGA dikonfigurasi tanpa perlu menekan \textit{push button} \textit{reset}. Sinyal \textit{switch} (\texttt{sw[7:0]}) melewati dua \textit{flip-flop} berurutan sebelum masuk ke \textit{read path} GPIO untuk mencegah \textit{metastability}, karena sinyal tersebut bersifat \textit{asynchronous} terhadap \textit{clock} desain.
 
 % Dipindah dari Bab IV (dulu paragraf akhir 4.3.3 Hang pada uart_puts()), 2026-11-05.
-Dua tambahan lain dibuat setelah kasus \textit{hang} akibat \textit{linker script} pada Subbab \ref{sec:rancangan-firmware}, ketika kondisi \textit{trap} dan bus yang macet (\textit{stuck}) sama-sama hanya terlihat sebagai LED yang berhenti. Pertama, sinyal \texttt{trap} dari \textit{core} disambungkan ke LED LD15 dan ditahan sampai \textit{reset}, sehingga kedua kondisi tersebut dapat dibedakan. Kedua, \texttt{impl\_axi.v} diberi sinyal \textit{bus reset} (\texttt{BUS\_RST}) yang me-\textit{reset} \texttt{axi4\_interconnect.v} dan seluruh \textit{slave} setiap kali \textit{core} masuk kondisi \textit{reset}. Tanpa sinyal ini, \textit{trap} di tengah transaksi \textit{write} dapat membuat \textit{interconnect} terus menunggu \textit{handshake} dari \textit{core} yang sudah berhenti, sehingga \textit{upload} SPI berikutnya akan gagal sampai FPGA di-\textit{reset} penuh. Perilaku ini diverifikasi dengan simulasi (\texttt{impl\_axi\_busrst\_tb.v}) dan pada \textit{board}.
+Dua tambahan lain dibuat setelah sebagian \textit{firmware} sempat berhenti pada \textit{board} karena \textit{alignment} \texttt{.bss} yang keliru pada \textit{linker script} (Subbab \ref{sec:rancangan-firmware}). Pada kasus tersebut, kondisi \textit{trap} dan bus yang macet sama-sama hanya terlihat sebagai LED yang berhenti. Pertama, sinyal \texttt{trap} dari \textit{core} disambungkan ke LED LD15 dan ditahan sampai \textit{reset}, sehingga kedua kondisi tersebut dapat dibedakan. Kedua, \texttt{impl\_axi.v} diberi sinyal \textit{bus reset} (\texttt{BUS\_RST}) yang me-\textit{reset} \texttt{axi4\_interconnect.v} dan seluruh \textit{slave} setiap kali \textit{core} masuk kondisi \textit{reset}. Tanpa sinyal ini, \textit{trap} di tengah transaksi \textit{write} dapat membuat \textit{interconnect} terus menunggu \textit{handshake} dari \textit{core} yang sudah berhenti, sehingga \textit{upload} SPI berikutnya akan gagal sampai FPGA di-\textit{reset} penuh. Perilaku ini diverifikasi dengan simulasi (\texttt{impl\_axi\_busrst\_tb.v}) dan pada \textit{board}.
 
 Gambar \ref{fig:mod-top} menunjukkan distribusi \textit{reset} dan sinyal \texttt{trap} sebelum dan sesudah penambahan tersebut.
 
@@ -1393,6 +1586,27 @@ Gambar \ref{fig:mod-top} menunjukkan distribusi \textit{reset} dan sinyal \textt
 	\label{fig:mod-top}
 \end{figure}
 
+Deklarasi \textit{port} \texttt{basys3\_top.v} ditunjukkan pada potongan kode berikut. Setiap \textit{port} pada modul ini dipetakan ke satu pin Basys3 melalui \textit{file} XDC. \texttt{oled\_scl} dan \texttt{oled\_sda} dideklarasikan sebagai \texttt{inout} agar kondisi \textit{line} I2C dapat dibaca kembali.
+
+\needspace{17\baselineskip}
+\begin{lstlisting}[language=Verilog]
+module basys3_top (
+    input  clk100,
+    input  btnC,
+    input  [7:0] sw,
+    output [7:0] led,
+    output [6:0] seg,
+    output       dp,
+    output [3:0] an,
+    input  spi_sclk, input spi_ceb, input spi_mosi, output spi_miso,
+    output uart_txd,
+    input  uart_rxd,
+    input  enc_clk, input enc_dt,
+    inout  oled_scl, inout  oled_sda,
+    output led_trap
+);
+\end{lstlisting}
+
 \section{Tahapan Implementasi pada \textit{Board}}
 \label{sec:tahapan-implementasi}
 
@@ -1427,18 +1641,22 @@ RTL hasil modifikasi diimplementasikan pada \textit{board} Basys3 melalui alur \
 
 Yosys membaca \texttt{basys3\_top.v} beserta seluruh sumber Verilog selain \textit{testbench}, lalu menghasilkan \textit{netlist} dalam format JSON:
 
+\needspace{4\baselineskip}
 \begin{lstlisting}
 yosys -p "synth_xilinx -flatten -abc9 -arch xc7 -top basys3_top; \
     write_json basys.json" rtl/basys3_top.v <sumber Verilog lainnya>
 \end{lstlisting}
 
-Opsi \texttt{-flatten} meratakan hierarki modul sebelum sintesis, \texttt{-abc9} memilih alur ABC9 untuk \textit{mapping} logika ke LUT, dan \texttt{-arch xc7} memilih keluarga FPGA 7-\textit{series}. \textit{Top module} ditentukan dengan \texttt{-top}.
+Opsi \texttt{-flatten} akan meratakan hierarki modul sebelum optimasi dijalankan. Setiap instans modul pada desain, misalnya \texttt{mriscvcore} dan \texttt{i2c\_master}, akan diganti dengan salinan isi modul tersebut, lalu \textit{port} instansnya akan disambungkan langsung ke \textit{net} milik modul induk. Hasilnya adalah satu modul yang hanya berisi \textit{cell} primitif. Primitif Xilinx yang dibaca sebagai \textit{library cell}, misalnya \texttt{FDRE} dan \texttt{RAMB36E1}, tidak ikut diratakan dan tetap utuh. Dengan hierarki yang sudah rata, propagasi konstanta dan penghapusan logika yang tidak terpakai dapat berjalan melewati batas modul. Namun, laporan \textit{resource} hasil sintesis juga hanya berupa total satu desain, sehingga rincian \textit{resource} per modul pada Subbab \ref{subsec:resource-core} diperoleh dengan sintesis \textit{standalone} dan atribut \texttt{keep\_hierarchy}.
+
+Opsi \texttt{-abc9} memilih alur ABC9 untuk \textit{mapping} logika ke LUT \cite{yosys2024docs}. Pada alur ini, \textit{flip-flop} terlebih dahulu dipetakan ke primitif \texttt{FDRE}, \texttt{FDSE}, \texttt{FDCE}, atau \texttt{FDPE}, lalu logika kombinasional di antaranya akan dikirim ke ABC dalam format XAIGER. Format tersebut membawa logika desain dalam bentuk \textit{And-Inverter Graph} (AIG) beserta \textit{delay} setiap primitif yang terlibat, termasuk \texttt{CARRY4} dan BRAM. Nilai \textit{delay} tersebut diambil dari blok \texttt{specify} pada model simulasi \textit{cell} Xilinx milik Yosys. ABC akan menyederhanakan AIG tersebut, memetakannya ke LUT 6-\textit{input} dengan mempertimbangkan \textit{delay} jalur dari register ke register, lalu mengurangi jumlah LUT tanpa menambah \textit{delay} jalur. Hasil \textit{mapping} kemudian dikembalikan ke Yosys dan diubah menjadi primitif \texttt{LUT1} sampai \texttt{LUT6}. Pada alur ABC lama, primitif seperti \texttt{CARRY4} menjadi batas yang tidak memiliki informasi \textit{timing}, sehingga \textit{mapping} hanya berpatokan pada struktur logika. Opsi \texttt{-arch xc7} memilih keluarga FPGA 7-\textit{series}. \textit{Top module} ditentukan dengan \texttt{-top}.
 
 \subsection{\textit{Place-and-Route}}
 \label{subsec:tahap-pnr}
 
 nextpnr-xilinx menempatkan dan menghubungkan \textit{netlist} pada \textit{resource} XC7A35T, lalu menulis hasilnya sebagai \textit{file} FASM:
 
+\needspace{5\baselineskip}
 \begin{lstlisting}
 nextpnr-xilinx --chipdb ../chipdb/xc7a35tcpg236.bin \
     --xdc rtl/basys3_spi.xdc --json basys.json \
@@ -1452,6 +1670,7 @@ nextpnr-xilinx --chipdb ../chipdb/xc7a35tcpg236.bin \
 
 \textit{File} FASM akan dikonversi menjadi \textit{frame} konfigurasi, disusun menjadi \textit{bitstream}, lalu di-\textit{flash} ke FPGA melalui JTAG. Pada \textit{command} berikut, \texttt{\$DB} menyatakan lokasi \texttt{prjxray-db} di dalam paket openXC7:
 
+\needspace{8\baselineskip}
 \begin{lstlisting}
 fasm2frames --part xc7a35tcpg236-1 --db-root $DB/artix7 \
     basys.fasm > basys.frames
@@ -1592,6 +1811,7 @@ Pada konfigurasi kompilasi \textit{default} yang memakai \texttt{-nostdlib} dan 
 
 Alur dari \textit{source code} sampai \textit{firmware} berjalan pada \textit{board} ditunjukkan pada Gambar \ref{fig:alur-firmware}. \textit{Startup code} \texttt{crt0.S} mengisi \textit{stack pointer}, mengosongkan \texttt{.bss}, menjalankan konstruktor global, lalu memanggil \texttt{main()}. \textit{Linker script} menempatkan \texttt{crt0.S} pada \textit{address} \texttt{0x00000}, sehingga \textit{core} akan langsung mengeksekusinya setelah dilepas dari kondisi \textit{reset}. Hasil \textit{link} berupa ELF dikonversi menjadi \textit{binary} mentah, lalu dikirim oleh \texttt{cheetah\_mriscv.py}. Ketiga langkah berikut dijalankan sekaligus dengan \texttt{make prog FW=<nama>}:
 
+\needspace{8\baselineskip}
 \begin{lstlisting}
 riscv64-unknown-elf-gcc -march=rv32i -mabi=ilp32 -nostdlib \
     -nostartfiles -ffreestanding -Os -Wall -Ifirmware/include \
@@ -1625,6 +1845,7 @@ python3 tools/cheetah_mriscv.py --bitrate 100 upload <nama>.bin
 % Dipindah dari Bab IV (dulu 4.3.3 Hang pada uart_puts() akibat Linker Script), 2026-11-05.
 \textit{Linker script} \texttt{link\_c.ld} menempatkan \textit{alignment} \texttt{.bss} di dalam definisi \textit{section}. \textit{Startup code} \texttt{crt0.S} mengosongkan \texttt{.bss} dengan instruksi \texttt{sw}, sehingga \texttt{\_\_bss\_start} harus berada pada \textit{address} kelipatan 4. Versi awal menulis \textit{directive} \texttt{. = ALIGN(4)} di luar \textit{section} \texttt{.bss}, dan \textit{directive} tersebut ternyata tidak menjamin \texttt{.bss} dimulai pada \textit{address} kelipatan 4:
 
+\needspace{4\baselineskip}
 \begin{lstlisting}
 /* sebelum */  .bss : {
 /* sesudah */  .bss : ALIGN(4) {
@@ -1641,6 +1862,7 @@ Simulasi dengan \texttt{iverilog} melengkapi skenario pengujian pada Tabel \ref{
 
 Setiap \textit{testbench} dikompilasi bersama modul yang diuji dengan \texttt{iverilog}, lalu dijalankan dengan \texttt{vvp}. Contoh \textit{command} untuk \texttt{uart\_tb.v} adalah sebagai berikut:
 
+\needspace{6\baselineskip}
 \begin{lstlisting}
 iverilog -g2012 -o build/uart_tb.vvp \
     rtl/mriscv/mriscv_axi/UART/uart_tb.v \
@@ -1652,7 +1874,6 @@ Hasil pemeriksaan dicetak ke terminal, dan status PASS pada Tabel \ref{Tab: Veri
 
 \subsection{\textit{Program Loading}}
 \label{subsec:spi-simulasi}
-% Dipindah dari Bab IV 2026-11-10, isi belum diringkas.
 
 % F23 (2026-11-05): sumber sim_upstream_tb.sh, run sim_upstream_20261105_140859 (spi_axi_master_tb).
 % CATATAN: testbench upstream memakai CLK 8 ns dan SCLK 20 ns (rasio 2,5), lebih cepat dari batas 1/4 clock core
@@ -1677,7 +1898,6 @@ Akhir \textit{frame} yang sama ditunjukkan pada Gambar \ref{fig:waveform-spi-axi
 
 \subsection{\textit{Address Map} dan Periferal}
 \label{subsec:uji-uart-i2c}
-% Dipindah dari Bab IV 2026-11-10, isi belum diringkas.
 
 \textit{Address map} delapan \textit{slave} (Tabel \ref{Tab: Peta Alamat AXI}) diverifikasi dengan \textit{testbench} \texttt{impl\_axi\_addrmap\_tb.v} yang mengakses \textit{address} awal dan akhir setiap \textit{address window} serta enam \textit{address} di luar \textit{address map} lalu memeriksa bahwa hanya \textit{slave} yang benar yang merespons. Seluruh 38 pemeriksaan tersebut lulus. Hasil \textit{unit testbench} dan simulasi SoC untuk kedua periferal dirangkum pada Tabel \ref{Tab: Verifikasi UART I2C}.
 
@@ -1730,7 +1950,7 @@ Awal operasi \textit{write} pada \texttt{i2c\_master\_tb.v} ditunjukkan pada Gam
 	\label{fig:waveform-i2c-write}
 \end{figure}
 
-Pada nilai DIV \textit{default} 31, pengiriman satu \textit{byte} beserta \textit{bit} ACK membutuhkan 9 periode SCL, yaitu $9 \times 124 = 1.116$ \textit{clock cycle}. Pada simulasi, \textit{firmware} menambahkan sekitar 290 \textit{clock cycle} per \textit{byte} untuk menulis DATA dan CMD serta membaca STATUS, sehingga \textit{controller} berada dalam kondisi \textit{busy} sekitar 79\% dari waktu selama transfer \textit{back-to-back}.
+Pada nilai DIV \textit{default} 31, pengiriman satu \textit{byte} beserta \textit{bit} ACK membutuhkan 9 periode SCL, yaitu $9 \times 124 = 1116$ \textit{clock cycle}. Pada simulasi, \textit{firmware} menambahkan sekitar 290 \textit{clock cycle} per \textit{byte} untuk menulis DATA dan CMD serta membaca STATUS, sehingga \textit{controller} berada dalam kondisi \textit{busy} sekitar 79\% dari waktu selama transfer \textit{back-to-back}.
 
 \section{Metode Analisis Hasil Akhir}
 \label{sec:metode-analisis-hasil-akhir}
@@ -1745,7 +1965,7 @@ Pengujian dibagi menjadi dua belas skenario yang dipetakan ke tujuan penelitian 
 
 {\footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{longtable}{|c|p{2.5cm}|c|p{5.5cm}|p{2.4cm}|}
+\begin{longtable}{|c|p{2.6cm}|c|p{6.6cm}|p{2.4cm}|}
 	\caption{Skenario Pengujian dan Pemetaannya terhadap Tujuan Penelitian}
 	\label{Tab: Skenario Pengujian} \\
 	\hline
@@ -1760,14 +1980,14 @@ Pengujian dibagi menjadi dua belas skenario yang dipetakan ke tujuan penelitian 
 		U2 & \raggedright \textit{Program loading} melalui SPI & 2 & \raggedright Beberapa \textit{firmware} berbeda diunggah berurutan tanpa sintesis ulang, dan setiap program berjalan sesuai fungsinya setelah \textit{core} dilepas oleh \textit{frame} NOP & \raggedright \texttt{spi\_axi\_}\allowbreak\texttt{master\_tb.v} \tabularnewline \hline
 		U3 & \raggedright UART & 3 & \raggedright Teks pada \textit{serial terminal} sama dengan \textit{string} yang dikirim, termasuk pada pengiriman terus-menerus tanpa baris rusak atau \textit{counter} yang terlewat. Karakter yang diketik di-\textit{echo} dengan benar pada setiap \textit{baud rate} yang dipilih & \raggedright \textit{Unit testbench} dan simulasi SoC UART \tabularnewline \hline
 		U4 & \raggedright I2C \textit{controller} & 3 & \raggedright Teks tampil pada OLED melalui \texttt{i2c\_master.v}, dan \textit{stress test} berulang tidak menghasilkan NACK, \textit{arbitration lost}, maupun \textit{error} data & \raggedright \textit{Unit testbench} dan simulasi SoC I2C \tabularnewline \hline
-		U5 & \raggedright LED dan \textit{switch} & 4 & \raggedright Pola nyala LED sesuai dengan program yang diunggah dan posisi \textit{switch} & \raggedright -- \tabularnewline \hline
-		U6 & \raggedright \textit{Seven-segment display} & 4 & \raggedright Digit yang tampil sesuai dengan nilai yang diharapkan dari \textit{firmware} & \raggedright -- \tabularnewline \hline
-		U7 & \raggedright \textit{Rotary encoder} KY-040 & 4 & \raggedright Arah putaran yang dibaca \textit{firmware} sesuai dengan arah putaran fisik & \raggedright -- \tabularnewline \hline
-		U8 & \raggedright OLED melalui I2C \textit{bit-bang} & 4 & \raggedright Layar berhasil diinisialisasi dan menampilkan data yang dikirim \textit{firmware} & \raggedright -- \tabularnewline \hline
-		U9 & \raggedright Instruksi perkalian (\texttt{MULT.v}) & 4 & \raggedright Hasil \texttt{mul}, \texttt{mulh}, \texttt{mulhsu}, dan \texttt{mulhu} pada 50 pasang \textit{operand} sama dengan nilai harapan dari komputer \textit{host} & \raggedright Simulasi SoC \texttt{mul\_test.c} \tabularnewline \hline
-		U10 & \raggedright \textit{Resource utilization} & 4 & \raggedright Jumlah LUT, FF, dan BRAM desain akhir serta periferal yang disintesis secara \textit{standalone} & \raggedright -- \tabularnewline \hline
-		U11 & \raggedright \textit{Repeatability} & 4 & \raggedright Konsistensi \textit{Fmax} dan \textit{resource} pada sintesis berulang dengan \textit{seed} yang sama & \raggedright -- \tabularnewline \hline
-		U12 & \raggedright Sensitivitas \textit{seed} & 4 & \raggedright \textit{Fmax} pada setiap \textit{seed} memenuhi target 50 MHz & \raggedright -- \tabularnewline \hline
+		U5 & \raggedright LED dan \textit{switch} & 1 & \raggedright Pola nyala LED sesuai dengan program yang diunggah dan posisi \textit{switch} & \raggedright -- \tabularnewline \hline
+		U6 & \raggedright \textit{Seven-segment display} & 1 & \raggedright Digit yang tampil sesuai dengan nilai yang diharapkan dari \textit{firmware} & \raggedright -- \tabularnewline \hline
+		U7 & \raggedright \textit{Rotary encoder} KY-040 & 1 & \raggedright Arah putaran yang dibaca \textit{firmware} sesuai dengan arah putaran fisik & \raggedright -- \tabularnewline \hline
+		U8 & \raggedright OLED melalui I2C \textit{bit-bang} & 1 & \raggedright Layar berhasil diinisialisasi dan menampilkan data yang dikirim \textit{firmware} & \raggedright -- \tabularnewline \hline
+		U9 & \raggedright Instruksi perkalian (\texttt{MULT.v}) & 1 & \raggedright Hasil \texttt{mul}, \texttt{mulh}, \texttt{mulhsu}, dan \texttt{mulhu} pada 50 pasang \textit{operand} sama dengan nilai harapan dari komputer \textit{host} & \raggedright Simulasi SoC \texttt{mul\_test.c} \tabularnewline \hline
+		U10 & \raggedright \textit{Resource utilization} & 1 & \raggedright Jumlah LUT, FF, dan BRAM desain akhir serta periferal yang disintesis secara \textit{standalone} & \raggedright -- \tabularnewline \hline
+		U11 & \raggedright \textit{Repeatability} & 1 & \raggedright \textit{Fmax}, \textit{resource utilization}, dan hasil \textit{place-and-route} identik pada setiap \textit{run} ($s = 0$) & \raggedright -- \tabularnewline \hline
+		U12 & \raggedright Sensitivitas \textit{seed} & 1 & \raggedright \textit{Fmax} pada setiap \textit{seed} memenuhi target 50 MHz & \raggedright -- \tabularnewline \hline
 \end{longtable}
 }
 
@@ -1785,7 +2005,7 @@ Pada UART \textit{interface}, \textit{transmitter} dinilai dari kesesuaian teks 
 
 Analisis kuantitatif mencakup dua parameter hasil sintesis, yaitu \textit{maximum operating frequency} (\textit{Fmax}) dan \textit{resource utilization} FPGA. Nilai \textit{Fmax} diambil dari laporan \textit{timing analysis} nextpnr-xilinx. Log nextpnr-xilinx mencetak \textit{Fmax} dua kali, dan yang dipakai adalah laporan kedua, yaitu nilai final setelah \textit{routing} selesai.
 
-Hasil \textit{place-and-route} nextpnr-xilinx bersifat stokastik terhadap nilai \textit{seed} \cite{darvishi2026pipeline}, sehingga analisis dilakukan dengan dua skema eksperimen. Skema pertama adalah pengujian \textit{repeatability}, yang mengulang sintesis beberapa kali dengan \textit{seed} yang sama untuk menguji konsistensi hasil. Skema kedua adalah pengujian sensitivitas \textit{seed}, yang mengulang \textit{place-and-route} dengan beberapa nilai \textit{seed} eksplisit untuk melihat variasi \textit{Fmax} pada RTL yang sama. Rata-rata $\bar{F}$ dan standar deviasi sampel $s$ dari $n$ nilai \textit{Fmax} $F_i$ dihitung dengan Persamaan \ref{eq:rerata-fmax} dan Persamaan \ref{eq:std-fmax}.
+Hasil \textit{place-and-route} nextpnr-xilinx bersifat stokastik terhadap nilai \textit{seed} \cite{darvishi2026pipeline}, sehingga analisis dilakukan dengan dua skema eksperimen. Skema pertama adalah pengujian \textit{repeatability} (U11), yang mengulang seluruh proses sintesis dengan RTL, \textit{constraint}, dan \textit{seed} yang sama. Pengujian ini berperan sebagai kontrol bagi skema kedua. Jika hasilnya masih bervariasi walaupun seluruh \textit{input} sama, sebagian variasi pada skema kedua tidak dapat dikaitkan dengan \textit{seed}, dan angka \textit{Fmax} pada Bab IV yang masing-masing berasal dari satu \textit{run} juga tidak dapat direproduksi. Skema kedua adalah pengujian sensitivitas \textit{seed} (U12), yang mengulang \textit{place-and-route} dengan beberapa nilai \textit{seed} eksplisit untuk melihat variasi \textit{Fmax} pada RTL yang sama. Rata-rata $\bar{F}$ dan standar deviasi sampel $s$ dari $n$ nilai \textit{Fmax} $F_i$ dihitung dengan Persamaan \ref{eq:rerata-fmax} dan Persamaan \ref{eq:std-fmax}.
 
 \begin{equation}
 	\bar{F} = \frac{1}{n} \sum_{i=1}^{n} F_i
@@ -1797,7 +2017,7 @@ Hasil \textit{place-and-route} nextpnr-xilinx bersifat stokastik terhadap nilai 
 	\label{eq:std-fmax}
 \end{equation}
 
-Pada kedua persamaan tersebut, $F_i$ adalah nilai \textit{Fmax} dari \textit{run} ke-$i$, yaitu laporan kedua nextpnr-xilinx pada \textit{log run} tersebut, sedangkan $n$ adalah jumlah \textit{run}. Nilai $n$ adalah 5 untuk setiap konfigurasi pada pengujian \textit{repeatability} (U11) dan 20 pada pengujian sensitivitas \textit{seed} (U12). Hasil perhitungan $\bar{F}$ dan $s$ disajikan pada Tabel \ref{Tab: Repeatability Fmax} untuk U11 dan pada Subbab \ref{subsec:eksperimen-b} Bab IV untuk U12.
+Pada kedua persamaan tersebut, $F_i$ adalah nilai \textit{Fmax} dari \textit{run} ke-$i$, yaitu laporan kedua nextpnr-xilinx pada \textit{log run} tersebut, sedangkan $n$ adalah jumlah \textit{run}. Nilai $n$ adalah 5 pada pengujian \textit{repeatability} (U11) dan 20 pada pengujian sensitivitas \textit{seed} (U12). Hasil perhitungan $\bar{F}$ dan $s$ disajikan pada Tabel \ref{Tab: Repeatability Fmax} untuk U11 dan pada Subbab \ref{subsec:eksperimen-b} Bab IV untuk U12.
 
 Hasil tersebut dibandingkan dengan \textit{target operating frequency} $f_{\mathrm{target}}$ untuk memperkirakan \textit{safety margin} desain. \textit{Safety margin} $M$ dinyatakan sebagai rasio pada Persamaan \ref{eq:margin-fmax}, dan nilai $M > 1$ berarti \textit{Fmax} melampaui target. Nilai $f_{\mathrm{target}}$ adalah 50 MHz, yaitu \textit{clock core} desain akhir yang juga diberikan ke nextpnr-xilinx melalui opsi \texttt{-{}-freq 50}. Pada Bab IV, $M$ dihitung dari $F_i$ pada \textit{seed} terburuk dan terbaik di pengujian U12 (Subbab \ref{subsec:eksperimen-b}).
 
@@ -1817,7 +2037,7 @@ Nilai \textit{Fmax} tersebut belum dapat dianggap sebagai hasil \textit{timing s
 
 Nilai $N_{\mathrm{pakai}}$ diambil dari laporan \texttt{stat} Yosys, dengan jumlah LUT dihitung dari \textit{cell} LUT2 sampai LUT6 ditambah \textit{cell} INV. Nilai $N_{\mathrm{total}}$ diturunkan dari data XC7A35T pada Subbab \ref{subsec:logic-resource} dan Subbab \ref{subsec:block-ram} Bab II, yaitu 5200 \textit{slice} $\times$ 4 = 20.800 LUT, 5200 \textit{slice} $\times$ 8 = 41.600 FF, 1800 Kbit / 36 Kbit = 50 RAMB36E1, dan 90 DSP48E1. Hasil perhitungan $U$ untuk desain akhir disajikan pada Tabel \ref{Tab: Utilisasi Resource} Bab IV. Data yang sama dipakai untuk membandingkan \textit{resource utilization} pada konfigurasi kapasitas memori yang berbeda.
 
-Sebagai pembanding, desain akhir juga diimplementasikan dengan Vivado 2025.1 pada \textit{part} yang sama, yaitu \texttt{xc7a35tcpg236-1}. Berbeda dengan nextpnr-xilinx, \textit{timing analysis} pada Vivado juga mencakup \textit{port} BRAM dan \textit{flip-flop negedge}. Dari laporan Vivado setelah \textit{routing} diambil \textit{resource utilization}, \textit{worst negative slack} (WNS) pada \textit{clock core}, serta estimasi daya total dan daya dinamis. Estimasi daya tersebut bersifat \textit{vectorless}, karena Vivado tidak diberi data aktivitas sinyal dari simulasi.
+Sebagai pembanding, desain akhir juga diimplementasikan dengan Vivado 2025.1 pada \textit{part} yang sama, yaitu \texttt{xc7a35tcpg236-1}. Berbeda dengan nextpnr-xilinx, \textit{timing analysis} pada Vivado juga mencakup \textit{port} BRAM dan \textit{flip-flop negedge}. Dari laporan Vivado setelah \textit{routing} diambil \textit{resource utilization}, \textit{worst negative slack} (WNS) pada \textit{clock core}, serta estimasi \textit{total on-chip power} dan \textit{dynamic power}. Estimasi \textit{power consumption} tersebut bersifat \textit{vectorless}, karena Vivado tidak diberi data aktivitas sinyal dari simulasi.
 
 \textit{Fmax} pada Vivado dihitung dari \textit{slack} setiap \textit{path}. \textit{Path} antara dua \textit{edge} yang sama memiliki batas waktu satu periode $T$, sedangkan \textit{path} antara \textit{rising edge} dan \textit{falling edge} hanya memiliki batas waktu $T/2$. Karena itu, periode minimum setiap \textit{path} dihitung dengan Persamaan \ref{eq:tmin-vivado}, lalu \textit{Fmax} ditentukan oleh \textit{path} dengan periode minimum terbesar sesuai Persamaan \ref{eq:fmax-vivado}.
 

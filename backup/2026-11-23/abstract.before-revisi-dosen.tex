@@ -1,0 +1,16 @@
+% DRAF 2026-11-11. Ditulis ulang dalam bahasa Inggris dari intisari, bukan terjemahan mesin.
+% Template: italic, 1 spasi, maksimal 1 halaman, baris pertama paragraf menjorok sekitar 1 cm.
+% Cadangan teks template: backup/2026-11-11/abstract.before-isi.tex
+
+{\itshape\setlength{\parindent}{1cm}
+
+mriscv is an open-source 32-bit RISC-V microcontroller whose published results cover only an ASIC technology. Its available FPGA port relies on a proprietary toolchain, embeds the firmware in the configuration file, and reports neither the maximum operating frequency (Fmax) nor the resource utilization. This research implements mriscv as a System-on-Chip (SoC) on a Digilent Basys3 FPGA board (Xilinx Artix-7 XC7A35T) using an open-source toolchain, provides program loading without resynthesis, adds UART and I2C controllers, and evaluates the resulting implementation.
+
+The RTL was modified so that it can be synthesized with Yosys, nextpnr-xilinx, and openXC7. The modifications include a rewritten memory module, flip-flops in place of latches in the interconnect, an AND-OR multiplexer in place of the tri-state write-back bus, and a single clock domain rewrite of \texttt{spi\_axi\_master.v} that serves as an SPI runtime loader. The UART controller and the I2C master controller were designed as AXI4-Lite slaves. Functional tests were run on the board with bare-metal firmware, and Fmax was measured over 20 place-and-route seeds.
+
+The final design, with 64 KB of RAM and a 50 MHz core clock, runs on the board. Programs can be replaced over SPI, and the largest firmware of 3132 bytes loads in 1.35 s. The UART transmitted 3428 lines in 20 seconds without corruption and echoed data correctly at four baud rates, while the I2C controller operated without errors at approximately 100 to 400 kHz. The design uses 2730 LUTs (13.1\%), 1655 FFs (4.0\%), and 16 RAMB36E1 blocks (32.0\%), and all 20 seeds met the 50 MHz target with an Fmax of 59.55 to 69.44 MHz. These results show that mriscv can run on an Artix-7 FPGA with a fully open-source toolchain and can provide data on mriscv for comparative research on RISC-V IP. The reported Fmax is not equivalent to timing sign-off, because BRAM paths and negative-edge flip-flops are not covered by the timing analysis.
+
+}
+
+\vspace{0.5em}
+\noindent\textbf{Keywords} : RISC-V, System-on-Chip, FPGA, open-source toolchain, AXI4-Lite

@@ -63,7 +63,7 @@
 \usepackage{geometry}% easy layouting
 %\usepackage{hyperref}% hyperlink
 \usepackage{subcaption} % subfigure
-\usepackage[figurewithin=none]{caption}
+\usepackage{caption}% nomor gambar di-reset per bab (bawaan report), revisi 2026-11-26
 \usepackage{tocloft}% edit font toc
 \usepackage{fancyhdr}% page number
 \usepackage[cmex10]{amsmath}

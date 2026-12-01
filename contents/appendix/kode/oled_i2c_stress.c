@@ -61,7 +61,7 @@ static unsigned sum_b(void){
  * jadi tiap byte kena overhead CPU serial ~300 siklus (terukur di simulasi: 604k
  * siklus @DIV=8 vs ideal 301k). Batas bawah 15/16 ideal (lebih cepat = mustahil,
  * ada yang hilang); batas atas ideal + 512 siklus/byte (lebih lambat = engine
- * macet / stretch). Tanpa operator * dan / (lihat CLAUDE.md). */
+ * macet / stretch). Tanpa operator * dan / karena libgcc tidak di-link. */
 static void check_time(unsigned cyc){
     unsigned ideal = 0;
     for (unsigned i = 0; i < cur_div; i++) { ideal += 37620u; __asm__ volatile("" : "+r"(ideal)); }  /* cegah GCC ubah loop jadi mul */

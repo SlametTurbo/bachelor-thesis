@@ -1,0 +1,140 @@
+\chapter*{LAMPIRAN}
+
+% Kode pada lampiran ini disalin dari ~/mriscv-spi commit e4883e0 ke contents/appendix/kode/.
+% Jika firmware di repository berubah, salin ulang berkasnya ke folder tersebut.
+% literate: deretan "=" pada komentar pembatas dapat dipenggal di akhir baris.
+\lstset{literate={=}{{=}}1, basicstyle=\footnotesize\ttfamily}
+
+\section{\textit{Repository} Kode Sumber}
+\label{lamp:repository}
+
+Seluruh kode sumber yang dipakai pada penelitian ini, yaitu RTL, \textit{firmware}, \textit{constraint} XDC, Makefile, dan skrip \textit{host}, tersedia pada \textit{repository} berikut.
+
+\begin{center}
+	\url{https://github.com/SlametTurbo/mriscv-spi}
+\end{center}
+
+Kode pada lampiran ini diambil dari \textit{commit} \texttt{e4883e0}. Lampiran hanya memuat \textit{header} \texttt{mriscv.h} dan \textit{firmware} yang disebut pada Bab III dan Bab IV. Berkas pendukung lain, seperti \texttt{ssd1306.h}, \texttt{font5x7\_data.h}, \textit{startup code} \texttt{crt0.S}, dan \textit{linker script} \texttt{link\_c.ld}, dapat dilihat pada \textit{repository} tersebut.
+
+\section{\textit{Header} \texttt{mriscv.h}}
+\label{lamp:mriscv-h}
+
+\textit{Header} ini memuat peta alamat delapan \textit{slave} AXI4-Lite dan fungsi akses periferal, yaitu GPIO, LED, UART, dan I2C \textit{controller}, yang dipakai oleh seluruh \textit{firmware} pada lampiran ini.
+
+\lstinputlisting[language=C]{contents/appendix/kode/mriscv.h}
+
+\section{\textit{Firmware} Verifikasi Simulasi SoC}
+\label{lamp:fw-simulasi}
+
+Dua \textit{firmware} berikut dijalankan pada \textit{testbench} tingkat SoC di Subbab \ref{subsec:uji-uart-i2c}.
+
+\subsection{\texttt{uart\_baud\_test.c}}
+
+\textit{Firmware} ini menguji register BAUDDIV. UART berpindah dari 115200 ke 230400 \textit{baud}, melakukan \textit{echo} terhadap 4 \textit{byte} dari \textit{testbench}, lalu kembali ke 115200 \textit{baud}. \textit{Firmware} ini dipakai bersama \texttt{impl\_axi\_uartbaud\_tb.v}.
+
+\lstinputlisting[language=C]{contents/appendix/kode/uart_baud_test.c}
+
+\subsection{\texttt{i2c\_test.c}}
+
+\textit{Firmware} ini menjalankan urutan \textit{write}, \textit{address} salah yang harus dijawab NACK, \textit{repeated} START, dan \textit{read} melalui I2C \textit{controller}. \textit{Byte} hasil \textit{read} ditampilkan pada LED. \textit{Firmware} ini dipakai bersama \texttt{basys3\_top\_i2c\_tb.v}.
+
+\lstinputlisting[language=C]{contents/appendix/kode/i2c_test.c}
+
+\section{\textit{Firmware} Pengujian UART (U3)}
+\label{lamp:fw-uart}
+
+Hasil pengujian dengan \textit{firmware} berikut dibahas pada Subbab \ref{subsec:uji-uart}.
+
+\subsection{\texttt{uart\_hello.c}}
+
+\textit{Firmware} ini mengirim teks berulang dengan format 115200 8N1. LED menghitung naik sebagai tanda bahwa \textit{loop} masih berjalan.
+
+\lstinputlisting[language=C]{contents/appendix/kode/uart_hello.c}
+
+\subsection{\texttt{uart\_stress.c}}
+
+\textit{Firmware} ini mengirim baris teks panjang tanpa jeda. Setiap baris diawali nilai \textit{counter} heksadesimal, sehingga baris yang hilang atau rusak dapat dideteksi di sisi terminal.
+
+\lstinputlisting[language=C]{contents/appendix/kode/uart_stress.c}
+
+\subsection{\texttt{uart\_echo.c}}
+
+\textit{Firmware} ini mengirim kembali setiap \textit{byte} yang diterima dan menampilkannya pada LED. Karakter \texttt{?} menampilkan jumlah \textit{overrun} dan \textit{framing error} sejak \textit{boot}.
+
+\lstinputlisting[language=C]{contents/appendix/kode/uart_echo.c}
+
+\subsection{\texttt{uart\_baud.c}}
+
+\textit{Firmware} ini memilih \textit{baud} 115200, 9600, 230400, atau 921600 melalui SW1:SW0. Secara berkala \textit{firmware} mengirim baris status dan melakukan \textit{echo} terhadap karakter yang diketik pada terminal.
+
+\lstinputlisting[language=C]{contents/appendix/kode/uart_baud.c}
+
+\section{\textit{Firmware} Pengujian I2C \textit{Controller} (U4)}
+\label{lamp:fw-i2c}
+
+Hasil pengujian dengan \textit{firmware} berikut dibahas pada Subbab \ref{subsec:uji-i2c}. Kedua \textit{firmware} memakai \textit{driver} SSD1306 dari \texttt{ssd1306.h}.
+
+\subsection{\texttt{oled\_hw.c}}
+
+\textit{Firmware} ini menampilkan teks ``Hello World'' pada OLED SSD1306 melalui I2C \textit{controller} \textit{hardware}, bukan melalui \textit{bit-bang}.
+
+\lstinputlisting[language=C]{contents/appendix/kode/oled_hw.c}
+
+\subsection{\texttt{oled\_i2c\_stress.c}}
+
+\textit{Firmware} ini menjalankan ronde pola layar tanpa henti dengan nilai DIV yang berganti antara 31, 62, dan 125. ACK setiap \textit{byte} dibaca oleh I2C \textit{controller}, sehingga kesalahan pada bus tercatat pada \textit{error counter}.
+
+\lstinputlisting[language=C]{contents/appendix/kode/oled_i2c_stress.c}
+
+\section{\textit{Firmware} Pengujian Fungsional Sistem (U5 sampai U9)}
+\label{lamp:fw-fungsional}
+
+Hasil pengujian dengan \textit{firmware} berikut dibahas pada Subbab \ref{sec:hasil-fungsional}.
+
+\subsection{\texttt{ledshow.c} (U5)}
+
+\textit{Firmware} ini menampilkan beberapa pola nyala LED secara bergantian, antara lain pencacah biner, titik yang memantul, pengisian dari kedua ujung, dan pola acak dari LFSR.
+
+\lstinputlisting[language=C]{contents/appendix/kode/ledshow.c}
+
+\subsection{\texttt{switch\_led.c} (U5)}
+
+\textit{Firmware} ini membaca delapan \textit{slide switch} dan menyalakan LED yang bersesuaian.
+
+\lstinputlisting[language=C]{contents/appendix/kode/switch_led.c}
+
+\subsection{\texttt{sevensegment.c} (U6)}
+
+\textit{Firmware} ini menaikkan \textit{counter} 8-\textit{bit} secara berkala dan mengirim nilainya ke GPIO, sehingga nilai tersebut tampil pada LED dan \textit{seven-segment display}.
+
+\lstinputlisting[language=C]{contents/appendix/kode/sevensegment.c}
+
+\subsection{\texttt{encoder\_7seg.c} (U6 dan U7)}
+
+\textit{Firmware} ini membaca \textit{rotary encoder} KY-040. Putaran searah jarum jam menaikkan \textit{counter}, putaran sebaliknya menurunkannya, dan nilainya tampil pada \textit{seven-segment display}.
+
+\lstinputlisting[language=C]{contents/appendix/kode/encoder_7seg.c}
+
+\subsection{\texttt{oled\_test.c} (U8)}
+
+\textit{Firmware} ini menginisialisasi OLED SSD1306 128 $\times$ 64 melalui I2C \textit{bit-bang} pada GPIO \textit{bank} 2, lalu menyalakan seluruh piksel.
+
+\lstinputlisting[language=C]{contents/appendix/kode/oled_test.c}
+
+\subsection{\texttt{oled\_stress.c} (U8)}
+
+\textit{Firmware} ini menggambar setiap \textit{frame} ke \textit{framebuffer} pada RAM, lalu mengirimkannya melalui I2C \textit{bit-bang}. Satu ronde terdiri atas pola putih dan hitam penuh, batang vertikal yang bergeser, \textit{checkerboard}, dan layar teks status.
+
+\lstinputlisting[language=C]{contents/appendix/kode/oled_stress.c}
+
+\subsection{\texttt{encoder\_oled.c}}
+
+\textit{Firmware} ini menampilkan nilai \textit{rotary encoder} dalam heksadesimal pada OLED melalui I2C \textit{bit-bang}. Sesuai Subbab \ref{subsec:uji-i2c}, \textit{firmware} ini belum diuji ulang di \textit{board} setelah \textit{line} I2C diubah.
+
+\lstinputlisting[language=C]{contents/appendix/kode/encoder_oled.c}
+
+\subsection{\texttt{mul\_test.c} (U9)}
+
+\textit{Firmware} ini menguji instruksi \texttt{mul}, \texttt{mulh}, \texttt{mulhsu}, dan \texttt{mulhu} melalui \textit{inline assembly}, sedangkan bagian program lainnya tetap RV32I. Nilai harapan dihitung di \textit{host}. Hasilnya dikirim melalui UART, dan jumlah vektor yang gagal ditampilkan pada LED.
+
+\lstinputlisting[language=C]{contents/appendix/kode/mul_test.c}
