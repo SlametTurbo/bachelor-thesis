@@ -1,0 +1,42 @@
+# Repo ini hanya berisi naskah dan referensi.
+# Hasil uji ada di ~/hasil-uji-skripsi (tidak di-push).
+# Catatan kerja (action-items, review, backup, writing-style, tabel-revisi) tetap lokal.
+
+# Abaikan semua di root, lalu izinkan yang termasuk naskah
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/main.tex
+!/main.pdf
+!/references.bib
+!/thesisdtetiugm.cls
+!/pgf-pie.sty
+!/contents/
+!/packages/
+!/sample/
+!/References/
+
+# Artefak build LaTeX
+*.log
+*.aux
+*.dvi
+*.lof
+*.lot
+*.idx
+*.glo
+*.bbl
+*.bcf
+*.ilg
+*.toc
+*.ind
+*.out
+*.blg
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+.DS_Store
+*.swp
+
+# Skripsi teman: tetap lokal, jangan di-push
+/References/punya-temen/
